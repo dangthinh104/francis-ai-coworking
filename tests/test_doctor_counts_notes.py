@@ -45,7 +45,7 @@ def test_sc008_the_ignored_project_root_note_is_counted(p):
 def test_sc010_the_s13_note_is_counted_and_no_note_prints_no_count(p):
     """029/FR-005, 029/FR-006, 029/SC-007, 029/SC-010, 023/FR-003 as modified."""
     plain = doctor(p)
-    assert summary(plain) == SUMMARY, summary(plain)                 # FR-006: as today, byte for byte
+    assert summary(plain) == SUMMARY, summary(plain)                 # FR-006: no note count, byte for byte
     claude = p / 'CLAUDE.md'
     write(claude, '# note\n' + claude.read_text(encoding='utf-8'))
     commit(p)

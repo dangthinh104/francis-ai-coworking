@@ -31,3 +31,4 @@ A reviewer of a fix answers these, and sends the fix back by the number of the q
 2. Which sentence names the cause and where it is, and what evidence shows it?
 3. Which test fails without the fix, and are both runs pasted?
 4. Was a test deleted, skipped or made to assert less so that the run passes?
+5. Where does the pull request quote the requirement the fix restores, and does the code after the fix do what the quote says?

@@ -44,11 +44,11 @@ def applies_before_a_fix(text):
 
 
 QUESTIONS = (('command', 'output'), ('cause', 'evidence'), ('fails without', 'both runs'),
-             ('deleted', 'skipped', 'assert less'))
+             ('deleted', 'skipped', 'assert less'), ('quote', 'after the fix'))
 
 
 def ends_with_review_questions(text):
-    """The last section is four numbered questions, in the order FR-002, FR-004, FR-007, FR-010."""
+    """The last section is five numbered questions: FR-002, FR-004, FR-007, FR-010, then the quote of 031/FR-001."""
     last = [line for line in text.split('\n') if line.startswith('## ')][-1:]
     asked = numbered(text, 'Review questions')
     body = text.rstrip('\n').split('\n')

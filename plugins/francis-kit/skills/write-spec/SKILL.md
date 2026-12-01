@@ -95,7 +95,9 @@ Then hand the spec to the `spec-reviewer` agent, which reads it without this con
 
 Report: the lane, the questions still open, the lint output, the reviewer's findings. The status stays `Draft`. Do not write `plan.md`, do not start code.
 
-When the lint is clean and no question is open, ask for the approval in one question of its own, for example: "Approve 007-late-fees, 6 requirements, no open question?" Only a yes to that question lets you write `**Status**: Approved`, with a line under Decisions that says who approved and on which date. Anything else leaves it at `Draft`.
+Commit the Draft in a commit of its own, and do not amend or squash it into the commit of the approval before the push, so the history shows the Draft before the approval. Where you may not commit, rule 13 of `flow` applies.
+
+When the lint is clean, no question is open and the Draft is committed, ask for the approval in one question of its own, for example: "Approve 007-late-fees, 6 requirements, no open question?" Only a yes to that question lets you write `**Status**: Approved`, with a line under Decisions that says who approved and on which date. Anything else leaves it at `Draft`.
 
 ## Reviewing a spec someone else wrote
 

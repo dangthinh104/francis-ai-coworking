@@ -130,7 +130,7 @@ def test_sc004_a_hook_manager_gets_no_command(h, quiet_env):
 
 
 def test_sc004_a_global_value_other_than_githooks_is_a_hook_manager(h, quiet_env, tmp_path):
-    """027/FR-002, 027/SC-004: the owner's answer of 2026-11-24."""
+    """027/FR-002, 027/SC-004."""
     own = (tmp_path / 'own-hooks').as_posix()
     Path(quiet_env['GIT_CONFIG_GLOBAL']).write_text(f'[core]\n\thooksPath = {own}\n', encoding='utf-8')
     r = doctor(h, quiet_env)
