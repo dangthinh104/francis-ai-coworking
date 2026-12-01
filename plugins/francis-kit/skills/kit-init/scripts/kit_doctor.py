@@ -21,12 +21,14 @@ of that project root for the gate to hand to spec_lint.py, one per line, without
 those a deviation on S04 to S07 or S09 lists; the names left out go to stderr.
 """
 import argparse
+import datetime
 import json
 import os
 import posixpath
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,7 +52,9 @@ MAX_NODES = 100_000
 MARKETPLACE = 'francis-ai-coworking'
 PLUGIN = 'francis-kit@francis-ai-coworking'
 REPO_RULES = ['S01', 'S14', 'S15']
-PROJECT_RULES = [f'S{n:02d}' for n in range(2, 14)] + ['S16', 'S17', 'S18', 'S19']
+# S20 judges only commits not yet merged, each cleared before the merge: no deviation covers it.
+DEVIATION_RULES = [f'S{n:02d}' for n in range(2, 14)] + ['S16', 'S17', 'S18', 'S19']
+PROJECT_RULES = DEVIATION_RULES + ['S20']
 # What each rule is about, in a few words: an id alone tells a reader nothing.
 ABOUT = {
     'S01': 'the manifest', 'S02': 'CLAUDE.md', 'S03': 'the constitution', 'S04': 'only features under specs/',
@@ -59,7 +63,7 @@ ABOUT = {
     'S11': 'closed features cited in the living spec', 'S12': 'the map', 'S13': 'the map\'s citations',
     'S14': 'the gate','S15': 'the plugin is enabled', 'S16': 'voice and design direction',
     'S17': 'a dependency audit', 'S18': 'CLAUDE.md names nothing that is gone',
-    'S19': 'tests run on pull requests',
+    'S19': 'tests run on pull requests', 'S20': 'the spec history',
 }
 NAMED_RULES = {'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S11', 'S18', 'S19'}   # a deviation must name what it covers
 NAMES_KEY = {'S18': 'names', 'S19': 'names'}       # what is named is not always a feature
@@ -522,7 +526,7 @@ def check_manifest(data, problem, repo):
                 except re.error as exc:
                     gaps.append(f'{label}: tracker.id_pattern is not a valid regex: {exc}')
 
-        _, problems = check_deviations(p.get('deviations'), PROJECT_RULES, label)
+        _, problems = check_deviations(p.get('deviations'), DEVIATION_RULES, label)
         gaps += problems
     return gaps
 
@@ -809,6 +813,179 @@ def judge_audit(root, project, repo, others, gaps):
     if all(runs_nothing(a) for a in named):
         gaps['S17'].append(Gap(f'audit runs nothing ({named[0]!r})'))
     gaps['S17'] += [Gap(m) for m in joined_entries('audit', named, "the audit's", 'cd app && npm audit')]
+
+
+PAST_DRAFT = ('Approved', 'Built', 'Released')
+NOT_JUDGED = ('Closed', 'Superseded', 'Dropped')
+DECISIONS = re.compile(r'^##[ \t]+Decisions[ \t]*$.*?(?=^##[ \t]|\Z)', re.M | re.S | re.I)
+DATE = re.compile(r'(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)')
+# An id bare or after its own feature's number and a slash: after another number, or inside a longer id, it is not named.
+NAMED_ID = re.compile(rf'(?<![\w/-])(?:(\d{{3}})/)?({kit_spec.ID})(?![\w.-]*\d)')
+SPEC_FILES = (':(glob)specs/*/spec.md', ':(glob).specify/specs/*/spec.md')
+
+
+class Version:
+    """What one commit did to one feature's spec file: its directory, and the blobs before and after."""
+
+    def __init__(self, commit, directory, before, after):
+        self.commit, self.directory, self.before, self.after = commit, directory, before, after
+
+
+def read_history(root):
+    """{number: [Version]} for every commit reachable from HEAD that adds, changes or renames a spec
+    file under `root`, oldest first, through every parent. A merge changes nothing here; a feature is
+    its number, so a file deleted and one added under the same number in one commit are a rename."""
+    log = claude_md_audit.git(root, 'log', '--full-history', '--no-merges', '--topo-order', '--reverse', '--raw',
+                              '--no-renames', '--no-abbrev', '-z', '--format=%x01%H', 'HEAD', '--', *SPEC_FILES)
+    if log is None or log.returncode != 0:
+        raise RuntimeError(f'git log cannot read the spec history: {log.stderr.strip() if log else "no git"}')
+    history = {}
+    for record in log.stdout.split('\x01')[1:]:
+        fields = record.split('\0')
+        commit, added, deleted, changed = fields[0].strip(), {}, {}, {}
+        for meta, path in zip(fields[1::2], fields[2::2]):
+            _, _, before, after, kind = meta.strip().split()
+            directory = path.split('/')[-2]
+            m = FEATURE.match(directory)
+            if not m:
+                continue
+            if kind == 'D':
+                deleted.setdefault(m.group(1), []).append(before)
+            else:
+                (added if kind == 'A' else changed).setdefault(m.group(1), []).append((directory, before, after))
+        for number in sorted(set(added) | set(changed)):
+            gone = deleted.get(number, [])
+            for directory, before, after in changed.get(number, []) + added.get(number, []):
+                if before.strip('0') == '':
+                    before = gone.pop(0) if gone else None
+                history.setdefault(number, []).append(Version(commit, directory, before, after))
+    return history
+
+
+def read_blobs(root, ids):
+    """{object id: text} of the blobs, read by one `git cat-file --batch`, as `kit_spec.read` reads a file."""
+    done = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'], input=''.join(f'{i}\n' for i in ids).encode(),
+                          capture_output=True)
+    if done.returncode != 0:
+        raise RuntimeError(f'git cat-file cannot read the spec history: {done.stderr.decode(errors="replace").strip()}')
+    out, at, texts = done.stdout, 0, {}
+    while at < len(out):
+        end = out.index(b'\n', at)
+        header = out[at:end].split()
+        at = end + 1
+        if len(header) == 3:
+            size = int(header[2])
+            texts[header[0].decode()] = kit_spec.decode(out[at:at + size])
+            at += size + 1
+    return texts
+
+
+def requirement_texts(text):
+    """{id: its text}: the first line that declares the id, and each next line indented and not blank."""
+    lines = kit_spec.REMOVED.sub('', kit_spec.body(text)).split('\n')
+    texts = {}
+    for i, line in enumerate(lines):
+        m = kit_spec.DEFINITION.match(line)
+        if m and m.group(1) not in texts:
+            block = [line]
+            for below in lines[i + 1:]:
+                if below[:1] not in (' ', '\t') or not below.strip():
+                    break
+                block.append(below)
+            texts[m.group(1)] = '\n'.join(block)
+    return texts
+
+
+def dated_lines(before, after):
+    """The lines of the spec's own `## Decisions` that `after` holds more times than `before`, and that
+    hold a date written YYYY-MM-DD."""
+    def lines(text):
+        return Counter(line for section in DECISIONS.findall(kit_spec.body(text or '')) for line in section.split('\n')[1:])
+    return [line for line in (lines(after) - lines(before)).elements() if any(valid_date(*d) for d in DATE.findall(line))]
+
+
+def valid_date(year, month, day):
+    try:
+        datetime.date(int(year), int(month), int(day))
+    except ValueError:
+        return False
+    return True
+
+
+def names(line, number, rid):
+    return any(r == rid and n in ('', number) for n, r in NAMED_ID.findall(line))
+
+
+def find_bases(root, target):
+    """([ref], remote): `refs/remotes/<r>/<target>` for each configured remote `r` that holds one,
+    and, where none does, the remote to fetch it from: that of the upstream of the checked-out branch
+    when it is configured, else origin."""
+    def git(*args):
+        found = claude_md_audit.git(root, *args)
+        return found.stdout.splitlines() if found and found.returncode == 0 else []
+
+    remotes = git('remote')
+    refs = set(git('for-each-ref', '--format=%(refname)', 'refs/remotes'))
+    bases = [f'refs/remotes/{r}/{target}' for r in remotes if f'refs/remotes/{r}/{target}' in refs]
+    if bases:
+        return bases, None
+    branch = git('symbolic-ref', '-q', '--short', 'HEAD')
+    upstream = git('config', f'branch.{branch[0]}.remote') if branch else []
+    return [], upstream[0] if upstream and upstream[0] in remotes else 'origin'
+
+
+def judge_history(root, project):
+    """S20: what the commits not yet on `release.pr_target` did to the project's specs: a spec first
+    committed past Draft, an approved requirement changed, and an approval, each with no dated line
+    under the spec's own Decisions (030/FR-001 to 030/FR-004, 030/FR-006 to 030/FR-008, 030/FR-012)."""
+    def git(*args):
+        return claude_md_audit.git(root, *args)
+
+    found = git('rev-parse', '--is-shallow-repository')
+    if found is None or found.returncode != 0:
+        return Skipped('no git repository holds this project')
+    if found.stdout.strip() != 'false':
+        return Skipped('this is a shallow clone, so the history cannot be read: run git fetch --unshallow')
+    release = project.get('release')
+    target = release.get('pr_target') if isinstance(release, dict) else None
+    if not isinstance(target, str) or not target:
+        return Skipped('no release.pr_target to judge against, which S01 (the manifest) reports')
+    bases, remote = find_bases(root, target)
+    if not bases:
+        return Skipped(f'no {remote}/{target} to judge against: run git fetch {remote} {target}')
+    judged = git('rev-list', 'HEAD', '--not', *bases)
+    if judged is None or judged.returncode != 0:
+        return None         # no commit yet
+    judged = set(judged.stdout.split())
+    history = {n: v for n, v in read_history(root).items() if any(x.commit in judged for x in v)}
+    if not history:
+        return None
+    wanted = {b for v in history.values() for x in v if x.commit in judged for b in (x.before, x.after) if b}
+    texts = read_blobs(root, sorted(wanted))
+    if wanted - set(texts):
+        return Skipped(f'git cannot read {len(wanted - set(texts))} version(s) of the spec files, missing from '
+                       f'this clone (a partial clone that cannot fetch them): clone the repository whole')
+    gaps = []
+    for number, versions in sorted(history.items()):
+        first, versions = versions[0], [x for x in versions if x.commit in judged]
+        statuses = [(kit_spec.status(texts[x.before]) if x.before else None, kit_spec.status(texts[x.after]))
+                    for x in versions]
+        dated = [dated_lines(texts.get(x.before), texts[x.after]) for x in versions]
+        for i, (x, (was, now)) in enumerate(zip(versions, statuses)):
+            if was in NOT_JUDGED or now in NOT_JUDGED:
+                continue
+            later = [line for lines in dated[i:] for line in lines]
+            if x is first and now in PAST_DRAFT:
+                gaps.append(Gap(f'first committed past Draft: {x.directory} ({x.commit[:7]}, {now})'))
+            if was == 'Draft' and now in PAST_DRAFT and not later:
+                gaps.append(Gap(f'approved with no dated line under Decisions: {x.directory} ({x.commit[:7]})'))
+            if was in PAST_DRAFT:
+                old, new = requirement_texts(texts[x.before]), requirement_texts(texts[x.after])
+                for rid in sorted(set(old) | set(new)):
+                    if old.get(rid) != new.get(rid) and not any(names(line, number, rid) for line in later):
+                        gaps.append(Gap(f'approved requirement changed with no dated line under Decisions: '
+                                        f'{number}/{rid} ({x.commit[:7]})'))
+    return gaps
 
 
 _NOTED = set()
@@ -1241,6 +1418,7 @@ def check_project(root, project, repo, others=(), workflows=None):
     judge_map(root, gaps)
     judge_interface(root, project, gaps)
     judge_audit(root, project, repo, others, gaps)
+    gaps['S20'] = judge_history(root, project)
     return gaps
 
 
@@ -1581,7 +1759,7 @@ def _main(argv=None):
         specs = root_of(project) / 'specs'
         names = [e.name for e in sorted(specs.iterdir())
                  if e.is_dir() and not e.is_symlink() and FEATURE.match(e.name)] if specs.is_dir() else []
-        listed, _ = check_deviations(project.get('deviations'), PROJECT_RULES, '')
+        listed, _ = check_deviations(project.get('deviations'), DEVIATION_RULES, '')
         debt = {n for rule in LINT_DEBT_RULES for n in (listed.get(rule) or {}).get('features') or []}
         left = [n for n in names if n in debt]
         if left:
@@ -1636,7 +1814,7 @@ def _main(argv=None):
             if seen:
                 said(f'  note: interface is false, yet this looks like a project people use through screens '
                       f'({seen}). If so, set it to true: S16 then applies')
-        listed, _ = check_deviations(project.get('deviations'), PROJECT_RULES, '')
+        listed, _ = check_deviations(project.get('deviations'), DEVIATION_RULES, '')
         others = [r for r in map(root_of, projects) if r]
         report(PROJECT_RULES, check_project(root, project, repo, others, workflows), listed, totals)
     counted = '' if NOTES == 0 else ', 1 note' if NOTES == 1 else f', {NOTES} notes'

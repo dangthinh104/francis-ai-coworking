@@ -22,6 +22,7 @@ One loop and one layout for every project. The layout and conventions are in `${
 
 - At stage 4, a test that fails is not fixed before its cause is found: `find-cause`.
 - At stage 5, a finding of the code review is not fixed before its cause is found: `find-cause`.
+- The review of stage 5 is recorded in the pull request, not as a task of `tasks.md`. A review of part of the work, made while a task waits on something only the owner can do, adds one line to the feature's `history.md` that says what it covered.
 
 ## Say the step
 
@@ -39,7 +40,7 @@ Spec Kit commands are named `/speckit.specify`, `/specify` or `speckit-specify` 
 
 Before stage 2, decide the lane from `STANDARD.md` ("Three lanes"). Say which one and why in one line.
 
-- **Fix**: behaviour does not change. Skip stages 2 and 3. Find the cause first (`find-cause`). Add the ticked task under `## Fixes` in the owning feature's `tasks.md`, write the test that cites the requirement, then stages 4 to 6. A fix moves no Status. Stage 5 still happens for anything that touches money, permissions or numbers. Work that is not about the product's behaviour (CI, tooling, a typo, a dependency update) needs no task line.
+- **Fix**: behaviour does not change. Skip stages 2 and 3. Find the cause first (`find-cause`). Add the ticked task under `## Fixes` in the owning feature's `tasks.md`, write the test that cites the requirement, then stages 4 to 6. A fix moves no Status. Stage 5 still happens for anything that touches money, permissions or numbers. Work that is not about the product's behaviour (CI, tooling, a typo, a dependency update) needs no task line. The pull request quotes the requirement it restores word for word beside what the code does after the fix (`STANDARD.md`, "A fix belongs to a feature").
 - **Spec**: the loop as written.
 - **Split**: write the page of intent with the user, then one feature per part, and run the loop for each.
 
@@ -51,7 +52,7 @@ When unsure between Fix and Spec, it is Spec: ask what requirement says the curr
 2. Done means real output pasted. A description of a passing test is not a result.
 3. The session that wrote something does not review, close or clean it. Stages 1, 5, 7 and 8 run in a clean context.
 4. A correction from the user becomes one rule line in the skill that owns the domain (`.claude/skills/<domain>/`). A rule that holds for every project is proposed to francis-kit instead.
-5. Nothing is built from a `Draft`. The approval is a person's. A session writes `Approved` only as that person's hand: it puts one question to them that names the feature, how many requirements it has and that no open question is left, and writes the line when the answer to that question is yes. A go-ahead given before the question, or to something else ("ok, continue"), is not that answer. It then adds under Decisions who approved and on which date. A subagent never writes `Approved`. Work in the Fix lane has no spec of its own: it is built from the requirement it restores.
+5. Nothing is built from a `Draft`. The approval is a person's. A session writes `Approved` only as that person's hand: it puts one question to them that names the feature, how many requirements it has and that no open question is left, and writes the line when the answer to that question is yes. A go-ahead given before the question, or to something else ("ok, continue"), is not that answer. It then adds under Decisions who approved and on which date. A subagent never writes `Approved`. A changed requirement of a feature that is `Approved`, `Built` or `Released` follows convention 1 of `STANDARD.md`. Work in the Fix lane has no spec of its own: it is built from the requirement it restores.
 6. The branch rule of `STANDARD.md`: never commit on, or push to, a branch in `release.deploy_branches`; pull requests go to `release.pr_target`; where that target deploys, say in the pull request that merging is releasing and leave the merge to the owner.
 7. When `tracker.type` is not `none`, the branch and the pull request carry the feature's ticket id.
 8. Comments follow `comment-discipline` from the first commit. The constitution may add rules; it does not relax these.

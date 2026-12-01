@@ -69,9 +69,14 @@ def read(path):
     try:
         if not path.is_file():
             return None
-        return path.read_text(encoding='utf-8-sig', errors='replace')    # text mode already gives `\n`
+        return decode(path.read_bytes())
     except OSError:
         return None
+
+
+def decode(data):
+    """The text of a file's bytes as `read` gives it, so a blob git holds reads the same as the file."""
+    return data.decode('utf-8-sig', errors='replace').replace('\r\n', '\n').replace('\r', '\n')
 
 
 def body(text):

@@ -4,6 +4,17 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.20.0
+
+New:
+- **The doctor reads the spec history (S20).** On the commits of a branch that are not yet on `release.pr_target`, it names a spec first committed past `Draft`, a requirement or success criterion changed while its spec was `Approved`, `Built` or `Released` with no dated line under that spec's Decisions naming the id, and an approval with no dated line. History already merged is never judged, and S20 cannot be recorded as a deviation. A shallow clone, a project with no `release.pr_target`, or a clone with no remote-tracking branch of it skips the rule.
+- **A fix quotes what it restores.** The pull request of a fix quotes, word for word, the newest text of the requirement it restores beside what the code does after the fix. Changing a requirement of an approved feature needs a yes to one question that quotes both texts, and a dated line under Decisions. The Draft is committed before the approval question, and the review of stage 5 is recorded in the pull request.
+
+Can turn red when you move:
+- **S20 reports a gap** on a branch that approves a spec, or changes an approved requirement, with no dated line under that spec's Decisions. Add the dated line in a later commit on the branch. A spec first committed past `Draft` is cleared on a new branch whose first commit holds the Draft.
+
+The gate template is the one of 0.18.0 except its pin lines. The doctor's `summary:` line gains one count per project.
+
 ## 0.19.0
 
 New:
