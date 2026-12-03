@@ -19,9 +19,10 @@ Paths are relative to the git root.
 
 Files are found recursively. A file that is not valid JSON, is a symlink, has
 malformed `sources`, has citations but no commit as its pin, or (under --check)
-cites nothing exits 2, and finding no citation file exits 1: nothing checked
-is not a pass. A crash exits 2 as well. JSON that is neither pinned nor citing
-is some other file and is ignored.
+cites nothing exits 2. Finding no citation file exits 1 under --check
+(nothing checked is not a pass) and 0 in the other modes. A crash exits 2
+as well. JSON that is neither pinned nor citing is some other file and is
+ignored.
 
 A citation is judged by the TEXT of the cited line at the pinned commit, not
 by its number: line numbers drift on every insertion above them.
