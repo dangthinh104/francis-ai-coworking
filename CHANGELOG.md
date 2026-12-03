@@ -4,6 +4,13 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.20.1
+
+- **S20 skips when git cannot read the spec history.** A failing `git log` or `git cat-file` prints `SKIP S20 (the spec history): <git's error>: run git fsck` instead of stopping the doctor. The skip of a partial clone that lacks versions of the spec files is now stated with the others.
+- **`cite_refs.py`'s docstring** says what it exits when it finds no citation file: 1 under `--check`, 0 in the other modes.
+
+Nothing turns red; the gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.20.0
 
 New:

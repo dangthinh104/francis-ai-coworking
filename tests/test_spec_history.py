@@ -330,6 +330,16 @@ def test_sc011_a_shallow_clone_is_skipped(f, tmp_path):
                     'run git fetch --unshallow')
 
 
+def test_a_history_git_cannot_read_is_skipped_not_a_crash(f):
+    """030/FR-006: `git log` fails after `rev-parse` and `rev-list` did; the doctor skips S20, it does not exit 2."""
+    put(f, {A: spec('Approved'), 'app.txt': 'code\n'})
+    git(f, 'config', 'log.date', 'bogus')
+    result = doctor(f)
+    assert result.returncode != 2, result.stdout + result.stderr
+    line = skips_with(result, f, 'git log cannot read the spec history', 'run git fsck')
+    assert line.endswith('fatal: unknown date format bogus: run git fsck'), line
+
+
 def test_sc011_no_base_names_the_fetch(f):
     """030/FR-006, 030/SC-011."""
     git(f, 'update-ref', '-d', 'refs/remotes/origin/main')
@@ -468,9 +478,13 @@ def test_sc015_the_gate_templates_and_check_names_do_not_change():
 
 
 @pytest.mark.private
-def test_sc016_the_living_spec_of_check_verdicts_does_not_change():
+def test_sc016_the_note_sources_of_check_verdicts_do_not_change():
     """030/SC-016: S20 prints no note, so 029's list of note sources stays."""
-    assert git(REPO, 'diff', '7092604', '--', 'specs/_living/check-verdicts/spec.md') == ''
+    def note(text):
+        return [line for line in text.splitlines() if line.startswith('- **A note**')]
+    before = note(git(REPO, 'show', '7092604:specs/_living/check-verdicts/spec.md'))
+    now = note((REPO / 'specs/_living/check-verdicts/spec.md').read_text(encoding='utf-8'))
+    assert len(before) == 1 and now == before, now
 
 
 def test_s20_is_said_in_words_in_the_standard():

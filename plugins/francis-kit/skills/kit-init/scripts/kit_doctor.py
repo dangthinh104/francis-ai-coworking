@@ -957,11 +957,14 @@ def judge_history(root, project):
     if judged is None or judged.returncode != 0:
         return None         # no commit yet
     judged = set(judged.stdout.split())
-    history = {n: v for n, v in read_history(root).items() if any(x.commit in judged for x in v)}
-    if not history:
-        return None
-    wanted = {b for v in history.values() for x in v if x.commit in judged for b in (x.before, x.after) if b}
-    texts = read_blobs(root, sorted(wanted))
+    try:
+        history = {n: v for n, v in read_history(root).items() if any(x.commit in judged for x in v)}
+        if not history:
+            return None
+        wanted = {b for v in history.values() for x in v if x.commit in judged for b in (x.before, x.after) if b}
+        texts = read_blobs(root, sorted(wanted))
+    except RuntimeError as exc:     # a skip, not a crash (030/FR-006)
+        return Skipped(f'{str(exc).splitlines()[0]}: run git fsck')
     if wanted - set(texts):
         return Skipped(f'git cannot read {len(wanted - set(texts))} version(s) of the spec files, missing from '
                        f'this clone (a partial clone that cannot fetch them): clone the repository whole')
