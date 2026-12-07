@@ -1,5 +1,5 @@
 {
-  "description": "Asks the person before an Edit or Write makes a spec Approved (spec 025). Never allows, never blocks.",
+  "description": "Asks the person before an Edit or Write makes a spec Approved (spec 025), and before a git commit run through Bash records an approval or a changed approved requirement (spec 033). Never allows, never blocks.",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +8,16 @@
           {
             "type": "command",
             "command": "for p in python3 python; do if command -v \"$p\" >/dev/null 2>&1 && \"$p\" -c \"\" </dev/null >/dev/null 2>&1; then \"$p\" \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.py\"; exit 0; fi; done; exit 0"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "for p in python3 python; do if command -v \"$p\" >/dev/null 2>&1 && \"$p\" -c \"\" </dev/null >/dev/null 2>&1; then \"$p\" \"${CLAUDE_PLUGIN_ROOT}/hooks/commit_guard.py\"; exit 0; fi; done; exit 0",
+            "timeout": 10
           }
         ]
       }

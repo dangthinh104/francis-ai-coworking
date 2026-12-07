@@ -1,6 +1,7 @@
 """How every kit script reads a spec.md: one definition, so two scripts cannot disagree.
 
-Imported by kit_doctor.py, spec_index.py, spec_lint.py and spec_refs.py. Not a command.
+Imported by kit_doctor.py, spec_index.py, spec_lint.py and spec_refs.py, and loaded by the
+plugin's hooks/guard.py and hooks/commit_guard.py. Not a command.
 Also the one way a script replaces a file it rewrites (`replace`).
 """
 import os
@@ -11,6 +12,9 @@ import tempfile
 FEATURE_DIR = re.compile(r'^(\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*$')
 STATUSES = ['Draft', 'Approved', 'Built', 'Released', 'Closed']
 ENDED = ['Superseded', 'Dropped']          # terminal, outside the progression
+# How S20 and the commit guard read a Status: approved, and no longer judged (030, 033).
+PAST_DRAFT = ('Approved', 'Built', 'Released')
+NOT_JUDGED = ('Closed', 'Superseded', 'Dropped')
 # Front matter starts with a key; a spec that merely opens with a `---` rule has none.
 FRONTMATTER = re.compile(r'\A---\n(?=(?:[ \t]*#[^\n]*\n)*[A-Za-z_][\w-]*:).*?\n---\n', re.S)
 OPEN_FENCE = re.compile(r'[ \t]*(`{3,}|~{3,})[^`\n]*')
@@ -110,6 +114,22 @@ def status(text):
 def requirements(text):
     """Ids a spec declares today: `## Removed` and code blocks declare nothing."""
     return set(DEFINITION.findall(REMOVED.sub('', body(text))))
+
+
+def requirement_texts(text):
+    """{id: its text}: the first line that declares the id, and each next line indented and not blank."""
+    lines = REMOVED.sub('', body(text)).split('\n')
+    texts = {}
+    for i, line in enumerate(lines):
+        m = DEFINITION.match(line)
+        if m and m.group(1) not in texts:
+            block = [line]
+            for below in lines[i + 1:]:
+                if below[:1] not in (' ', '\t') or not below.strip():
+                    break
+                block.append(below)
+            texts[m.group(1)] = '\n'.join(block)
+    return texts
 
 
 def replace(path, body):

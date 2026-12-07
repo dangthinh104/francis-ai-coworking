@@ -4,6 +4,13 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.21.0
+
+New:
+- **The plugin asks before a commit records an approval.** Before a Bash call that holds the words `git` and `commit`, a second hook raises a permission prompt when the commit could record a spec that becomes Approved, Built or Released, or a changed requirement or success criterion of a spec that already is. It reads what the commit would record, from the index and the working tree, not how the file was written. The prompt is a confirmation, not the approval, and the hook never blocks a commit. What it does not see is under "Known limits" in the README.
+
+Nothing turns red: the hook is not part of the gate.
+
 ## 0.20.1
 
 - **S20 skips when git cannot read the spec history.** A failing `git log` or `git cat-file` prints `SKIP S20 (the spec history): <git's error>: run git fsck` instead of stopping the doctor. The skip of a partial clone that lacks versions of the spec files is now stated with the others.
