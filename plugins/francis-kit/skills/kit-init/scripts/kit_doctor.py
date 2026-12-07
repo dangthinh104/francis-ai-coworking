@@ -815,8 +815,7 @@ def judge_audit(root, project, repo, others, gaps):
     gaps['S17'] += [Gap(m) for m in joined_entries('audit', named, "the audit's", 'cd app && npm audit')]
 
 
-PAST_DRAFT = ('Approved', 'Built', 'Released')
-NOT_JUDGED = ('Closed', 'Superseded', 'Dropped')
+PAST_DRAFT, NOT_JUDGED = kit_spec.PAST_DRAFT, kit_spec.NOT_JUDGED
 DECISIONS = re.compile(r'^##[ \t]+Decisions[ \t]*$.*?(?=^##[ \t]|\Z)', re.M | re.S | re.I)
 DATE = re.compile(r'(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)')
 # An id bare or after its own feature's number and a slash: after another number, or inside a longer id, it is not named.
@@ -877,22 +876,6 @@ def read_blobs(root, ids):
             size = int(header[2])
             texts[header[0].decode()] = kit_spec.decode(out[at:at + size])
             at += size + 1
-    return texts
-
-
-def requirement_texts(text):
-    """{id: its text}: the first line that declares the id, and each next line indented and not blank."""
-    lines = kit_spec.REMOVED.sub('', kit_spec.body(text)).split('\n')
-    texts = {}
-    for i, line in enumerate(lines):
-        m = kit_spec.DEFINITION.match(line)
-        if m and m.group(1) not in texts:
-            block = [line]
-            for below in lines[i + 1:]:
-                if below[:1] not in (' ', '\t') or not below.strip():
-                    break
-                block.append(below)
-            texts[m.group(1)] = '\n'.join(block)
     return texts
 
 
@@ -983,7 +966,7 @@ def judge_history(root, project):
             if was == 'Draft' and now in PAST_DRAFT and not later:
                 gaps.append(Gap(f'approved with no dated line under Decisions: {x.directory} ({x.commit[:7]})'))
             if was in PAST_DRAFT:
-                old, new = requirement_texts(texts[x.before]), requirement_texts(texts[x.after])
+                old, new = kit_spec.requirement_texts(texts[x.before]), kit_spec.requirement_texts(texts[x.after])
                 for rid in sorted(set(old) | set(new)):
                     if old.get(rid) != new.get(rid) and not any(names(line, number, rid) for line in later):
                         gaps.append(Gap(f'approved requirement changed with no dated line under Decisions: '

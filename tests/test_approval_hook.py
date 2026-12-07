@@ -227,7 +227,7 @@ def through_sh(r, folder, root, tool_input):
 def test_sc_007_the_hook_command_finds_a_python_that_runs_and_always_exits_0(tmp_path):
     """Also FR-001: hooks.json declares this one command."""
     declared = json.loads((HOOKS / 'hooks.json').read_text(encoding='utf-8'))['hooks']
-    assert list(declared) == ['PreToolUse'] and len(declared['PreToolUse']) == 1
+    assert list(declared) == ['PreToolUse'] and len(declared['PreToolUse']) == 2      # 033/FR-001 adds the second
     assert declared['PreToolUse'][0]['matcher'] == 'Edit|Write'
     assert declared['PreToolUse'][0]['hooks'] == [{'type': 'command', 'command': COMMAND}]
     r = make_repo(tmp_path)
@@ -251,6 +251,60 @@ def test_sc_007_the_hook_command_finds_a_python_that_runs_and_always_exits_0(tmp
     nowhere.mkdir()
     assert subprocess.run([sys.executable, str(nowhere / 'hooks' / 'guard.py')], capture_output=True).returncode == 2
     silent(through_sh(r, real, nowhere, first_edit(r, file_path=str(r / 'docs' / 'notes.md'))))
+
+
+COMMIT_COMMAND = COMMAND.replace('hooks/guard.py', 'hooks/commit_guard.py')
+DESCRIPTION = ('Asks the person before an Edit or Write makes a spec Approved (spec 025), and before a git commit run '
+               'through Bash records an approval or a changed approved requirement (spec 033). Never allows, never '
+               'blocks.')
+
+
+def through_sh_bash(r, path, root, command):
+    env = {k: v for k, v in os.environ.items() if k not in ('MSYSTEM', 'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')}
+    env.update(PATH=path, CLAUDE_PLUGIN_ROOT=Path(root).as_posix())
+    payload = json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Bash', 'cwd': str(r),
+                          'tool_input': {'command': command, 'description': 'commit'}})
+    return record(subprocess.run([SHELLS[0], '-c', COMMIT_COMMAND], input=payload.encode('utf-8'),
+                                 capture_output=True, env=env, cwd=r))
+
+
+def test_033_sc_015_the_bash_hook_is_declared_second_and_finds_a_python_that_runs(tmp_path):
+    hooks = json.loads((HOOKS / 'hooks.json').read_text(encoding='utf-8'))
+    assert hooks['description'] == DESCRIPTION
+    second = hooks['hooks']['PreToolUse'][1]
+    assert second == {'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': COMMIT_COMMAND, 'timeout': 10}]}
+    r = make_repo(tmp_path)
+    subprocess.run(['git', 'init', '-q'], cwd=r, check=True)
+    subprocess.run(['git', 'add', '-A'], cwd=r, check=True)
+    subprocess.run(['git', '-c', 'user.email=p@example.invalid', '-c', 'user.name=p', '-c', 'commit.gpgsign=false',
+                    'commit', '-q', '-m', 'x'], cwd=r, check=True)
+    spec_of(r).write_bytes(APPROVED_SPEC.encode('utf-8'))
+    shown = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=r, capture_output=True, text=True,
+                           encoding='utf-8').stdout.strip()
+    python = Path(sys.executable).as_posix()
+
+    none = tmp_path / 'none'
+    none.mkdir()
+    silent(through_sh_bash(r, str(none), PLUGIN, 'git commit -am x'))
+
+    stub = tmp_path / 'stub'
+    stub.mkdir()
+    script(stub, 'python3', 'exit 49')
+    script(stub, 'python', f'exec "{python}" "$@"')
+    out = through_sh_bash(r, os.pathsep.join([str(stub), str(Path(shutil.which('git')).parent)]), PLUGIN,
+                          'git commit -am x')
+    reason = json.loads(out)['hookSpecificOutput']['permissionDecisionReason']
+    assert f'{shown}: 007-x becomes Approved. Confirm' in reason, reason
+
+    real = tmp_path / 'real'
+    real.mkdir()
+    for name in ('python3', 'python'):
+        script(real, name, f'exec "{python}" "$@"')
+    with_git = os.pathsep.join([str(real), str(Path(shutil.which('git')).parent)])
+    assert 'becomes Approved' in through_sh_bash(r, with_git, PLUGIN, 'git commit -am x')
+    nowhere = tmp_path / 'no-hooks'
+    nowhere.mkdir()
+    silent(through_sh_bash(r, with_git, nowhere, 'git commit -am x'))
 
 
 def test_sc_008_no_check_allows_and_every_check_exits_0(tmp_path):
@@ -286,6 +340,7 @@ def test_sc_010_the_public_copy_holds_the_hook(tmp_path):
     assert done.returncode == 0, done.stdout + done.stderr
     assert (out / 'plugins/francis-kit/hooks/hooks.json').is_file()
     assert (out / 'plugins/francis-kit/hooks/guard.py').is_file()
+    assert (out / 'plugins/francis-kit/hooks/commit_guard.py').is_file()        # 033/SC-016
 
 
 def known_limits(path):
