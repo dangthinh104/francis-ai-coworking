@@ -3,14 +3,18 @@ person (spec 033).
 
 Claude Code runs this before each Bash call, with the call as JSON on standard input. It prints an `ask`
 decision or nothing, and always exits 0: it never allows and never blocks. It reads what a commit could
-record (the index and the working tree), never how a file was written.
+record (the index and the working tree), never how a file was written. For the report after the call
+(commit_report.py, spec 034), it records outside every repository the commit HEAD names and what it asked about.
 """
 import importlib.util
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 REASON = ('Only a person approves a spec or a change to an approved requirement. This commit may record, from the '
@@ -28,7 +32,12 @@ NAMED = re.compile(r'''(?:^|(?<=[\s;&|(]))(?:cd|-C)\s+('[^']*'|"[^"]*"|[^\s;&|()
 DRIVE = re.compile(r'^/([A-Za-z])(?:/(.*))?$', re.S)          # Git Bash's /c/Users for C:\Users
 WINDOWS = sys.platform == 'win32'
 SPEC_DIRS = ('specs', '.specify/specs')
+MISSING = object()                  # a reply of `missing` from git cat-file
 DEBUG = bool(os.environ.get('FRANCIS_KIT_HOOK_DEBUG'))      # for the tests: a crash raises, never passes as silence
+PLAIN = re.compile(r'[A-Za-z0-9_-]+')                      # a plain token: no input names a path elsewhere
+RECORD_NAME = re.compile(r'[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.json')
+RECORD_AGE = 24 * 3600
+REPARSE_POINT = 0x400               # FILE_ATTRIBUTE_REPARSE_POINT: a symbolic link or a junction on Windows
 
 
 def ask(reason):
@@ -116,7 +125,8 @@ def first_line(stderr):
 
 
 def blobs(kit_spec, top, queries):
-    """The text of each object named in `queries` (an id, or `<commit>:<path>`), None where git has none."""
+    """The text of each object named in `queries` (an id, or `<commit>:<path>`): None for an object that is not a
+    blob, MISSING where git has none."""
     done = git(top, 'cat-file', '--batch', data=''.join(f'{q}\n' for q in queries).encode('utf-8'))
     if done.returncode != 0:
         raise RuntimeError(f'git cat-file failed: {first_line(done.stderr)}')
@@ -130,8 +140,42 @@ def blobs(kit_spec, top, queries):
             texts.append(kit_spec.decode(out[at:at + size]) if header[1] == b'blob' else None)
             at += size + 1
         else:
-            texts.append(None)              # `missing` or `ambiguous`: no version there
+            texts.append(MISSING)
     return texts
+
+
+def versions(top, queries, texts):
+    """`texts` with MISSING read as no version there, where the commit's tree has no such path. A blob the
+    clone lacks, or an object the index names and git has not got, cannot be checked (033/FR-004)."""
+    absent = {}
+    for query, text in zip(queries, texts):
+        if text is not MISSING:
+            continue
+        if ':' not in query:
+            raise RuntimeError(f'git has no object {query}: the clone lacks it')
+        rev, path = query.split(':', 1)
+        absent.setdefault(rev, set()).add(path)
+    for rev, paths in absent.items():
+        if git(top, 'rev-parse', '--verify', '-q', f'{rev}^{{commit}}').returncode != 0:
+            continue                        # no such commit, as in a repository with none: no version
+        done = git(top, 'ls-tree', '-z', '--full-tree', '--name-only', rev, '--', *sorted(paths))
+        if done.returncode != 0:
+            raise RuntimeError(f'git ls-tree failed: {first_line(done.stderr)}')
+        held = [p for p in done.stdout.decode('utf-8', errors='replace').split('\0') if p]
+        if held:
+            raise RuntimeError(f'git has no copy of {rev}:{held[0]}: the clone lacks it')
+    return [None if text is MISSING else text for text in texts]
+
+
+def on_disk(kit_spec, path):
+    """The working tree's text of a spec, None where there is no file; a file that cannot be read cannot be
+    checked (033/FR-004)."""
+    if not path.is_file():
+        return None
+    try:
+        return kit_spec.decode(path.read_bytes())
+    except OSError as exc:
+        raise RuntimeError(f'cannot read {path}: {exc}') from exc
 
 
 def merge_heads(path):
@@ -143,9 +187,11 @@ def merge_heads(path):
 
 
 def id_order(rid):
-    """FR before SC; no letter before a letter, then by letter; then the integers, left to right."""
+    """FR before SC; no letter before a letter, then by letter; then the integers, left to right; then
+    no suffix before a suffix, then by suffix (035/FR-008)."""
     kind, rest = rid.split('-', 1)
-    return kind != 'FR', rest[0] if rest[0].isalpha() else '', tuple(int(n) for n in re.findall(r'\d+', rest))
+    return (kind != 'FR', rest[0] if rest[0].isalpha() else '', tuple(int(n) for n in re.findall(r'\d+', rest)),
+            rest[-1] if rest[-1].islower() else '')
 
 
 def changes(kit_spec, top, merge_file, base):
@@ -165,7 +211,7 @@ def changes(kit_spec, top, merge_file, base):
     queries = []
     for path in paths:
         queries += [staged.get(path, f'{base}:{path}'), f'{base}:{path}'] + [f'{m}:{path}' for m in merges]
-    texts = iter(blobs(kit_spec, top, queries) if queries else [])
+    texts = iter(versions(top, queries, blobs(kit_spec, top, queries)) if queries else [])
     found = []
     for path in paths:
         in_index, before = next(texts), next(texts)
@@ -174,16 +220,12 @@ def changes(kit_spec, top, merge_file, base):
             in_index = None                 # a stand-in query keeps the replies in step
         directory = path.split('/')[-2]
         moved, changed = None, set()
-        for text in (in_index, kit_spec.read(Path(top, path))):
+        for text in (in_index, on_disk(kit_spec, Path(top, path))):
             if text is None or text in merged:
                 continue
-            now = kit_spec.status(text)
-            was = kit_spec.status(before) if before is not None else None
-            if moved is None and now in kit_spec.PAST_DRAFT and (before is None or was == 'Draft'):
-                moved = now
-            if now not in kit_spec.NOT_JUDGED and was in kit_spec.PAST_DRAFT:
-                old, new = kit_spec.requirement_texts(before), kit_spec.requirement_texts(text)
-                changed |= {rid for rid in set(old) | set(new) if old.get(rid) != new.get(rid)}
+            past, ids = judge(kit_spec, text, before)
+            moved = moved or past
+            changed |= ids
         items = ([f'{directory} becomes {moved}'] if moved else []) + \
             [f'{directory}/{rid} changes' for rid in sorted(changed, key=id_order)]
         root = max((r for r in roots if path.startswith(r)), key=len)
@@ -192,6 +234,92 @@ def changes(kit_spec, top, merge_file, base):
     for _, items in sorted(found):
         named += [item for item in items if item not in named]
     return named
+
+
+def judge(kit_spec, text, before):
+    """The Status past Draft that `text` moves to from its base version `before` (None: no base version), or
+    None; and the ids it changes (033's Terms: a move past Draft, a requirement change)."""
+    now = kit_spec.status(text)
+    was = kit_spec.status(before) if before is not None else None
+    moved = now if now in kit_spec.PAST_DRAFT and (before is None or was == 'Draft') else None
+    if now in kit_spec.NOT_JUDGED or was not in kit_spec.PAST_DRAFT:
+        return moved, set()
+    old, new = kit_spec.requirement_texts(before), kit_spec.requirement_texts(text)
+    return moved, {rid for rid in set(old) | set(new) if old.get(rid) != new.get(rid)}
+
+
+def head_before(top):
+    """The commit HEAD names, or None where HEAD is unborn; LookupError where it cannot be read (034, Terms)."""
+    done = git(top, 'rev-parse', '--verify', '-q', 'HEAD^{commit}')
+    if done.returncode == 0:
+        return done.stdout.decode('utf-8', errors='replace').strip()
+    ref = git(top, 'symbolic-ref', '-q', 'HEAD')
+    name = ref.stdout.decode('utf-8', errors='replace').strip()
+    if ref.returncode == 0 and name and git(top, 'rev-parse', '--verify', '-q', name).returncode != 0:
+        return None
+    raise LookupError(f'HEAD cannot be read in {top}')
+
+
+def record_name(data):
+    """`<session_id>.<tool_use_id>.json`, or None unless both are plain tokens (034, Terms)."""
+    ids = data.get('session_id'), data.get('tool_use_id')
+    if all(isinstance(i, str) and PLAIN.fullmatch(i) for i in ids):
+        return '{}.{}.json'.format(*ids)
+    return None
+
+
+def record_directory(create=False):
+    """The record directory, or None where it is not usable; `create` makes a missing one (034/FR-002)."""
+    path = os.path.join(tempfile.gettempdir(), 'francis-kit-records')
+    if create and not os.path.lexists(path):
+        try:
+            if WINDOWS:
+                os.mkdir(path)              # the temporary directory's permissions (034/FR-002)
+            else:
+                os.mkdir(path, 0o700)
+                os.chmod(path, 0o700)       # a umask cannot leave another mode
+        except FileExistsError:
+            pass
+    try:
+        found = os.lstat(path)
+    except OSError:
+        return None
+    if not stat.S_ISDIR(found.st_mode) or getattr(found, 'st_file_attributes', 0) & REPARSE_POINT:
+        return None
+    if not WINDOWS and found.st_uid != os.getuid():
+        return None
+    return path
+
+
+def write_record(name, heads, groups):
+    """The record of the call, `groups` being None where the decision is 033/FR-004's; then the records older than
+    24 hours go (034/FR-002, 034/FR-003). Nothing is written where the directory is not usable or a write fails."""
+    asked = dict(groups or [])
+    entries = [{'path': top, 'head': head, 'unchecked': groups is None,
+                'asked': [item[:-len(' changes')] if item.endswith(' changes') else item.split(' becomes ')[0]
+                          for item in asked.get(top, [])]}
+               for top, head in sorted(heads.items())]
+    try:
+        directory = record_directory(create=True)
+        if directory is None:
+            return
+        handle, temporary = tempfile.mkstemp(dir=directory, prefix='.', suffix='.tmp')
+        try:
+            with os.fdopen(handle, 'w', encoding='utf-8') as fh:
+                json.dump({'repositories': entries}, fh)
+            os.replace(temporary, os.path.join(directory, name))
+        finally:
+            if os.path.lexists(temporary):
+                os.unlink(temporary)
+        oldest = time.time() - RECORD_AGE
+        for entry in os.scandir(directory):
+            try:
+                if RECORD_NAME.fullmatch(entry.name) and entry.stat(follow_symlinks=False).st_mtime < oldest:
+                    os.unlink(entry.path)
+            except OSError:
+                continue                    # one record in the way stops no other
+    except OSError:
+        return
 
 
 def main():
@@ -212,14 +340,24 @@ def main():
         return
     if not found:
         return
+    name, heads = record_name(data), None
+    if name:
+        try:
+            heads = {top: head_before(top) for top in found}
+        except LookupError:                 # 034/FR-002: no record, and the decision does not change
+            heads = None
     try:
         kit_spec = load_kit_spec()
         base = 'HEAD^1' if AMEND.search(command) else 'HEAD'
         groups = [(top, items) for top, merge_file in sorted(found.items())
                   for items in [changes(kit_spec, top, merge_file, base)] if items]
     except Exception as exc:
+        if heads is not None:
+            write_record(name, heads, None)
         ask(FAILED.format(error=f'{type(exc).__name__}: {exc}'))
         return
+    if heads is not None:
+        write_record(name, heads, groups)
     if groups:
         ask(REASON.format(items='; '.join(f'{top}: {", ".join(items)}' for top, items in groups)))
 

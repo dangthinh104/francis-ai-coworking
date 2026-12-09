@@ -819,7 +819,7 @@ PAST_DRAFT, NOT_JUDGED = kit_spec.PAST_DRAFT, kit_spec.NOT_JUDGED
 DECISIONS = re.compile(r'^##[ \t]+Decisions[ \t]*$.*?(?=^##[ \t]|\Z)', re.M | re.S | re.I)
 DATE = re.compile(r'(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)')
 # An id bare or after its own feature's number and a slash: after another number, or inside a longer id, it is not named.
-NAMED_ID = re.compile(rf'(?<![\w/-])(?:(\d{{3}})/)?({kit_spec.ID})(?![\w.-]*\d)')
+NAMED_ID = re.compile(rf'(?<![\w/-])(?:(\d{{3}})/)?({kit_spec.ID})')
 SPEC_FILES = (':(glob)specs/*/spec.md', ':(glob).specify/specs/*/spec.md')
 
 

@@ -48,7 +48,7 @@ SECTION = re.compile(r'^(#{1,4})[ \t]+(?:(?:Functional|Non-functional)[ \t]+)?(?
                      r'[ \t]*(?:\*[^\n]*)?$', re.M | re.I)
 DECLARED = re.compile(rf'^[ \t]*(?:[-*][ \t]+|\d+\.[ \t]+)\**[ \t]*({kit_spec.ID})\**[ \t]*:[ \t]*'
                       r'((?:.*)(?:\n[ \t]+\S.*)*)', re.M)
-HEADED = re.compile(rf'^#{{2,5}}[ \t]+\**({kit_spec.ID})\b', re.M)
+HEADED = re.compile(rf'^#{{2,5}}[ \t]+\**({kit_spec.ID})', re.M)
 VERB = re.compile(r'\b(?:MUST|SHALL|SHOULD|MAY|PHẢI|KHÔNG ĐƯỢC|NÊN)\b', re.I)
 # Two behaviours under one id: a second obligation word, in capitals as a spec writes them, or a phrase that adds one.
 # `KHÔNG PHẢI` is "is not", not an obligation; the text is read with its white space cut to one space.
@@ -58,7 +58,7 @@ JOINED = re.compile(r'(?<!\w)(?:and also|as well as|và cũng)(?!\w)', re.I)
 FIXES = re.compile(r'^#{2,3}[ \t]+Fixes\b[^\n]*$(.*?)(?=^#{1,3}[ \t]|\Z)', re.M | re.S | re.I)
 # A top-level list item (a sub-step is not a fix). One without a checkbox is a fix nobody ticked.
 BOX = re.compile(r'^(?:[-*+]|\d+[.)])[ \t]+(?:\[(.)\][ \t]*)?(.*)$', re.M)
-CITE = re.compile(rf'(?<![\w/-])(\d{{3}})/({kit_spec.ID})(?![\w-])')
+CITE = re.compile(rf'(?<![\w/-])(\d{{3}})/({kit_spec.ID})')
 MARKER = re.compile(r'\[NEEDS CLARIFICATION[^\]]*\]?')
 SEVERAL = re.compile(r',|;|(?<![-\w])(?:and|và)(?![-\w])|&')      # `billing-and-invoices` is one name
 

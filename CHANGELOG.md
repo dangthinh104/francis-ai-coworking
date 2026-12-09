@@ -4,12 +4,28 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.22.0
+
+New:
+- **A report after the commit.** A third hook runs after each Bash call. When the call committed a spec that becomes, or is first committed as, Approved, Built or Released, or a changed requirement or success criterion of a spec that already is, and no prompt before the call asked about it, the session and the person are told at once, with what clears each item at the gate. It cannot stop or undo the commit, and it never blocks. The hook before the commit keeps a small record per call in the system's temporary directory (`francis-kit-records`), deleted after the call or after 24 hours; `SECURITY.md` says how that directory is guarded. What the report does not see is under "Known limits" in the README.
+- **An id may carry a one-letter suffix.** `FR-152b` is a requirement of its own, ordered after `FR-152`, and is counted, cited (`008/FR-152b`), linted and read by S20 on its own. A token such as `FR-152B`, `FR-152bb` or `FR-3xx` is no id at all, where it used to read as `FR-152` or `FR-3`.
+- **The commit hook asks `could not check`** where it was silent: a spec version a partial clone lacks, and a spec file that cannot be read.
+- **`SECURITY.md` and `CONTRIBUTING.md`** in this repository, and the README's known limits of the hooks as lists.
+
+Can turn red when you move, only where a project writes such ids:
+- **`specs/INDEX.md` is stale** where a feature declares a suffixed id or a token that is no longer an id. Run `spec_index.py --root .` and commit the index.
+- **The lint:** `declared twice` for a suffixed id declared twice in a Draft or Approved spec (remove one); `fix cites NNN/FR-175, which no feature declares` for a `## Fixes` line that cites a parent only suffixed lines declare (cite the suffixed id).
+- **`spec_refs.py --check`:** a citation `NNN/FR-152b` that feature NNN does not declare is now `dead`, and a bare suffixed citation `contested` or `undefined`. Cite the id the feature declares.
+- **S20,** on a branch not yet on `release.pr_target`: a suffixed id changed in an approved spec needs a dated line under Decisions naming it with its suffix.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.21.0
 
 New:
 - **The plugin asks before a commit records an approval.** Before a Bash call that holds the words `git` and `commit`, a second hook raises a permission prompt when the commit could record a spec that becomes Approved, Built or Released, or a changed requirement or success criterion of a spec that already is. It reads what the commit would record, from the index and the working tree, not how the file was written. The prompt is a confirmation, not the approval, and the hook never blocks a commit. What it does not see is under "Known limits" in the README.
 
-Nothing turns red: the hook is not part of the gate.
+Nothing turns red: the hook is not part of the gate. The gate template is the one of 0.18.0 except its pin lines.
 
 ## 0.20.1
 

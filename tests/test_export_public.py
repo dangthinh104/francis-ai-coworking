@@ -18,6 +18,7 @@ def test_the_public_copy_holds_no_forbidden_word(tmp_path):
     assert run.returncode == 0, run.stdout + run.stderr
     assert '0 forbidden word(s) left' in run.stdout
     assert (out / 'LICENSE').is_file() and (out / 'README.md').is_file()
+    assert (out / 'SECURITY.md').is_file() and (out / 'CONTRIBUTING.md').is_file()
     assert not (out / 'specs').exists() and not (out / 'evals').exists()
     version = json.loads((out / 'plugins/francis-kit/.claude-plugin/plugin.json').read_text(encoding='utf-8'))['version']
     changelog = (out / 'CHANGELOG.md').read_text(encoding='utf-8')

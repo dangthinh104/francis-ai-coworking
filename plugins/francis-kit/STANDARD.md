@@ -43,6 +43,7 @@ docs/diagrams/map.refs.json          anchored citations for the map
 **Branches.** Nothing is committed on, or pushed to, a branch listed in `release.deploy_branches`; work reaches it through a pull request to `release.pr_target`. Where that target is itself a deploy branch, merging is releasing, and the merge is the owner's. Skills and agents repeat the first half as a reminder; this paragraph is the rule.
 
 Requirement ids (`FR-001`, `SC-001`) are numbered per feature. Outside its own spec a requirement is cited as `NNN/FR-001`.
+An id is `FR-` or `SC-`, an optional capital letter, digits, any number of `.` and digits, and an optional suffix of one lower-case letter (`FR-152b`). A suffixed id is a requirement of its own, cited as `NNN/FR-152b`. The commit hook names ids in their order: `FR-` before `SC-`, then by the letter, the integers and the suffix, none first: `FR-152` < `FR-152a` < `FR-152b` < `FR-153`.
 A line declares its first id only when a marker stands before it: a list marker (`- `, `* `, `1. `), a heading marker (`#` to `######`), a table bar (`|`) or `**` at the start of the line, with blanks or `**` allowed between the marker and the id. A line with no marker before the id, a paragraph or a continuation line that opens with it, declares nothing.
 
 ### Citing a requirement
