@@ -22,6 +22,20 @@ OLD_DEFINITION = re.compile(
     rf'^[ \t]*(?:#+[ \t]*|[-*][ \t]+|\d+\.[ \t]+|\|[ \t]*)?\**[ \t]*({OLD_ID})(?![\w.-]*\d)', re.M)
 # 024's "marker", read from its words: a list, heading or table marker, or `**` at the start of the line.
 MARKED = re.compile(r'[ \t]*(?:(?:[-*][ \t]+|\d+\.[ \t]+|#{1,6}|\|)[ \t*]*|\*\*[ \t*]*)')
+# What 035 lets stand directly after an id the old pattern found: a suffix, or an end that makes the token no id.
+LONGER = re.compile(r'\w|[.-]\d')
+
+
+def lost(text, readers=kit_spec.requirements):
+    """024/FR-003: ids the old pattern finds after a marker and the readers do not find.
+
+    An id the old pattern found at the start of a suffixed id or of a token 035/FR-005 reads as no id is not lost.
+    """
+    old_body = kit_spec.REMOVED.sub('', kit_spec.body(text))
+    missing = set(OLD_DEFINITION.findall(old_body)) - readers(text)
+    return {m.group(1) for m in OLD_DEFINITION.finditer(old_body)
+            if m.group(1) in missing and MARKED.fullmatch(m.group(0)[:m.start(1) - m.start(0)])
+            and not LONGER.match(old_body, m.end(1))}
 
 
 def run(script, *args, cwd=None):
@@ -93,9 +107,10 @@ FIXTURE = '\n'.join([
 
 def test_sc004_every_marker_declares_and_no_bare_line_does():
     """024/SC-004, 024/FR-001, 024/FR-002"""
-    wanted = {f'FR-{n:03d}' for n in [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13]} | {'SC-004'}
+    wanted = {f'FR-{n:03d}' for n in [1, 2, 3, 5, 6, 7, 8, 9, 10, 12]} | {'FR-011a', 'FR-013b', 'SC-004'}
     assert kit_spec.requirements(FIXTURE) == wanted
-    assert set(OLD_DEFINITION.findall(FIXTURE)) == wanted | {'FR-014', 'FR-015'}     # the reader before 024
+    before = {f'FR-{n:03d}' for n in [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]} | {'SC-004'}
+    assert set(OLD_DEFINITION.findall(FIXTURE)) == before     # the pattern of 2bb04e7
 
 
 def test_sc005_a_heading_with_no_separator_and_a_table_row_still_declare():
@@ -111,13 +126,7 @@ def test_sc005_no_spec_of_this_repository_loses_a_declaration():
     specs = [p for p in sorted((REPO / 'specs').glob('*/spec.md')) if re.fullmatch(r'\d{3}-.+', p.parent.name)]
     assert len(specs) > 10
     for path in specs:
-        text = kit_spec.read(path)
-        old_body = kit_spec.REMOVED.sub('', kit_spec.body(text))
-        lost = set(OLD_DEFINITION.findall(old_body)) - kit_spec.requirements(text)
-        for m in OLD_DEFINITION.finditer(old_body):
-            if m.group(1) in lost:
-                before = m.group(0)[:m.start(1) - m.start(0)]
-                assert not MARKED.fullmatch(before), f'{path.parent.name} lost {m.group(1)}: {m.group(0)!r}'
+        assert lost(kit_spec.read(path)) == set(), path.parent.name
 
 
 def test_sc006_the_standard_says_what_declares():

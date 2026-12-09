@@ -2,7 +2,7 @@
   "name": "francis-ai-coworking",
   "owner": { "name": "Francis Dang", "url": "https://francisdang.com" },
   "metadata": {
-    "description": "Shared Claude Code skills and agents for Francis's Spec Kit projects."
+    "description": "The francis-kit standard for spec-driven projects: one layout, a doctor and a gate that check it, and hooks that ask before a spec is approved."
   },
   "plugins": [
     {

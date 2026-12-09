@@ -47,13 +47,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit-init' / 'scripts'))
 import kit_spec  # noqa: E402
 
-ID = r'(?:FR|SC)-[A-Z]?\d+(?:\.\d+)*'
+ID = kit_spec.ID
 FEATURE_DIR = re.compile(r'^(\d{3})-[a-z0-9]+(?:-[a-z0-9]+)*$')
-CANONICAL = re.compile(rf'(?<![\w/-])(\d{{3}})/({ID})(?![\w-])')
+CANONICAL = re.compile(rf'(?<![\w/-])(\d{{3}})/({ID})')
 DASHED = re.compile(r'(?<![\w/-])(FR|SC)-(\d{3})-(\d{3})(?![\w-])')
-BARE = re.compile(rf'(?<![\w/-])({ID})(?![\w-])')
+BARE = re.compile(rf'(?<![\w/-])({ID})')
 OWNER = re.compile(r'specs?[ \t#/_-]*(\d{3})(?!\d)', re.I)
-ADJACENT = re.compile(rf'\bspecs?[ \t#-]*(\d{{3}})[ \t]+§?({ID})(?![\w-])', re.I)
+ADJACENT = re.compile(rf'\bspecs?[ \t#-]*(\d{{3}})[ \t]+§?({ID})', re.I)
 NEGATED = re.compile(r'\b(?:not|no|never|không|chưa)[ \t]+specs?\b', re.I)
 LINES = re.compile(r'[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+')
 # `key: |`, `- |` and `key: !!str |`: what follows is data, whatever it looks like.

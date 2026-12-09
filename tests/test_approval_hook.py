@@ -225,9 +225,10 @@ def through_sh(r, folder, root, tool_input):
 
 
 def test_sc_007_the_hook_command_finds_a_python_that_runs_and_always_exits_0(tmp_path):
-    """Also FR-001: hooks.json declares this one command."""
+    """Also 025/FR-001: the first PreToolUse entry of hooks.json declares this command."""
     declared = json.loads((HOOKS / 'hooks.json').read_text(encoding='utf-8'))['hooks']
-    assert list(declared) == ['PreToolUse'] and len(declared['PreToolUse']) == 2      # 033/FR-001 adds the second
+    assert list(declared) == ['PreToolUse', 'PostToolUse', 'PostToolUseFailure']     # 034/FR-001's are after
+    assert len(declared['PreToolUse']) == 2                                           # the second is 033/FR-001's
     assert declared['PreToolUse'][0]['matcher'] == 'Edit|Write'
     assert declared['PreToolUse'][0]['hooks'] == [{'type': 'command', 'command': COMMAND}]
     r = make_repo(tmp_path)
@@ -255,8 +256,8 @@ def test_sc_007_the_hook_command_finds_a_python_that_runs_and_always_exits_0(tmp
 
 COMMIT_COMMAND = COMMAND.replace('hooks/guard.py', 'hooks/commit_guard.py')
 DESCRIPTION = ('Asks the person before an Edit or Write makes a spec Approved (spec 025), and before a git commit run '
-               'through Bash records an approval or a changed approved requirement (spec 033). Never allows, never '
-               'blocks.')
+               'through Bash records an approval or a changed approved requirement (spec 033); after a Bash call that '
+               'committed one, tells the session and the person (spec 034). Never allows, never blocks.')
 
 
 def through_sh_bash(r, path, root, command):
@@ -341,6 +342,7 @@ def test_sc_010_the_public_copy_holds_the_hook(tmp_path):
     assert (out / 'plugins/francis-kit/hooks/hooks.json').is_file()
     assert (out / 'plugins/francis-kit/hooks/guard.py').is_file()
     assert (out / 'plugins/francis-kit/hooks/commit_guard.py').is_file()        # 033/SC-016
+    assert (out / 'plugins/francis-kit/hooks/commit_report.py').is_file()       # 034/SC-011
 
 
 def known_limits(path):

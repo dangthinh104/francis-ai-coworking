@@ -422,7 +422,8 @@ def git_version():
 
 @pytest.mark.skipif(git_version() < (2, 44), reason='git before 2.44 has no GIT_NO_LAZY_FETCH')
 def test_a_partial_clone_fetches_nothing(base, tmp_path):
-    """Terms: nothing is written under the git directory, so a blob a blobless clone lacks is not fetched."""
+    """Terms: nothing is written under the git directory, so a blob a blobless clone lacks is not fetched;
+    FR-004: the base it cannot read is not taken for no base."""
     source = copy(base, tmp_path, 'source')
     flip(source)
     commit(source)
@@ -430,8 +431,39 @@ def test_a_partial_clone_fetches_nothing(base, tmp_path):
     clone = tmp_path / 'clone'
     git(tmp_path, 'clone', '-q', '--filter=blob:none', source.as_uri(), str(clone))
     before = listing(clone / '.git')
-    asks(guard(clone, 'git commit --amend --no-edit'), (clone, '007-x becomes Approved'))
+    out = guard(clone, 'git commit --amend --no-edit')
+    unable(out)
+    assert 'the clone lacks it' in out, out
     assert listing(clone / '.git') == before
+    silent(guard(clone, 'git commit -m x'))        # HEAD's blobs were checked out, so HEAD is read
+
+
+def unreadable(path):
+    """Deny reading `path`; returns the call that gives it back."""
+    if WINDOWS:
+        user = os.environ.get('USERNAME', '')
+        subprocess.run(['icacls', str(path), '/deny', f'{user}:(RD)'], capture_output=True, check=True)
+        return lambda: subprocess.run(['icacls', str(path), '/remove:d', user], capture_output=True, check=True)
+    path.chmod(0)
+    return lambda: path.chmod(0o644)
+
+
+def test_a_spec_that_cannot_be_read_is_not_silent(base, tmp_path):
+    """FR-004: a working-tree spec that exists but cannot be opened asks that it could not be checked."""
+    r = copy(base, tmp_path)
+    flip(r)
+    give_back = unreadable(spec_of(r))
+    try:
+        try:
+            spec_of(r).read_bytes()
+            pytest.skip('this account reads the file anyway (root, or no ACL support)')
+        except OSError:
+            pass
+        out = guard(r, 'git commit -m x')
+    finally:
+        give_back()
+    unable(out)
+    assert 'cannot read' in out, out
 
 
 def hooks_only(where):
@@ -521,10 +553,10 @@ def known_limits(path):
     return (ROOT / path).read_text(encoding='utf-8').split('\n## Known limits\n')[1].split('\n## ')[0]
 
 
-AFTER = (
-    'What the two hooks do not see.',
-    'With no Python, or a plugin root that does not lead to `hooks/guard.py` and `hooks/commit_guard.py`, nothing '
-    'is checked and nothing says so.',
+NEW = (                             # 033/FR-010 as 034 modified it: the "New" and "Kept" texts
+    'What the hooks do not see.',
+    'With no Python, or a plugin root that does not lead to `hooks/guard.py`, `hooks/commit_guard.py` and '
+    '`hooks/commit_report.py`, nothing is checked or reported and nothing says so.',
     'A spec written through Bash or PowerShell (`sed`, `echo >`, `Set-Content`) is not seen when it is written, nor '
     'one written by NotebookEdit. A second hook raises a permission prompt before a Bash call that holds the words '
     '`git` and `commit`, when the index or the working tree of the repository of the current directory, or of one '
@@ -532,11 +564,23 @@ AFTER = (
     'requirement or success criterion of a spec that already is; that prompt too is a confirmation, not the '
     'approval.',
     "The hook before an Edit or Write sets no timeout, so Claude Code's default of 600 seconds applies to it. The "
-    'hook before a Bash call sets a timeout of 10 seconds. When a hook\'s timeout runs out, Claude Code cancels it, '
-    'discards its output and lets the call continue through the normal permission flow, so the edit or the commit '
-    'goes ahead with no prompt (Claude Code\'s hooks reference, "Common fields" and "Block the action when a hook '
-    'fails").',
+    "hook before a Bash call, and the report after it, each set a timeout of 10 seconds. When a hook's timeout runs "
+    'out, Claude Code cancels it, discards its output and lets the call continue through the normal permission flow, '
+    "so the edit or the commit goes ahead with no prompt, and after a Bash call nothing is reported (Claude Code's "
+    'hooks reference, "Common fields" and "Block the action when a hook fails").',
     "On Windows without Git Bash, what happens to the hooks' commands is unverified.",
+    'No hook of the plugin can be turned off on its own: disabling the plugin, or setting `disableAllHooks`, turns '
+    'them all off.',
+)
+OLD = (                             # the "Old" texts of 033/FR-010 as 034 modified it
+    'What the two hooks do not see.',
+    'With no Python, or a plugin root that does not lead to `hooks/guard.py` and `hooks/commit_guard.py`, nothing '
+    'is checked and nothing says so.',
+    "The hook before an Edit or Write sets no timeout, so Claude Code's default of 600 seconds applies to it. The "
+    "hook before a Bash call sets a timeout of 10 seconds. When a hook's timeout runs out, Claude Code cancels it, "
+    'discards its output and lets the call continue through the normal permission flow, so the edit or the commit '
+    "goes ahead with no prompt (Claude Code's hooks reference, \"Common fields\" and \"Block the action when a hook "
+    'fails").',
     'Neither hook can be turned off on its own: disabling the plugin, or setting `disableAllHooks`, turns both off.',
 )
 BEFORE = (
@@ -554,13 +598,14 @@ TERMS = ('without the plugin', 'same Bash call', 'through a variable', 'GIT_DIR'
 
 
 @pytest.mark.private
-def test_sc_018_both_readmes_name_what_the_two_hooks_do_not_see():
+def test_sc_018_both_readmes_name_what_the_hooks_do_not_see():
+    """033/SC-018 as 034 modified it."""
     for path in ('README.md', 'tools/public/README.md'):
         limits = known_limits(path)
-        for after in AFTER:
-            assert after in limits, (path, after)
-        for before in BEFORE:
-            assert before not in limits, (path, before)
+        for text in NEW:
+            assert text in limits, (path, text)
+        for text in OLD + BEFORE:
+            assert text not in limits, (path, text)
         for term in TERMS:
             assert term in limits, (path, term)
 
@@ -570,7 +615,7 @@ def test_sc_019_both_changelogs_name_the_commit_hook():
     private = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
     start = private.index('## Unreleased')
     public = (ROOT / 'tools' / 'public' / 'CHANGELOG.md').read_text(encoding='utf-8')
-    first = public.index('\n## ') + 1
+    first = public.index('\n## 0.21.0') + 1                                   # 033's release
     ends = (private.index('\n## 0.20.1', start), public.index('\n## ', first))   # the line moves under its release
     for text, at, end in ((private, start, ends[0]), (public, first, ends[1])):
         section = text[at:end]

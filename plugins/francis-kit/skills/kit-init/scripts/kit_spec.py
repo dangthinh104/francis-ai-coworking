@@ -1,7 +1,7 @@
 """How every kit script reads a spec.md: one definition, so two scripts cannot disagree.
 
 Imported by kit_doctor.py, spec_index.py, spec_lint.py and spec_refs.py, and loaded by the
-plugin's hooks/guard.py and hooks/commit_guard.py. Not a command.
+plugin's hooks/guard.py, hooks/commit_guard.py and hooks/commit_report.py. Not a command.
 Also the one way a script replaces a file it rewrites (`replace`).
 """
 import os
@@ -60,11 +60,14 @@ class _Fences:
 FENCE = _Fences()
 COMMENT = re.compile(r'<!--.*?-->', re.S)
 CODE_SPAN = re.compile(r'`[^`\n]*`')
-ID = r'(?:FR|SC)-[A-Z]?\d+(?:\.\d+)*'
+# A requirement id and where it ends, for every reader (035, the term "An id"): an optional one-letter
+# lower-case suffix, then no letter, digit or `_`, and no `.` or `-` before a digit. Case-sensitive even
+# in a pattern compiled with re.I. Where an id starts is each reader's own.
+ID = r'(?-i:(?:FR|SC)-[A-Z]?\d+(?:\.\d+)*[a-z]?(?!\w|[.-]\d))'
 # A line declares its first id only when a marker stands before it: a list or heading marker, a
 # table bar, or `**` at the start. A paragraph that opens with an id recalls it (024/FR-001).
 DEFINITION = re.compile(
-    rf'^[ \t]*(?:(?:#{{1,6}}[ \t]*|[-*][ \t]+|\d+\.[ \t]+|\|[ \t]*)\**|\*\*+)[ \t]*({ID})(?![\w.-]*\d)', re.M)
+    rf'^[ \t]*(?:(?:#{{1,6}}[ \t]*|[-*][ \t]+|\d+\.[ \t]+|\|[ \t]*)\**|\*\*+)[ \t]*({ID})', re.M)
 REMOVED = re.compile(r'^##[ \t]+Removed[ \t]*$.*?(?=^##[ \t]|\Z)', re.M | re.S | re.I)
 
 
