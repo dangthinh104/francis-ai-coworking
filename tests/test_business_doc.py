@@ -424,7 +424,8 @@ def change_first_line(repo):
     start, _ = join_lines(repo)
     lines = (repo / 'src' / 'members.py').read_text(encoding='utf-8').split('\n')
     lines[start - 1] = lines[start - 1].replace('join', 'enrol')
-    (repo / 'src' / 'members.py').write_text('\n'.join(lines), encoding='utf-8')
+    # CRLF on every system, as Windows wrote it when 039 recorded the close of this change
+    (repo / 'src' / 'members.py').write_text('\n'.join(lines), encoding='utf-8', newline='\r\n')
 
 
 def repeat_block(repo):
