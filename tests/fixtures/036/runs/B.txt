@@ -1,0 +1,32 @@
+== run
+The business-doc skill, run by the building session on 2026-12-10 in fixture B before its commit D (HEAD at P, no docs/business/), following plugins/francis-kit/skills/business-doc/SKILL.md, with archify 3.3.4.
+== HEAD
+62d71b94b58783cab717b2eb4e27a5b6bfdff92d
+== preflight
+archify <the archify skill of the session>
+repo_url https://example.invalid/club.git
+repo_revision 62d71b94b58783cab717b2eb4e27a5b6bfdff92d
+== in force
+members  001/FR-001  specs/_living/members/spec.md
+members  001/FR-002  specs/_living/members/spec.md
+members  002/FR-001  specs/002-x/spec.md
+== finalize index
+{"ok": true, "status": "pass", "type": "explainer", "gates": {"validate": "pass", "deliver": "pass", "check": "pass", "browser-check": "not-run"}}
+== finalize members
+{"ok": true, "status": "pass", "type": "explainer", "gates": {"validate": "pass", "deliver": "pass", "check": "pass", "browser-check": "not-run"}}
+== git status --porcelain --untracked-files=all docs/business
+?? docs/business/index.archify.md
+?? docs/business/index.html
+?? docs/business/members.archify.md
+?? docs/business/members.html
+?? docs/business/members.member.lifecycle.json
+== check
+business_check: 0 finding(s) on 2 page(s)
+exit 0
+== report
+Pages written under docs/business/, not committed:
+- index: what the club does, who uses it (visitors, the secretary), one overview diagram of who does what, its nodes linking the members page.
+- members: 1 flow (joining, 3 steps), 1 business rule, 2 native diagrams (the joining flow, and the states of a member: pending, active, left).
+Objects that have states: member (001/FR-002); drawn: member.
+No step or rule without code found.
+The check: 0 finding(s) on 2 page(s), exit 0.

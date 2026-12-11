@@ -1,0 +1,9 @@
+== run
+Not a new run: the report of spec 036's recorded run of the skill in fixture B (tests/fixtures/036/runs/B.txt, pages in tests/fixtures/036/pages/B), written again by the building session on 2026-12-11 in the form spec 039 gives the list of the objects that have states (FR-012). Under 039 the skill writes the same pages in B: its one object that has states is drawn, so there is no sentence and no table of moves.
+== report
+Pages written under docs/business/, not committed:
+- index: what the club does, who uses it (visitors, the secretary), one overview diagram of who does what, its nodes linking the members page.
+- members: 1 flow (joining, 3 steps), 1 business rule, 2 native diagrams (the joining flow, and the states of a member: pending, active, left).
+Objects that have states:
+- member: drawn; named in 001/FR-002
+No step or rule without code found.

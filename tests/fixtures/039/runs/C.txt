@@ -1,0 +1,35 @@
+== run
+The business-doc skill, run by the building session on 2026-12-11 in fixture C (HEAD at P_C, docs/business/ removed), following plugins/francis-kit/skills/business-doc/SKILL.md (the session wrote the pages itself, from fixture B's recorded pages; not a cold model run) of spec 039, with archify 3.3.4.
+== HEAD
+bafe5ab5110cfa5c839ee747e2fad5808686ed28
+== in force
+members  001/FR-001  specs/_living/members/spec.md
+members  001/FR-002  specs/_living/members/spec.md
+members  001/FR-004  specs/_living/members/spec.md
+members  001/FR-005  specs/_living/members/spec.md
+members  001/FR-006  specs/_living/members/spec.md
+members  001/FR-007  specs/_living/members/spec.md
+members  001/FR-008  specs/_living/members/spec.md
+members  001/FR-009  specs/_living/members/spec.md
+members  001/FR-010  specs/_living/members/spec.md
+members  001/FR-011  specs/_living/members/spec.md
+members  002/FR-001  specs/002-x/spec.md
+== check
+docs/business/members.archify.md: no code found: rule "The secretary closes an open Alpha."
+docs/business/members.archify.md: no code found: rule "The secretary sends a draft Beta."
+docs/business/members.archify.md: no code found: rule "The secretary finishes a new Gamma."
+docs/business/members.archify.md: no code found: rule "The secretary reopens a closed Alpha."
+docs/business/members.archify.md: no code found: move "Delta: Idle to Busy"
+business_check: 5 finding(s) on 2 page(s)
+exit 1
+== report
+Pages written under docs/business/, not committed:
+- index: what the club does, who uses it, one overview diagram linking the members page.
+- members: 1 flow (joining, 3 steps), 9 business rules, 4 native diagrams (the joining flow, and the states of an Alpha, a Beta and a Gamma), and the table of the moves of the Delta (1 move).
+Objects that have states:
+- Alpha: drawn; named in 001/FR-002, 001/FR-007, 001/FR-011
+- Beta: drawn; named in 001/FR-004, 001/FR-008
+- Gamma: drawn; named in 001/FR-005, 001/FR-009
+- Delta: not drawn; named in 001/FR-006, 001/FR-010
+Alpha is named by three requirements; Beta, Gamma and Delta by two each, and Beta and Gamma are named before Delta.
+No code found: 4 rules (closing an Alpha, sending a Beta, finishing a Gamma, reopening an Alpha) and the move of a Delta from idle to busy.

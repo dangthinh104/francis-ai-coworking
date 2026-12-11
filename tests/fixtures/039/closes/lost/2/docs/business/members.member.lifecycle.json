@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Where a member stands",
+    "output": "members.member.lifecycle.html",
+    "locale": "en",
+    "repository": {
+      "url": "https://example.invalid/club.git",
+      "link_mode": "local-only",
+      "revision": "d9fadb1d2205821c729b20a93f58392317d5a65c"
+    }
+  },
+  "mainPath": [
+    "pending",
+    "active",
+    "left"
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "start",
+      "label": "Pending",
+      "sublabel": "once joined",
+      "sources": [
+        {
+          "path": "src/states.py",
+          "line": 2,
+          "end_line": 4,
+          "label": "the three states"
+        }
+      ]
+    },
+    {
+      "id": "active",
+      "type": "active",
+      "label": "Active",
+      "sublabel": "accepted by the secretary"
+    },
+    {
+      "id": "left",
+      "type": "neutral",
+      "label": "Left",
+      "sublabel": "no longer a member"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-active",
+      "from": "pending",
+      "to": "active",
+      "label": "the secretary accepts"
+    },
+    {
+      "id": "active-left",
+      "from": "active",
+      "to": "left",
+      "label": "the member leaves"
+    }
+  ]
+}

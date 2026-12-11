@@ -1,0 +1,54 @@
+{
+  "before": [
+    {
+      "files": "before-1",
+      "message": "the longest name",
+      "date": "2026-12-10T13:30:00Z",
+      "id": "540a18d31b7d19dff60131de7625a28a53067c37"
+    }
+  ],
+  "X": [
+    {
+      "files": "X-1",
+      "message": "docs(spec): merge 008-n into living spec",
+      "date": "2026-12-10T14:00:00Z",
+      "id": "a8f920f444991e8a68c833a317e8d5a5b219ac2e"
+    },
+    {
+      "files": "X-2",
+      "message": "docs(business): write the business document again after 008-n",
+      "date": "2026-12-10T14:10:00Z",
+      "id": "e4dec6537cf0271afff7925f6da1e38e00e6c560"
+    }
+  ],
+  "Y": [
+    {
+      "files": "Y-1",
+      "message": "docs(spec): merge 009-m into living spec",
+      "date": "2026-12-10T14:20:00Z",
+      "id": "8614da66b4f2dfbffb4098aadbbffe3401f5297e"
+    },
+    {
+      "files": "Y-2",
+      "message": "docs(business): write the business document again after 009-m",
+      "date": "2026-12-10T14:30:00Z",
+      "id": "333844e76c0eba81aaaa83473a7b83a7954e48c0"
+    }
+  ],
+  "merge": [
+    {
+      "files": "merge-1",
+      "message": "Merge branch 'main' into Y",
+      "date": "2026-12-10T15:00:00Z",
+      "id": "8da1244fa5f0667763dffd545ccf79e105953b8a"
+    }
+  ],
+  "after": [
+    {
+      "files": "after-1",
+      "message": "docs(business): write the business document again after merging 008-n and 009-m",
+      "date": "2026-12-10T15:10:00Z",
+      "id": "3404bbd666fb4912d547e6fd5cdba1fd71ed2617"
+    }
+  ]
+}

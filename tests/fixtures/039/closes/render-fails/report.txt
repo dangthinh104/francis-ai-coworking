@@ -1,0 +1,16 @@
+Close of 008-n (leaving the club), made on 2026-12-11 by the building session, which did the
+steps of the close-feature skill of spec 039 by hand on fixture E (the feature-closer agent was not started;
+the pages were made by a scripted writer that derives them from spec 036's recorded pages of fixture B,
+adding what 008-n and 009-m require; the preflight, archify's render and the check were run for real), with archify made to fail on the members page (tests/fixtures/036/fail-members.mjs).
+
+1. Drift: none. 008-n's one requirement, a member can leave the club, is what src/members.py leave() does.
+2. Living spec (members): added 008/FR-001. Nothing changed or removed.
+3. Comment audit of src/members.py, before and after: lines=15 comments=0 ratio=0% dated=0 duplicated=0 longest_block=0 ok. No comment pass commit.
+4. Open questions: none.
+5. Proposed rule lines: none.
+6. Tests: python -m pytest -q, no tests ran (exit 5: the fixture has no tests).
+7. The business document: not refreshed: archify failed to render the members page, with the diagnostic
+   "archify made to fail on the members page". The skill wrote nothing: its staging directory was deleted.
+   No third commit; docs/business/ is as it was. The doctor shows S21 STALE (a requirement added, 008/FR-001)
+   until the skill is run and its pages are committed.
+Commits: e18f8ee docs(spec): merge 008-n into living spec. Not pushed; no pull request.

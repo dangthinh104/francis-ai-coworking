@@ -1,0 +1,9 @@
+== run
+The business-doc skill, run by the building session on 2026-12-10, following plugins/francis-kit/skills/business-doc/SKILL.md step 1.
+A repository with no living spec and no Released feature.
+== preflight
+nothing to document: the project has no living spec and no Released feature; nothing was written
+exit 1
+== message
+nothing to document: the project has no living spec and no Released feature. Nothing was written.
+== git status --porcelain

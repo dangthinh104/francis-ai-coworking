@@ -1,0 +1,24 @@
+== run
+The business-doc skill, run by the building session on 2026-12-10 in fixture B with its pages in place (without the kit's files, which the skill does not read), following plugins/francis-kit/skills/business-doc/SKILL.md, with archify 3.3.4 made to fail on the members page by NODE_OPTIONS=--import=<tests/fixtures/036/fail-members.mjs>.
+== preflight
+archify <the archify skill of the session>
+repo_url https://example.invalid/club.git
+repo_revision 8290e2c8ca17ccb7a3ac8b21a8212239462e51b3
+== render
+index: archify finalize passed in the staging directory.
+members: archify finalize exited 1: archify made to fail on the members page
+== message
+archify failed to render the page members (archify made to fail on the members page); the staging directory was deleted and docs/business/ is as it was. Nothing was written.
+== docs/business before
+191c8e4caf8b36a521553f072b504f632d21aa540411799e099eebf3cc2b0612 *index.archify.md
+8271c6f91a4bb91795d529c205f6b19e3ff2381467fd4ccc9fa53a275943b90a *index.html
+91aeb7f504c63f67d0573f84fdefbbff093c030db850ed3a229682eacbf9cda2 *members.archify.md
+63d7caac037b522d50b94b96a79f9212b85274005e011f00f064832ac3a848bf *members.html
+291dfa4125edf9b5117bb19a0f19a525f870d511b1f789595fb5e382547236bc *members.member.lifecycle.json
+== docs/business after
+191c8e4caf8b36a521553f072b504f632d21aa540411799e099eebf3cc2b0612 *index.archify.md
+8271c6f91a4bb91795d529c205f6b19e3ff2381467fd4ccc9fa53a275943b90a *index.html
+91aeb7f504c63f67d0573f84fdefbbff093c030db850ed3a229682eacbf9cda2 *members.archify.md
+63d7caac037b522d50b94b96a79f9212b85274005e011f00f064832ac3a848bf *members.html
+291dfa4125edf9b5117bb19a0f19a525f870d511b1f789595fb5e382547236bc *members.member.lifecycle.json
+== git status --porcelain

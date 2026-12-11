@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Where a Beta stands",
+    "output": "members.beta.lifecycle.html",
+    "locale": "en",
+    "repository": {
+      "url": "https://example.invalid/club.git",
+      "link_mode": "local-only",
+      "revision": "bafe5ab5110cfa5c839ee747e2fad5808686ed28"
+    }
+  },
+  "mainPath": [
+    "draft",
+    "sent"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Draft",
+      "sources": [
+        {
+          "path": "src/objects.py",
+          "line": 3,
+          "end_line": 3,
+          "label": "its two states"
+        }
+      ]
+    },
+    {
+      "id": "sent",
+      "type": "success",
+      "label": "Sent"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "draft-sent",
+      "from": "draft",
+      "to": "sent",
+      "label": "the secretary sends it"
+    }
+  ]
+}

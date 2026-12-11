@@ -1,0 +1,43 @@
+== run
+The business-doc skill, run again by the building session on 2026-12-10 at commit R (the pages of B and docs/business/notes.txt committed, and 001/FR-004 added to the living spec), following plugins/francis-kit/skills/business-doc/SKILL.md, with archify 3.3.4.
+== HEAD
+89fcfe97b14fdf16a0e70db103bef91dd849a6b6
+== in force
+members  001/FR-001  specs/_living/members/spec.md
+members  001/FR-002  specs/_living/members/spec.md
+members  001/FR-004  specs/_living/members/spec.md
+members  002/FR-001  specs/002-x/spec.md
+== steps and rules before
+@steps id=flow-joining
+| give-name | Gives a name | The visitor gives the name the club will know them by.[](source:req-001-fr-001)[](source:join) | members-flow | give |
+| check-name | Checks the name | The club refuses a name of fewer than two letters.[](source:req-002-fr-001)[](source:join) | members-flow | check |
+| add-member | Adds the member | The club adds the visitor to its list of members.[](source:req-001-fr-001)[](source:join) | members-flow | keep |
+@list id=rules
+| A name holds at least two letters; the club refuses a name of one letter.[](source:req-002-fr-001)[](source:join) |
+== finalize index
+{"ok": true, "status": "pass", "type": "explainer", "gates": {"validate": "pass", "deliver": "pass", "check": "pass", "browser-check": "not-run"}}
+== finalize members
+{"ok": true, "status": "pass", "type": "explainer", "gates": {"validate": "pass", "deliver": "pass", "check": "pass", "browser-check": "not-run"}}
+== notes.txt before
+d7ba74835b11a17a177b436c6becf8093ec63a8c2e133aaf70f6d1e4d51d8fce *docs/business/notes.txt
+== notes.txt after
+d7ba74835b11a17a177b436c6becf8093ec63a8c2e133aaf70f6d1e4d51d8fce *docs/business/notes.txt
+== git status --porcelain --untracked-files=all docs/business
+ M docs/business/index.archify.md
+ M docs/business/index.html
+ M docs/business/members.archify.md
+ M docs/business/members.html
+ M docs/business/members.member.lifecycle.json
+== check
+docs/business/members.archify.md: no code found: step greet-member "Greets the member"
+business_check: 1 finding(s) on 2 page(s)
+exit 1
+== report
+Pages written again under docs/business/, not committed; docs/business/notes.txt is not the skill's and was left as it was.
+- index: the overview gains the secretary greeting a new member.
+- members: 1 flow (joining, 4 steps), 1 business rule, 2 native diagrams.
+Steps and rules since the pages replaced:
+- added: step greet-member "Greets the member" (001/FR-004), no code found
+- removed: none
+- changed: none
+No code found: step greet-member "Greets the member" (001/FR-004).

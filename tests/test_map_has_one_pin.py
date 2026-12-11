@@ -15,7 +15,7 @@ KIT = Path(__file__).resolve().parent.parent / 'plugins' / 'francis-kit' / 'skil
 CITE_REFS = KIT / 'scripts' / 'cite_refs.py'
 MAP_CHECK = KIT / 'scripts' / 'map_check.py'
 SKILL = KIT / 'SKILL.md'
-SUMMARY = 'summary: 12 pass, 0 gap, 0 debt, 8 skipped'
+SUMMARY = 'summary: 12 pass, 0 gap, 0 debt, 9 skipped'
 TAIL = ': read the REVIEW list of map_check.py, then set line 1 of the map (map-project, Refresh step 4)'
 
 

@@ -1,0 +1,5 @@
+After the close of 008-n without archify (closes/no-archify), the owner installed archify and ran the business-doc
+skill on the close's last commit e18f8ee1b7fbc698323e6a35677681d37087c563; the building session made that run on
+2026-12-11, with the scripted writer of closes/refreshed. It wrote the pages the refreshed close wrote (closes/refreshed/2), the check printed
+business_check: 0 finding(s) on 2 page(s), and the owner committed them in 2cac64a
+(docs(business): write the business document). The doctor then shows S21 PASS.
