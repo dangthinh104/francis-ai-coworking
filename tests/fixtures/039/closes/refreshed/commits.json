@@ -1,0 +1,14 @@
+[
+  {
+    "files": "1",
+    "message": "docs(spec): merge 008-n into living spec",
+    "date": "2026-12-10T14:00:00Z",
+    "id": "e18f8ee1b7fbc698323e6a35677681d37087c563"
+  },
+  {
+    "files": "2",
+    "message": "docs(business): write the business document again after 008-n",
+    "date": "2026-12-10T14:10:00Z",
+    "id": "4d5ff89641d6e0b4e68dab2855a4ef4467d2f065"
+  }
+]

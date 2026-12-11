@@ -134,7 +134,7 @@ def test_a_project_that_passes_every_check_passes_the_gate(p):
     """008/FR-001, 008/FR-002, 008/FR-004, 008/FR-006, SC-001."""
     r = gate(p)
     assert r.code == 0 and r.err == '', r.raw.decode('utf-8') + r.err
-    in_order(r.lines, 'kit-gate: doctor', 'summary: 12 pass, 0 gap, 0 debt, 8 skipped', 'kit-gate: roots',
+    in_order(r.lines, 'kit-gate: doctor', 'summary: 12 pass, 0 gap, 0 debt, 9 skipped', 'kit-gate: roots',
              'kit-gate: map: .', 'citations: ok=1 broken=0 not_from_project_root=0',
              'kit-gate: citations: .', 'checked 1 citation(s) in 1 file(s): 1 ok',
              'kit-gate: lint: .', 'kit-gate: index: .', 'specs/INDEX.md is current',

@@ -1,0 +1,9 @@
+== run
+The business-doc skill, run by the building session on 2026-12-10, following plugins/francis-kit/skills/business-doc/SKILL.md step 1.
+Fixture B before D, with archify removed from where the session finds skills (CLAUDE_CONFIG_DIR, HOME and USERPROFILE set to an empty directory).
+== preflight
+archify is not installed (or node is not on the PATH): install it as a skill from https://github.com/tt-a1i/archify; nothing was written
+exit 1
+== message
+archify is not installed (or node is not on the PATH): install it as a skill from https://github.com/tt-a1i/archify. Nothing was written.
+== git status --porcelain

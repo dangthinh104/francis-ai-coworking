@@ -66,8 +66,8 @@ CODE_SPAN = re.compile(r'`[^`\n]*`')
 ID = r'(?-i:(?:FR|SC)-[A-Z]?\d+(?:\.\d+)*[a-z]?(?!\w|[.-]\d))'
 # A line declares its first id only when a marker stands before it: a list or heading marker, a
 # table bar, or `**` at the start. A paragraph that opens with an id recalls it (024/FR-001).
-DEFINITION = re.compile(
-    rf'^[ \t]*(?:(?:#{{1,6}}[ \t]*|[-*][ \t]+|\d+\.[ \t]+|\|[ \t]*)\**|\*\*+)[ \t]*({ID})', re.M)
+MARKER = r'^[ \t]*(?:(?:#{1,6}[ \t]*|[-*][ \t]+|\d+\.[ \t]+|\|[ \t]*)\**|\*\*+)[ \t]*'
+DEFINITION = re.compile(rf'{MARKER}({ID})', re.M)
 REMOVED = re.compile(r'^##[ \t]+Removed[ \t]*$.*?(?=^##[ \t]|\Z)', re.M | re.S | re.I)
 
 

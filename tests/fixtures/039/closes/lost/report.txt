@@ -1,0 +1,23 @@
+Close of 008-n (leaving the club), made on 2026-12-11 by the building session, which did the
+steps of the close-feature skill of spec 039 by hand on fixture E (the feature-closer agent was not started;
+the pages were made by a scripted writer that derives them from spec 036's recorded pages of fixture B,
+adding what 008-n and 009-m require; the preflight, archify's render and the check were run for real) after the
+commit "lost change" (7c39f22), which renamed join to enrol: before the close the check printed
+docs/business/members.archify.md: lost: join, src/members.py:11 ('def join(name):' is gone).
+
+1. Drift: none. 008-n's one requirement, a member can leave the club, is what src/members.py leave() does.
+2. Living spec (members): added 008/FR-001. Nothing changed or removed.
+3. Comment audit of src/members.py, before and after: no comment, ok. No comment pass commit.
+4. Open questions: none.
+5. Proposed rule lines: none.
+6. Tests: python -m pytest -q, no tests ran (exit 5: the fixture has no tests).
+7. The business document: refreshed, in the third commit 4ffc36002e10d7ab2a5ebe5775e24486018c7603, pinned at
+   d9fadb1d2205821c729b20a93f58392317d5a65c. The skill wrote every page again from the code at HEAD: the lost
+   citation of the old page did not stop it; joining is now traced to enrol(), lines 11 to 14. Its report:
+   - members: 2 flows (joining, 3 steps; leaving, 1 step), 1 business rule, 2 native diagrams.
+   Objects that have states:
+   - member: drawn; named in 001/FR-002
+   Steps and rules since the pages it replaced:
+   - added: step leave-club (Leaves the club), from 008/FR-001
+   Check: business_check: 0 finding(s) on 2 page(s), exit 0.
+Commits: d9fadb1 docs(spec): merge 008-n into living spec; 4ffc360 docs(business): write the business document again after 008-n. Not pushed; no pull request.

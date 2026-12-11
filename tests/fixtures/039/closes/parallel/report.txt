@@ -1,0 +1,22 @@
+Two closes made on parallel branches, on 2026-12-11 by the building session, which did the
+steps of the close-feature skill of spec 039 by hand on fixture E (the feature-closer agent was not started;
+the pages were made by a scripted writer that derives them from spec 036's recorded pages of fixture B,
+adding what 008-n and 009-m require; the preflight, archify's render and the check were run for real) after the
+commit "the longest name" (540a18d), which brought 009-m (a name holds at most forty letters) to Released.
+
+- Branch X, close of 008-n: a8f920f docs(spec): merge 008-n into living spec; e4dec65 docs(business): write the
+  business document again after 008-n (the skill's pages pinned at a8f920f; 009/FR-001, Released, is in force and
+  cited by a rule). X was merged into the target, main, first (fast-forward).
+- Branch Y, close of 009-m, from 540a18d: 8614da6 docs(spec): merge 009-m into living spec; 333844e docs(business):
+  write the business document again after 009-m (pinned at 8614da6).
+- Merging main into Y conflicted in the five files the skill writes, in the living spec and in specs/INDEX.md.
+  Resolved in the order close-feature step 9 gives: the target's version of the skill's files (git checkout
+  --theirs), the living spec keeping both closes' lines (008/FR-001, then 009/FR-001), specs/INDEX.md generated
+  again; the merge committed as 8da1244 (Merge branch 'main' into Y).
+- Then the business-doc skill on the merge commit, committed alone: 3404bbd docs(business): write the business
+  document again after merging 008-n and 009-m, pinned at 8da1244. Its report:
+  - members: 2 flows (joining, 3 steps; leaving, 1 step), 2 business rules, 2 native diagrams.
+  Objects that have states:
+  - member: drawn; named in 001/FR-002
+  Check: business_check: 0 finding(s) on 2 page(s), exit 0.
+No page was merged by hand. Not pushed; no pull request.

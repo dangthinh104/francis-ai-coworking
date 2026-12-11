@@ -1,0 +1,24 @@
+Close of 008-n (leaving the club), made on 2026-12-11 by the building session, which did the
+steps of the close-feature skill of spec 039 by hand on fixture E (the feature-closer agent was not started;
+the pages were made by a scripted writer that derives them from spec 036's recorded pages of fixture B,
+adding what 008-n and 009-m require; the preflight, archify's render and the check were run for real).
+
+1. Drift: none. 008-n's one requirement, a member can leave the club, is what src/members.py leave() does.
+2. Living spec (members): added 008/FR-001. Nothing changed or removed.
+3. Comment audit of src/members.py, before and after: lines=15 comments=0 ratio=0% dated=0 duplicated=0 longest_block=0 ok. No comment pass commit.
+4. Open questions: none.
+5. Proposed rule lines: none.
+6. Tests: python -m pytest -q, no tests ran (exit 5: the fixture has no tests). Doctor: 16 pass, 2 gap (S14, S15: the fixture has no kit-gate workflow and no settings), 0 debt, 3 skipped; S21 PASS.
+7. The business document: refreshed, in the third commit 4d5ff89641d6e0b4e68dab2855a4ef4467d2f065
+   (docs(business): write the business document again after 008-n), pinned at the close's last commit
+   e18f8ee1b7fbc698323e6a35677681d37087c563. The skill's report:
+   Pages written under docs/business/:
+   - index: what the club does, who uses it (visitors, the secretary, members), one overview diagram, its nodes linking the members page.
+   - members: 2 flows (joining, 3 steps; leaving, 1 step), 1 business rule, 2 native diagrams (the flow, and the states of a member).
+   Objects that have states:
+   - member: drawn; named in 001/FR-002
+   Steps and rules since the pages it replaced:
+   - added: step leave-club (Leaves the club), from 008/FR-001
+   No step or rule without code found.
+   Check: business_check: 0 finding(s) on 2 page(s), exit 0.
+Commits: e18f8ee docs(spec): merge 008-n into living spec; 4d5ff89 docs(business): write the business document again after 008-n. Not pushed; no pull request.

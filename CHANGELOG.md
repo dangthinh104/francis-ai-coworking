@@ -4,6 +4,20 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.23.0
+
+New:
+- **A business document for readers who do not code.** The `business-doc` skill writes pages under `docs/business/`, an index page and one page per capability, from the requirements in force traced into the code. Each flow step and business rule cites its requirement and its code at one commit; the pages are drawn with archify (a skill of your own, not bundled) and committed with their HTML.
+- **Its check, `business_check.py`,** says what has moved, gone or fallen out of force, a step or rule with no requirement or no code, a page whose HTML no longer matches its source, and a requirement added since the index page was written. It needs neither archify nor node.
+- **Rule S21** prints the check: `PASS`, `STALE` (a note, never a gap) or `SKIP` with its reason.
+- **Kept current.** `close-feature` runs the skill again after a close and commits only its files, in one more commit, and says in its report whether the document was refreshed and why not. Between closes, `refresh.py` re-points moved citations, pins and renders the pages again, and changes nothing on a page with a broken citation.
+
+Nothing turns red when you move:
+- **A project with no `docs/business/`** sees `SKIP S21` with `no docs/business/: nothing to check`, so the doctor's `summary:` line counts one skip more.
+- **A document that fell behind** shows `STALE` under S21, a note: run `refresh.py`, or the skill again.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.22.0
 
 New:

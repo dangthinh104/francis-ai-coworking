@@ -1,0 +1,20 @@
+== run
+The business-doc skill, run by the building session on 2026-12-11 in spec 039's fixture D at P_D (no docs/business/), following plugins/francis-kit/skills/business-doc/SKILL.md (the session wrote the pages itself, from fixture B's recorded pages; not a cold model run), with archify 3.3.4.
+== HEAD
+73e4f39f689de24f11559ed00bfce176e408f1ed
+== in force
+events  006/FR-001  specs/_living/events/spec.md
+members  001/FR-001  specs/_living/members/spec.md
+members  001/FR-002  specs/_living/members/spec.md
+members  002/FR-001  specs/002-x/spec.md
+== check
+business_check: 0 finding(s) on 3 page(s)
+exit 0
+== report
+Pages written under docs/business/, not committed:
+- index: what the club does, who uses it, one overview diagram linking the members and events pages.
+- members: 1 flow (joining, 3 steps), 1 business rule, 2 native diagrams (the joining flow, the states of a member).
+- events: 1 flow (opening an event, 2 steps), no business rule, 1 native diagram (the opening flow).
+Objects that have states:
+- member: drawn; named in 001/FR-002
+No step or rule without code found.

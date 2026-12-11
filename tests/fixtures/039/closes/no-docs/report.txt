@@ -1,0 +1,14 @@
+Close of 008-n (leaving the club), made on 2026-12-11 by the building session, which did the
+steps of the close-feature skill of spec 039 by hand on fixture E (the feature-closer agent was not started;
+the pages were made by a scripted writer that derives them from spec 036's recorded pages of fixture B,
+adding what 008-n and 009-m require; the preflight, archify's render and the check were run for real) after the
+commit "no business document" (5baaadc), which removed docs/business/.
+
+1. Drift: none. 008-n's one requirement, a member can leave the club, is what src/members.py leave() does.
+2. Living spec (members): added 008/FR-001. Nothing changed or removed.
+3. Comment audit of src/members.py, before and after: no comment, ok. No comment pass commit.
+4. Open questions: none.
+5. Proposed rule lines: none.
+6. Tests: python -m pytest -q, no tests ran (exit 5: the fixture has no tests).
+7. The business document: none: the project has no docs/business/, so step 9 does not apply and there is no other commit.
+Commits: 8eb6886 docs(spec): merge 008-n into living spec. Not pushed; no pull request.

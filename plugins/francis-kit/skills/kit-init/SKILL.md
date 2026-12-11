@@ -5,7 +5,7 @@ description: Start a NEW project on the francis-kit standard, or give a reposito
 
 # Init a project on the standard
 
-The standard is `${CLAUDE_SKILL_DIR}/../../STANDARD.md`: one layout, three conventions, rules S01 to S20. Read it first. The project conforms to it; nothing here is adapted per project except the facts in `.claude/kit.yml`.
+The standard is `${CLAUDE_SKILL_DIR}/../../STANDARD.md`: one layout, three conventions, rules S01 to S21. Read it first. The project conforms to it; nothing here is adapted per project except the facts in `.claude/kit.yml`.
 
 If the repo already has `specs/`, `.specify/`, an architecture doc or a long CLAUDE.md, stop and use `kit-adopt`: this skill never moves or rewrites existing files.
 

@@ -53,8 +53,9 @@ MARKETPLACE = 'francis-ai-coworking'
 PLUGIN = 'francis-kit@francis-ai-coworking'
 REPO_RULES = ['S01', 'S14', 'S15']
 # S20 judges only commits not yet merged, each cleared before the merge: no deviation covers it.
+# S21 is never a gap, so there is nothing for a deviation to cover.
 DEVIATION_RULES = [f'S{n:02d}' for n in range(2, 14)] + ['S16', 'S17', 'S18', 'S19']
-PROJECT_RULES = DEVIATION_RULES + ['S20']
+PROJECT_RULES = DEVIATION_RULES + ['S20', 'S21']
 # What each rule is about, in a few words: an id alone tells a reader nothing.
 ABOUT = {
     'S01': 'the manifest', 'S02': 'CLAUDE.md', 'S03': 'the constitution', 'S04': 'only features under specs/',
@@ -63,12 +64,13 @@ ABOUT = {
     'S11': 'closed features cited in the living spec', 'S12': 'the map', 'S13': 'the map\'s citations',
     'S14': 'the gate','S15': 'the plugin is enabled', 'S16': 'voice and design direction',
     'S17': 'a dependency audit', 'S18': 'CLAUDE.md names nothing that is gone',
-    'S19': 'tests run on pull requests', 'S20': 'the spec history',
+    'S19': 'tests run on pull requests', 'S20': 'the spec history', 'S21': 'the business document',
 }
 NAMED_RULES = {'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S11', 'S18', 'S19'}   # a deviation must name what it covers
 NAMES_KEY = {'S18': 'names', 'S19': 'names'}       # what is named is not always a feature
 PROJECT_KEYS = {'name', 'root', 'setup', 'test', 'lint', 'ci_only', 'tracker', 'release', 'deviations', 'interface', 'audit'}
 COMMON = Path(__file__).resolve().parent.parent / 'templates' / 'common'
+BUSINESS_CHECK = Path(__file__).resolve().parents[2] / 'business-doc' / 'scripts' / 'business_check.py'
 # The kit's checkout is pinned to a commit, with its tag in a comment (026/FR-004).
 GATE_REF = re.compile(r'^[ \t]*ref:[ \t]*([0-9a-f]{40})[ \t]+#[ \t]*(v\d+\.\d+\.\d+)[ \t]*$', re.M)
 GATE_REF_LINE = re.compile(r'^[ \t]*ref:', re.M)
@@ -317,6 +319,13 @@ class Skipped:
 
     def __init__(self, reason, lasting=True):
         self.reason, self.lasting = reason, lasting
+
+
+class Stale:
+    """S21's findings: printed, counted as a note, and never a gap."""
+
+    def __init__(self, findings, command):
+        self.findings, self.command = findings, command
 
 
 class Gap:
@@ -974,6 +983,20 @@ def judge_history(root, project):
     return gaps
 
 
+def judge_business(root):
+    """S21: the check of the business document, run as a process (036/FR-011, 036/FR-012)."""
+    command = [sys.executable, '-B', str(BUSINESS_CHECK), '--root', str(root)]  # -B: no __pycache__ in the kit
+    done = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    lines = [l for l in done.stdout.splitlines() if l.strip()]
+    if done.returncode == 0:
+        return []
+    if done.returncode == 1 and lines[:-1]:
+        return Stale(lines[:-1], f'python3 {BUSINESS_CHECK.as_posix()} --root {root.as_posix()}')
+    unread = [l for l in lines if ': cannot be read: ' in l]
+    crash = done.stderr.strip().splitlines()[-1:]          # the error, not the `Traceback` line that opens it
+    return Skipped((unread or crash or lines or ['no output'])[0])
+
+
 _NOTED = set()
 NO_HISTORY = type("NoHistory", (list,), {})()   # the verdict of S18 where git cannot say what it once held
 
@@ -1405,6 +1428,7 @@ def check_project(root, project, repo, others=(), workflows=None):
     judge_interface(root, project, gaps)
     judge_audit(root, project, repo, others, gaps)
     gaps['S20'] = judge_history(root, project)
+    gaps['S21'] = judge_business(root)
     return gaps
 
 
@@ -1610,7 +1634,12 @@ def report(rules, gaps, listed, totals):
     for rule in rules:
         found = gaps.get(rule)
         entry = listed.get(rule)
-        if found is NO_HISTORY:       # a debt entry stays: where the history is whole, it is judged
+        if isinstance(found, Stale):
+            said(f'  STALE {rule} ({ABOUT[rule]}): {len(found.findings)} finding(s), which never count as a gap')
+            for line in found.findings:
+                print(f'         {line}')
+            print(f'         run: {found.command}')
+        elif found is NO_HISTORY:       # a debt entry stays: where the history is whole, it is judged
             print(f'  SKIP {rule} ({ABOUT[rule]}): git cannot be asked here (see the note)')
             totals['SKIP'] += 1
         elif isinstance(found, Skipped):

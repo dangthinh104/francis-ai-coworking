@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "The states of a Gamma",
+    "output": "members.gamma.lifecycle.html",
+    "locale": "en",
+    "repository": {
+      "url": "https://example.invalid/club.git",
+      "link_mode": "local-only",
+      "revision": "bafe5ab5110cfa5c839ee747e2fad5808686ed28"
+    }
+  },
+  "mainPath": [
+    "new",
+    "done"
+  ],
+  "states": [
+    {
+      "id": "new",
+      "type": "start",
+      "label": "New",
+      "sources": [
+        {
+          "path": "src/objects.py",
+          "line": 4,
+          "end_line": 4,
+          "label": "its two states"
+        }
+      ]
+    },
+    {
+      "id": "done",
+      "type": "success",
+      "label": "Done"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "new-done",
+      "from": "new",
+      "to": "done",
+      "label": "the secretary finishes it"
+    }
+  ]
+}

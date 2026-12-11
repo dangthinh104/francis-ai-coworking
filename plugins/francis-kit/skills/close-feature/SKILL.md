@@ -1,11 +1,11 @@
 ---
 name: close-feature
-description: Post-release cleanup for a Spec Kit feature. Use after a feature is released, or when asked to close, archive or finalize a feature - merges specs/###-feature into the living spec, trims comments, and moves history out of the code.
+description: Post-release cleanup for a Spec Kit feature. Use after a feature is released, or when asked to close, archive or finalize a feature - merges specs/###-feature into the living spec, trims comments, moves history out of the code, and writes the business document again where the project has one.
 ---
 
 # Close a feature
 
-Run this once per feature, after release. It changes Markdown and comments only. It never changes executable lines.
+Run this once per feature, after release. It changes Markdown and comments only, and, where the project has `docs/business/`, the files the `business-doc` skill writes there. It never changes executable lines.
 
 Run it in a fresh session or through the `feature-closer` agent, not in the session that wrote the feature.
 
@@ -69,6 +69,16 @@ For each correction the user made during this feature, propose one rule line for
 - Two commits: `docs(spec): merge ###-feature-name into living spec` and `chore(comments): trim after ###-feature-name`.
 - Do not push or open a PR unless asked. A PR goes to `release.pr_target`; where that branch deploys, say in the description that merging it is a release.
 
+### 9. Write the business document again
+
+Only where the project has `docs/business/`; a project without it closes as above, with no other commit.
+
+- After the close's last commit (the comment pass, or the living spec where the comment pass changed nothing), run the `business-doc` skill whole: its preflight, every page written again from the requirements in force and the code at `HEAD`, whatever the findings of the pages it replaces (a broken citation on an old page does not stop it), rendered, put in place, and its check.
+- Commit only the files the skill writes under `docs/business/` (each `*.archify.md`, the diagram files they name, and their `.html`) in a third commit, the deletions of old pages the skill made included and nothing else deleted (stage them by name, `git add -A -- <those files>`, never the whole directory): `docs(business): write the business document again after ###-feature-name`. It is not left for a review first: the close's pull request is that review. Every other file under `docs/business/` stays as it was.
+- Where the skill writes nothing (archify is not installed, archify fails to render a page, or another case of its preflight, such as no `origin` url that can be written), make no third commit and leave `docs/business/` as it was: the feature still closes with its own commits, and the report says why. The doctor shows S21 `STALE` until the skill is run and its pages committed.
+- Still no push and no pull request unless asked.
+- Two closes made on parallel branches meet at the merge. Where the files the skill writes conflict when this close's branch is merged with a target into which another close has merged its own third commit, resolve in this order, never by merging two versions of a page by hand: take the target's version of those files, resolve the other conflicts (the living spec keeps both closes' lines; `specs/INDEX.md` is generated again), commit the merge, and only then run the skill on the merge commit and commit what it writes in a commit of its own. The person or session that merges the second close's branch does all of this, before the merge is pushed.
+
 ## Report format
 
 1. Drift items and how each was resolved
@@ -77,3 +87,4 @@ For each correction the user made during this feature, propose one rule line for
 4. Open questions (contradicting comments, unclear ownership)
 5. Proposed rule lines
 6. Test and lint output
+7. The business document: refreshed, with the skill's report and the third commit's id; or not refreshed, with the case that held (archify not installed, a render that failed, or the skill's message where it wrote nothing); or no `docs/business/`
