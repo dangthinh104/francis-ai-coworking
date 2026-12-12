@@ -32,6 +32,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_programs  # noqa: E402
 import claude_md_audit  # noqa: E402
 import kit_spec  # noqa: E402
 from kit_spec import CODE_SPAN, COMMENT, FENCE, STATUSES  # noqa: E402
@@ -872,7 +873,7 @@ def read_history(root):
 
 def read_blobs(root, ids):
     """{object id: text} of the blobs, read by one `git cat-file --batch`, as `kit_spec.read` reads a file."""
-    done = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'], input=''.join(f'{i}\n' for i in ids).encode(),
+    done = subprocess.run([kit_programs.git(), '-C', str(root), 'cat-file', '--batch'], input=''.join(f'{i}\n' for i in ids).encode(),
                           capture_output=True)
     if done.returncode != 0:
         raise RuntimeError(f'git cat-file cannot read the spec history: {done.stderr.decode(errors="replace").strip()}')
@@ -1577,7 +1578,7 @@ def hook_in_index(repo):
 def crlf_in_index(repo):
     """True when git's index holds the hook file with a carriage return; False when it does not or cannot say."""
     try:
-        blob = subprocess.run(['git', 'show', ':' + HOOK_FILE], cwd=repo, capture_output=True)
+        blob = subprocess.run([kit_programs.git(), 'show', ':' + HOOK_FILE], cwd=repo, capture_output=True)
     except OSError:
         return False
     return blob.returncode == 0 and b'\r' in blob.stdout

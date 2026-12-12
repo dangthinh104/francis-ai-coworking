@@ -356,7 +356,7 @@ CRASH = ('import argparse, os.path, runpy, sys\n'
          'os.path.isfile = boom\n'       # map_check.py reads its two arguments by hand
          'sys.argv = [sys.argv[1], "root", "doc"]\n'
          'runpy.run_path(sys.argv[0], run_name="__main__")\n')
-EVERY_SCRIPT = sorted(p for p in KIT.glob('*/scripts/*.py') if p.name != 'kit_spec.py')
+EVERY_SCRIPT = sorted(p for p in KIT.glob('*/scripts/*.py') if p.name not in ('kit_spec.py', 'kit_programs.py'))
 
 
 @pytest.mark.parametrize('script', EVERY_SCRIPT, ids=lambda p: p.name)

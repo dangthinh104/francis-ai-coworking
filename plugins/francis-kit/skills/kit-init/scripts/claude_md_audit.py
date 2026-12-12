@@ -60,6 +60,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_programs  # noqa: E402
 import kit_spec  # noqa: E402
 
 SPAN = re.compile(r'`([^`\n]+)`')
@@ -138,7 +139,7 @@ def commands_text(text):
 
 def git(repo, *args, stdin=None):
     try:
-        return subprocess.run(['git', '-C', str(repo), *args], capture_output=True, text=True, input=stdin,
+        return subprocess.run([kit_programs.git(), '-C', str(repo), *args], capture_output=True, text=True, input=stdin,
                               encoding='utf-8', errors='replace')
     except OSError:
         return None

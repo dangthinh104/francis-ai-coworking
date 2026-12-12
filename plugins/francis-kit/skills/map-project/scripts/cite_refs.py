@@ -54,6 +54,9 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit-init' / 'scripts'))
+import kit_programs  # noqa: E402
+
 REPO_ROOT = Path('.')
 PROJECT_ROOT = Path('.')
 DIAGRAMS_DIR = Path('.')
@@ -119,7 +122,7 @@ def _force_utf8() -> None:
 
 
 def _git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(['git', *args], cwd=REPO_ROOT, capture_output=True,
+    return subprocess.run([kit_programs.git(), *args], cwd=REPO_ROOT, capture_output=True,
                           text=True, encoding='utf-8', errors='replace')
 
 
@@ -161,7 +164,7 @@ def _lines(raw: bytes) -> list[str]:
 
 def _git_show(rev: str, path: str) -> list[str] | None:
     # `cat-file blob`, not `show`: for a path that is not a blob, `show` prints something else.
-    run = subprocess.run(['git', 'cat-file', 'blob', f'{rev}:{path}'], cwd=REPO_ROOT, capture_output=True)
+    run = subprocess.run([kit_programs.git(), 'cat-file', 'blob', f'{rev}:{path}'], cwd=REPO_ROOT, capture_output=True)
     return _lines(run.stdout) if run.returncode == 0 else None
 
 
