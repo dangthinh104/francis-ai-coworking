@@ -12,13 +12,17 @@ and a new HTML. Nothing else of a page changes: no step, rule, move or citation 
 reworded.
 
 Nothing is written, and every case is named, where a page cannot be read, a cited file is uncommitted, a
-requirement was added since the pages were written, node or archify's entry script cannot be found, there
+requirement was added since the pages were written, archify is not installed (node not usable, not found,
+below 18 or of no version, or archify's entry script not found: the preflight's message, 040/FR-009), there
 is no docs/business/ or no commit, a file to write is a symlink or lies below one, or archify fails to render a
 page. The files are written beside their targets first and then each replaced in one step.
 
+Where archify's version is below 3.3.4 or cannot be read, a warning line comes first and the refresh renders
+with that archify (040/FR-003).
+
 Exit 2 where nothing could be read, archify is not installed, a file to write is a symlink, a render fails or
-the refresh broke; else 1
-where a page holds a broken citation, a cited file is uncommitted or a requirement was added; else 0.
+the refresh broke; else 1 where a page holds a broken citation, a cited file is uncommitted or a requirement
+was added; else 0.
 """
 import argparse
 import json
@@ -176,10 +180,11 @@ def stage(page, findings, head, folder, business):
 def render(archify, folder, rel, repo):
     """None where archify rendered the page, else its diagnostic."""
     html = folder / html_of(rel)
-    node = shutil.which('node')                 # a full path: Windows looks in the current directory first
+    node = preflight.find_program('node')       # never one in the current directory, as Windows would
     done = subprocess.run([node, str(archify / preflight.ENTRY), 'finalize', 'explainer', str(folder / rel),
                            str(html), '--repo-root', str(repo), '--out-dir', str(folder / '.receipts'), '--json'],
-                          capture_output=True, text=True, encoding='utf-8', errors='replace')
+                          capture_output=True, text=True, encoding='utf-8', errors='replace',
+                          stdin=subprocess.DEVNULL)
     try:
         receipt = json.loads(done.stdout)
     except ValueError:
@@ -238,8 +243,13 @@ def _main(argv=None):
     root = ap.parse_args(argv).root.resolve()
     business = root / 'docs' / 'business'
     fatal, stopped = [], []                      # cases of exit 2, and of exit 1, each a line to print
-    missing = preflight.archify_missing(root)
-    fatal += [f'archify is not installed: {part}; it comes from {preflight.ARCHIFY}' for part in missing]
+    problem = preflight.archify_problem(root)     # node not usable, or no entry script (040/FR-009)
+    if problem:
+        fatal.append(problem)
+    else:
+        warning = preflight.version_warning(preflight.archify_dir(root))
+        if warning:                              # an old or unknown archify still renders (040/FR-003)
+            print(warning)
     repo = business_check.git_root(root)
     if repo is not None:
         cite_refs.REPO_ROOT = repo

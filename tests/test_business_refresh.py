@@ -3,7 +3,6 @@ and changes nothing where it cannot.
 
 A test that renders needs node and archify where Claude Code finds skills; without them it is skipped, with
 that reason. The cases that stop before a render run everywhere."""
-import importlib.util
 import json
 import os
 import re
@@ -15,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import business_fixture as bf
+from archify_fakes import business_env, installed_archify
 from business_fixture import FIXTURES
 from test_business_doc import (INDEX, MEMBERS, Checked, b, b_template, change_first_line, check,  # noqa: F401
                                diagram_files, edit, head, insert_above, living, repeat_block, save, sources,
@@ -28,16 +28,8 @@ EVENTS = 'docs/business/events.archify.md'
 ARCHIFY_URL = 'https://github.com/tt-a1i/archify'
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f'{name}.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def archify_found():
-    preflight = load('preflight')
-    return shutil.which('node') and any((d / 'bin' / 'archify.mjs').is_file() for d in preflight.skill_dirs(Path('.')))
+    return installed_archify() is not None
 
 
 renders = pytest.mark.skipif(not archify_found(), reason='the refresh renders: node and archify are needed')
@@ -45,7 +37,7 @@ renders = pytest.mark.skipif(not archify_found(), reason='the refresh renders: n
 
 def refresh(repo, env=None, script=None):
     done = subprocess.run([sys.executable, *(script or [str(REFRESH)]), '--root', '.'], cwd=repo,
-                          capture_output=True, text=True, encoding='utf-8', env=env)
+                          capture_output=True, text=True, encoding='utf-8', env=env or business_env())
     return Checked(done)
 
 
@@ -253,7 +245,7 @@ def no_archify_env(tmp_path, keep_folder=False):
     (home / '.claude' / 'skills').mkdir(parents=True)
     if keep_folder:
         (home / '.claude' / 'skills' / 'archify' / 'bin').mkdir(parents=True)
-    return {**os.environ, 'CLAUDE_CONFIG_DIR': str(home / '.claude'), 'HOME': str(home), 'USERPROFILE': str(home)}
+    return {**business_env(), 'CLAUDE_CONFIG_DIR': str(home / '.claude'), 'HOME': str(home), 'USERPROFILE': str(home)}
 
 
 def test_sc004_node_missing(b):
@@ -283,7 +275,7 @@ def test_sc004_a_render_that_fails(b):
     insert_above(b)
     save(b)
     before = files(b)
-    env = {**os.environ, 'NODE_OPTIONS': f'--import={(FIXTURES / "fail-members.mjs").resolve().as_uri()}'}
+    env = {**business_env(), 'NODE_OPTIONS': f'--import={(FIXTURES / "fail-members.mjs").resolve().as_uri()}'}
     r = refresh(b, env=env)
     unchanged(b, before, r, 2, 'members', 'render')
 
