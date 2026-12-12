@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 import business_fixture as bf
+from archify_fakes import business_env
 from business_fixture import LATER, git
 from test_business_doc import INDEX, MEMBERS, CITED, change_first_line, check, insert_above, items, skill_files
 from test_business_doctor import doctor, s21
@@ -207,7 +208,7 @@ def test_sc004_after_that_close_the_refresh_names_the_requirement_and_changes_no
     insert_above(e)
     bf.commit(e, 'moved change', '2026-12-10T15:00:00+00:00')
     before = business(e)
-    done = subprocess.run([sys.executable, str(REFRESH), '--root', '.'], cwd=e, capture_output=True, text=True,
+    done = subprocess.run([sys.executable, str(REFRESH), '--root', '.'], cwd=e, capture_output=True, text=True, env=business_env(),
                           encoding='utf-8')
     assert done.returncode == 1 and '008/FR-001' in done.stdout and 'business-doc skill' in done.stdout, done.stdout
     assert business(e) == before and git(e, 'status', '--porcelain', 'docs/business') == ''

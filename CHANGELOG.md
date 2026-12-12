@@ -4,6 +4,17 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.24.0
+
+New:
+- **The kit helps you install archify.** The business document's preflight checks that node is 18 or above and reads archify's version. It warns below 3.3.4, the lowest version the kit was tested with, or where the version cannot be read, and gives the install command.
+- **Install on your yes, never otherwise.** Where archify is missing or old, the `business-doc` skill offers archify's published install steps (`npx -y skills@latest add https://archify.si ...`), which run third-party code from npm, and runs them (`install_archify.py`) only after your own yes in the main session: never during a close, never in a subagent. It stops before installing when the package lists anything but `archify` and `archify-pr`, or when an `archify` directory the installer does not manage is in the way, and it never moves or deletes anything itself.
+- **What was learned about archify** is kept in `plugins/francis-kit/references/archify.md`: fourteen lessons, each with what to do and how to tell.
+
+Nothing turns red when you move: the preflight's warning is a line of output, and the close only reports that the document was not refreshed when archify is not installed.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.23.0
 
 New:

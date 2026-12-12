@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import business_fixture as bf
+from archify_fakes import business_env
 from business_fixture import FIXTURES, ORIGIN, PAGES, RUNS, commit, git
 
 KIT = Path(__file__).resolve().parent.parent / 'plugins' / 'francis-kit' / 'skills' / 'business-doc'
@@ -86,7 +87,7 @@ def without_node():
     """The environment with only git's directory on the PATH: neither node nor archify can be found."""
     path = os.path.dirname(shutil.which('git'))
     assert shutil.which('node', path=path) is None
-    return {**os.environ, 'PATH': path}
+    return {**business_env(), 'PATH': path}
 
 
 # Reading a page's source the way the tests need it: the directives, the citations, the diagrams.
@@ -281,13 +282,13 @@ def test_sc002_the_skill_writes_nothing_and_says_why(name, words):
 
 def preflight(repo, env=None):
     return subprocess.run([sys.executable, str(PREFLIGHT), '--root', '.'], cwd=repo, capture_output=True,
-                          text=True, encoding='utf-8', env=env)
+                          text=True, encoding='utf-8', env=env or business_env())
 
 
 def no_archify(tmp_path):
     empty = tmp_path / 'home'
     empty.mkdir(parents=True)
-    return {**os.environ, 'CLAUDE_CONFIG_DIR': str(empty / '.claude'), 'HOME': str(empty), 'USERPROFILE': str(empty)}
+    return {**business_env(), 'CLAUDE_CONFIG_DIR': str(empty / '.claude'), 'HOME': str(empty), 'USERPROFILE': str(empty)}
 
 
 def test_sc002_preflight_names_each_case(tmp_path):

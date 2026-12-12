@@ -29,6 +29,13 @@ The kit does not use OpenSpec for two reasons:
 
 One more skill is optional: [archify](https://github.com/tt-a1i/archify), which draws a project's diagrams for `map-project`. Install it on its own. Without it, a session asked for a diagram says so and stops. Checking a diagram (`cite_refs.py`) needs only the kit.
 
+The business document (`business-doc`) needs [archify](https://github.com/tt-a1i/archify) and node 18 or above to write its pages, and nothing beyond the kit to be read or checked. The kit was tested with archify 3.3.4 and 3.3.5; below 3.3.4, or where the version cannot be read, the preflight and the refresh warn and go on. Archify installs and updates with the command its site publishes, `npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent claude-code --global --copy --yes`, which runs third-party code from npm; the skill shows it and runs it only after your own yes, never at a close.
+
+| Work on the business document | Needs |
+|---|---|
+| Writing the pages (the `business-doc` skill) and refreshing them (`refresh.py`) | archify and node 18 or above |
+| Reading the rendered HTML, the check (`business_check.py`), the doctor's S21 and the gate | neither archify nor node |
+
 ## Install
 
 In Claude Code:

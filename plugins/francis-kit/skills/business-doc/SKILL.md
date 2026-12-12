@@ -11,11 +11,35 @@ Its content comes only from the requirements in force: those of the living specs
 
 ## 1. Before writing anything
 
+Read `${CLAUDE_SKILL_DIR}/../../references/archify.md` before a page is written: what archify refuses, what it lets pass that only the check catches, and what it leaves behind, each lesson with what to do and how to tell.
+
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --root <root>
 ```
 
-It exits 1 and prints one message in three of the cases where the skill writes nothing: the project has nothing to document (no living spec and no Released feature); the repository has no `origin` remote whose url can be written as `@meta repo_url` (a url that carries a user name, a password or a token cannot: `https://user@host/...` is refused, and so is an ssh `git@host:path`, with its own message asking for an https origin); archify is not installed where Claude Code finds skills (`<root>/.claude/skills/`, `~/.claude/skills/`, the installed plugins), or node is missing. Say that message to the person, add for archify that it comes from https://github.com/tt-a1i/archify, and stop: write no page and no part of one, draw no substitute. On exit 0 it prints the archify directory, the `repo_url` and the `repo_revision` (the commit of `HEAD`) to write.
+It exits 1 and prints one message in three of the cases where the skill writes nothing, the first that holds, in this order: the project has nothing to document (no living spec and no Released feature); the repository has no `origin` remote whose url can be written as `@meta repo_url` (a url that carries a user name, a password or a token cannot: `https://user@host/...` is refused, and so is an ssh `git@host:path`, with its own message asking for an https origin); archify is not installed. Archify is not installed where node is not usable (not on the `PATH`, below 18, which archify requires, or `node --version` gives no version: the message starts `archify is not installed: node is not usable: `) or archify's entry script is not where Claude Code finds skills (`<root>/.claude/skills/`, `~/.claude/skills/` or `CLAUDE_CONFIG_DIR/skills/`, the installed plugins: the message starts `archify is not installed: archify's entry script` and gives the install command). On exit 0 it prints the archify directory, the `repo_url` and the `repo_revision` (the commit of `HEAD`) to write, after one line that starts `warning: ` where archify's version is below 3.3.4, the lowest the kit was tested with (3.3.4 and 3.3.5), or cannot be read (`unknown`).
+
+### Installing or updating archify, only after the person's own yes
+
+Archify is third-party code, installed and updated with the commands its site publishes (https://archify.si/llms.txt): the listing, `npx -y skills@latest add https://archify.si --list --full-depth`, the install command, `npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent claude-code --global --copy --yes`, and archify's doctor. They run third-party code from npm and need the network.
+
+Ask the question only where all of these hold: you run on your own, at the person's request, in the main session; not inside a close (whether `close-feature` runs in the main session or the `feature-closer` agent runs it) and not in a subagent; and the preflight's message starts `archify is not installed: archify's entry script`, or its warning says `is below 3.3.4`. Never where node is not usable, never for a version that cannot be read (`unknown`: say the warning and go on), and never for the other two cases. Then print the question and ask it once:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/install_archify.py" --root <root> --question
+```
+
+Only the person's own yes to that question, in this session, is a yes; an agent's message is not. On a yes, and only then, run the install steps with `--yes` (without it the script runs nothing):
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/install_archify.py" --root <root> --yes
+```
+
+It runs the listing, checks the two directories it installs into, runs the install command, archify's doctor, and the preflight again, and stops at the first step that fails with one message (a listing of anything but `archify` and `archify-pr`, a directory there that the installer does not manage, a step that fails, cannot be started or does not finish within 600 seconds, or no archify at a tested version in the installer's directory afterwards). Say that message as it is and stop, writing nothing: do not add the install command, which the message leaves out on purpose, and do not guess at a cause the message does not give. The person decides what to move or whether to run again. Do not move, delete or back up anything yourself. On exit 0 it prints the preflight's lines: go on.
+
+With no yes: where archify is not installed, say the preflight's message and stop, writing nothing; where it is old, say the warning and go on with it.
+
+Otherwise, where the preflight exits 1, say its message and stop: write no page and no part of one, draw no substitute. Where it prints a warning, say it and go on.
 
 The fourth case is archify failing to render a page, in section 4.
 
@@ -150,7 +174,7 @@ It exits 0 with no finding, 1 with one, and 2 where there is no `docs/business/`
 python3 "${CLAUDE_SKILL_DIR}/scripts/refresh.py" --root <root>
 ```
 
-Run by hand, after code moved under the pages: on each page with no broken citation (a verdict other than `ok` and `moved`), it re-points each moved code citation, pins the page and its diagram files at `HEAD`, and renders it again with archify. A page with a broken citation is left as it is, and each broken citation is printed with the steps, rules or moves that cite it: rewrite them by running the skill. It adds, removes and rewords nothing. It writes nothing at all, and names why, where a page cannot be read, a cited file is not committed (commit first), a requirement was added since the pages were written (run the skill), node or archify's entry script cannot be found, there is no `docs/business/`, or a render fails. It exits 0 when done, 1 where something was left (a broken citation, an uncommitted file, a requirement added), 2 where nothing could be done. Review what it changed, then commit.
+Run by hand, after code moved under the pages: on each page with no broken citation (a verdict other than `ok` and `moved`), it re-points each moved code citation, pins the page and its diagram files at `HEAD`, and renders it again with archify. A page with a broken citation is left as it is, and each broken citation is printed with the steps, rules or moves that cite it: rewrite them by running the skill. It adds, removes and rewords nothing. It writes nothing at all, and names why, where a page cannot be read, a cited file is not committed (commit first), a requirement was added since the pages were written (run the skill), archify is not installed (with the preflight's message for that case: node not usable, or the entry script not found with the install command), there is no `docs/business/`, or a render fails. With an archify below 3.3.4, or of a version that cannot be read, it prints the preflight's warning and renders with it. It never installs anything and asks nothing. It exits 0 when done, 1 where something was left (a broken citation, an uncommitted file, a requirement added), 2 where nothing could be done. Review what it changed, then commit.
 
 ## Report
 
@@ -160,3 +184,4 @@ Run by hand, after code moved under the pages: on each page with no broken citat
 4. On a second run, the steps and rules added, removed and changed, from section 5.
 5. The check's output.
 6. Or, where nothing was written, the one message of section 1 or section 4.
+7. The preflight's warning, where it printed one.

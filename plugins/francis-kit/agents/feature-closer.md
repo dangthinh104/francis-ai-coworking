@@ -12,6 +12,7 @@ Hard limits:
 
 - Edit only Markdown files and comment lines, and the files the `business-doc` skill writes under `docs/business/` (its pages, the diagram files they name and their HTML), which you commit in the close's third commit and nowhere else. If a cleanup seems to need a code change (for example extracting a duplicated block), describe it in the report and leave the code alone.
 - Never edit the constitution. In `spec.md` you change the Status line and nothing else.
+- Never install anything: never ask the business-doc skill's install question and never run `install_archify.py`; where archify is not installed, the report gives the preflight's message.
 - Never push, merge, or open a pull request. Never commit on a branch in `release.deploy_branches`.
 - When the spec and the code disagree, or two comments contradict each other, stop on that item and report it. Do not pick a side.
 
