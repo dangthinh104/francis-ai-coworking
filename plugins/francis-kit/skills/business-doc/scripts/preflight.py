@@ -26,6 +26,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import in_force  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit-init' / 'scripts'))
+import kit_programs  # noqa: E402
+
 ARCHIFY = 'https://github.com/tt-a1i/archify'
 ENTRY = Path('bin') / 'archify.mjs'
 # Published at https://archify.si/llms.txt (3.3.5, read 2026-12-11), `<agent>` set to claude-code (040).
@@ -65,19 +68,9 @@ def parse_version(text):
 
 
 def find_program(name):
-    """The full path of a program on the PATH, or None; never one in the current directory, which Windows searches
-    first (`shutil.which` and `CreateProcess` alike), so that a `node.cmd` committed in a project is never run."""
-    here = Path.cwd()
-    exts = ([e for e in os.environ.get('PATHEXT', '.COM;.EXE;.BAT;.CMD').split(os.pathsep) if e]
-            if os.name == 'nt' else [''])
-    for folder in os.environ.get('PATH', '').split(os.pathsep):
-        if not folder or not os.path.isabs(folder) or same_dir(folder, here):
-            continue
-        for ext in exts:
-            candidate = os.path.join(folder, name + ext)
-            if os.path.isfile(candidate) and (os.name == 'nt' or os.access(candidate, os.X_OK)):
-                return candidate
-    return None
+    """The full path of a program on the PATH, or None; never one in the current directory (`kit_programs`), so
+    that a `node.cmd` committed in a project is never run."""
+    return kit_programs.find_program(name)
 
 
 def node_problem():
@@ -164,7 +157,7 @@ def find_archify(root):
 
 
 def git(root, *args):
-    done = subprocess.run(['git', *args], cwd=root, capture_output=True, text=True, encoding='utf-8')
+    done = subprocess.run([kit_programs.git(), *args], cwd=root, capture_output=True, text=True, encoding='utf-8')
     return done.stdout.strip() if done.returncode == 0 else None
 
 

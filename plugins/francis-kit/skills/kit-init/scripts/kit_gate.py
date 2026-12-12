@@ -23,6 +23,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True                  # no __pycache__ in a kit checked out inside DIR
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import kit_programs  # noqa: E402
+except ImportError:                     # copied alone: git is not read, and the doctor's absence fails the gate
+    kit_programs = None
+
 HERE = Path(__file__).resolve()
 SKILLS = HERE.parents[2]
 DOCTOR = SKILLS / 'kit-init' / 'scripts' / 'kit_doctor.py'
@@ -74,8 +81,10 @@ def kit_tag():
 
 def git(repo, *args):
     """The standard output of a git command in repo as bytes, or None when it failed or git is missing."""
+    if kit_programs is None:
+        return None
     try:
-        done = subprocess.run(['git', *args], cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        done = subprocess.run([kit_programs.git(), *args], cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     except OSError:
         return None
     return done.stdout if done.returncode == 0 else None

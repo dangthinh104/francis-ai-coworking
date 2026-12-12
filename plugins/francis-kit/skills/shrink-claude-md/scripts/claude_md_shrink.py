@@ -71,6 +71,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / 'kit-init' / 'scripts'))
+import kit_programs  # noqa: E402
 import claude_md_audit  # noqa: E402
 import kit_spec  # noqa: E402
 
@@ -806,7 +807,7 @@ def cmd_verify(args):
 
 def git_out(root, *args):
     """stdout of a git command as bytes, or None when it fails."""
-    r = subprocess.run(['git', '-C', str(root), *args], capture_output=True)
+    r = subprocess.run([kit_programs.git(), '-C', str(root), *args], capture_output=True)
     return r.stdout if r.returncode == 0 else None
 
 
@@ -822,7 +823,7 @@ def count(root, entries, wanted):
     oids = [oid for mode, oid in entries if mode in ('100644', '100755')]
     if not oids or not wanted:
         return counts
-    batch = subprocess.Popen(['git', '-C', str(root), 'cat-file', '--batch'], stdin=subprocess.PIPE,
+    batch = subprocess.Popen([kit_programs.git(), '-C', str(root), 'cat-file', '--batch'], stdin=subprocess.PIPE,
                              stdout=subprocess.PIPE)
     try:
         for oid in oids:                         # without --buffer, git answers each object before the next is asked

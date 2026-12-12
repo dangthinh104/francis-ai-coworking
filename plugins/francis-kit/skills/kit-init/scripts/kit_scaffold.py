@@ -34,6 +34,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_programs  # noqa: E402
 import kit_doctor  # noqa: E402
 
 KIT =Path(__file__).resolve().parents[3]
@@ -73,7 +74,7 @@ def kit_ref():
 def git_config(repo, key):
     """What `git config --get <key>` prints in `repo`, or '' (also where git is missing)."""
     try:
-        r = subprocess.run(['git', 'config', '--get', key], cwd=repo, capture_output=True, text=True,
+        r = subprocess.run([kit_programs.git(), 'config', '--get', key], cwd=repo, capture_output=True, text=True,
                            encoding='utf-8', errors='replace')
     except OSError:
         return ''
@@ -113,7 +114,7 @@ def kit_commit(repo, tag):
     posix = os.name == 'posix'
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
-            proc = subprocess.Popen(['git', 'ls-remote', source, pattern, pattern + '^{}'], cwd=repo, env=env,
+            proc = subprocess.Popen([kit_programs.git(), 'ls-remote', source, pattern, pattern + '^{}'], cwd=repo, env=env,
                                     stdin=subprocess.DEVNULL, stdout=out, stderr=err, start_new_session=posix)
         except OSError as exc:
             return source, None, f'git could not be started ({exc})'
@@ -123,7 +124,8 @@ def kit_commit(repo, tag):
             if posix:
                 os.killpg(proc.pid, signal.SIGKILL)
             else:   # git's helper (git-remote-https, ssh) is a child of git: stop the tree
-                subprocess.run(['taskkill', '/T', '/F', '/PID', str(proc.pid)], capture_output=True)
+                taskkill = Path(os.environ.get('SystemRoot', r'C:\Windows')) / 'System32' / 'taskkill.exe'
+                subprocess.run([str(taskkill), '/T', '/F', '/PID', str(proc.pid)], capture_output=True)
                 proc.kill()
             proc.wait()
             return source, None, f'timed out after {LS_REMOTE_SECONDS} seconds'

@@ -45,6 +45,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit-init' / 'scripts'))
+import kit_programs  # noqa: E402
 import kit_spec  # noqa: E402
 
 ID = kit_spec.ID
@@ -105,7 +106,7 @@ def registry(root: Path):
 
 
 def tracked(repo: Path, root: Path):
-    out = subprocess.run(['git', '-C', str(repo), 'ls-files', '-z', '--', str(root)],
+    out = subprocess.run([kit_programs.git(), '-C', str(repo), 'ls-files', '-z', '--', str(root)],
                          capture_output=True, text=True, encoding='utf-8', errors='replace')
     if out.returncode != 0:
         raise Unusable(f'not a git repository, or {root} is outside it: {repo}')

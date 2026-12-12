@@ -20,6 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_programs  # noqa: E402
 from kit_doctor import KITS_HOOK, _called_file  # noqa: E402
 from kit_scaffold import detect_profile  # noqa: E402
 
@@ -63,7 +64,7 @@ def load_json(path):
 
 def git(repo, *args):
     try:
-        out = subprocess.run(['git', '-C', str(repo), *args], capture_output=True, text=True,
+        out = subprocess.run([kit_programs.git(), '-C', str(repo), *args], capture_output=True, text=True,
                              encoding='utf-8', errors='replace')
     except OSError:
         return None
@@ -565,7 +566,7 @@ def main(argv=None):
     # The remote's answer when it can be had; the local ref only records what was true at clone time.
     default_branch = None
     try:
-        asked = subprocess.run(['git', '-C', str(repo), 'ls-remote', '--symref', 'origin', 'HEAD'],
+        asked = subprocess.run([kit_programs.git(), '-C', str(repo), 'ls-remote', '--symref', 'origin', 'HEAD'],
                                capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=10,
                                # a private remote must fail, not open a password prompt nobody answers
                                env={**os.environ, 'GIT_TERMINAL_PROMPT': '0', 'GCM_INTERACTIVE': 'never'})

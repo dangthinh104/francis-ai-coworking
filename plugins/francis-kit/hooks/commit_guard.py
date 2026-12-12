@@ -45,9 +45,35 @@ def ask(reason):
                                              'permissionDecisionReason': reason}}))
 
 
+_GIT = {}
+
+
+def git_program():
+    """git's full path on the PATH, never in the current directory, which Windows searches first; only `git.exe`
+    there. As `kit_programs.git()`, kept here because the hooks run without the skills' scripts."""
+    key = (os.environ.get('PATH', ''), os.getcwd())
+    if key not in _GIT:
+        _GIT[key] = None
+        for folder in os.environ.get('PATH', '').split(os.pathsep):
+            if not folder or not os.path.isabs(folder):
+                continue
+            try:
+                if os.path.samefile(folder, os.getcwd()):
+                    continue
+            except OSError:
+                pass
+            candidate = os.path.join(folder, 'git.exe' if os.name == 'nt' else 'git')
+            if os.path.isfile(candidate) and (os.name == 'nt' or os.access(candidate, os.X_OK)):
+                _GIT[key] = candidate
+                break
+    if _GIT[key] is None:
+        raise FileNotFoundError('git is not on the PATH')
+    return _GIT[key]
+
+
 def git(directory, *args, data=None):
     # No lazy fetch: a blobless clone reports a missing blob instead of writing a pack under .git.
-    return subprocess.run(['git', '--no-optional-locks', '-C', directory, *args], input=data, capture_output=True,
+    return subprocess.run([git_program(), '--no-optional-locks', '-C', directory, *args], input=data, capture_output=True,
                           env={**os.environ, 'GIT_NO_LAZY_FETCH': '1'})
 
 

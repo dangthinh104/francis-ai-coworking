@@ -45,9 +45,11 @@ from pathlib import Path, PurePosixPath
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / 'map-project' / 'scripts'))
+sys.path.insert(0, str(HERE.parents[1] / 'kit-init' / 'scripts'))
 try:
     import cite_refs
     import in_force
+    import kit_programs
 except Exception as exc:  # what the check reads with is broken: nothing was checked (036/FR-009)
     print(f'business_check.py could not finish: {type(exc).__name__}: {exc}', file=sys.stderr)
     sys.exit(2)
@@ -400,12 +402,12 @@ def read_pages(business):
 def living_ids_at(root, rev):
     """The ids the living specs declare, not marked removed, as committed at `rev`. Git is run in the project
     root and given paths relative to it, so neither a drive mapped by subst nor a junction is compared."""
-    listed = subprocess.run(['git', 'ls-tree', '-r', '--name-only', rev, '--', 'specs/_living'], cwd=root,
+    listed = subprocess.run([kit_programs.git(), 'ls-tree', '-r', '--name-only', rev, '--', 'specs/_living'], cwd=root,
                             capture_output=True, text=True, encoding='utf-8')
     ids = set()
     for name in listed.stdout.splitlines() if listed.returncode == 0 else []:
         if name.count('/') == 3 and name.endswith('/spec.md'):
-            blob = subprocess.run(['git', 'cat-file', 'blob', f'{rev}:./{name}'], cwd=root, capture_output=True)
+            blob = subprocess.run([kit_programs.git(), 'cat-file', 'blob', f'{rev}:./{name}'], cwd=root, capture_output=True)
             ids |= in_force.living_ids(blob.stdout.decode('utf-8', errors='replace'))
     return ids
 
@@ -422,7 +424,7 @@ def judge_added(root, pages):
 
 
 def git_root(root):
-    done = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=root, capture_output=True, text=True,
+    done = subprocess.run([kit_programs.git(), 'rev-parse', '--show-toplevel'], cwd=root, capture_output=True, text=True,
                           encoding='utf-8')
     return Path(done.stdout.strip()) if done.returncode == 0 else None
 

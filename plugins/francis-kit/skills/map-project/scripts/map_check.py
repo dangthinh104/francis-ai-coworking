@@ -17,6 +17,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'kit-init', 'scripts'))
+import kit_programs  # noqa: E402
+
 SPAN = re.compile(r'`([^`\s]+)`')
 PATHISH = re.compile(r'^([A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)*/?)(?::(\d+)(?:-(\d+))?)?$')
 FILE_NAME = re.compile(r'^[A-Za-z0-9_\-][A-Za-z0-9_.\-]*\.(?:py|pyi|js|jsx|mjs|ts|tsx|vue|php|go|rs|java|kt|rb|cs|'
@@ -53,7 +56,7 @@ def classify(root, token):
 
 def git(root, *args):
     try:
-        return subprocess.run(['git', '-C', root, *args], capture_output=True, text=True,
+        return subprocess.run([kit_programs.git(), '-C', root, *args], capture_output=True, text=True,
                               encoding='utf-8', errors='replace')
     except OSError:
         return None
@@ -61,7 +64,7 @@ def git(root, *args):
 
 def blob(root, rev, path):
     try:
-        r = subprocess.run(['git', '-C', root, 'cat-file', 'blob', f'{rev}:{path}'], capture_output=True)
+        r = subprocess.run([kit_programs.git(), '-C', root, 'cat-file', 'blob', f'{rev}:{path}'], capture_output=True)
     except OSError:
         return None
     return r.stdout if r.returncode == 0 else None

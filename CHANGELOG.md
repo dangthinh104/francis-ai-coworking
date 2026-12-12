@@ -4,6 +4,15 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.24.1
+
+Fixed:
+- **Git is started by its full path.** Every script and hook of the kit finds `git` on the `PATH` and never in the current directory. On Windows, where a terminal or CI does not set `NoDefaultCurrentDirectoryInExePath`, a `git.exe` committed at a project's root ran instead of git when a kit script ran there. Only `git.exe` is taken on Windows, never a `git.cmd`, which would run through cmd.exe. `taskkill`, which stops a git that timed out, is started from System32 for the same reason.
+
+Nothing turns red when you move: where git is on the `PATH`, every script behaves as before.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.24.0
 
 New:
