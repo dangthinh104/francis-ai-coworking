@@ -1,0 +1,1692 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "mariadb",
+  "image": "mariadb:11",
+  "runner": "mariadb:11",
+  "migrate": "mariadb -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" \"$MYSQL_DATABASE\" < all.sql",
+  "migrations": [
+   "all.sql"
+  ],
+  "database_version": "11.8.10-MariaDB-ubu2404",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:b5dc1dc8a1caaf91008c8a8e98e01a1c5b3baa5b6b72df94fa3e2c9e07192a5a"
+ },
+ "tables": [
+  {
+   "name": "b1_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_type",
+     "type": "varchar(20)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b1_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "shop_id",
+     "def": "KEY shop_id (shop_id) USING BTREE",
+     "table": "b1_ok",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b1_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "b1_ok_ibfk_1",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id)",
+     "table": "b1_ok",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b1_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_type` varchar(20) DEFAULT NULL,\n  `shop_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `shop_id` (`shop_id`),\n  CONSTRAINT `b1_ok_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b1_pair",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_type",
+     "type": "varchar(20)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b1_pair",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b1_pair",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b1_pair` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_type` varchar(20) DEFAULT NULL,\n  `shop_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b2_numbers",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "phone1",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "phone2",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "line",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "line_2",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b2_numbers",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b2_numbers",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b2_numbers` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `phone1` varchar(9) DEFAULT NULL,\n  `phone2` varchar(9) DEFAULT NULL,\n  `line` varchar(9) DEFAULT NULL,\n  `line_2` varchar(9) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b2_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "sha1",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "sha256",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "part1",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "part2",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b2_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b2_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b2_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `sha1` varchar(9) DEFAULT NULL,\n  `sha256` varchar(9) DEFAULT NULL,\n  `part1` varchar(9) DEFAULT NULL,\n  `part2` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b4_money",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "price",
+     "type": "float",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "unit_cost",
+     "type": "double",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "total",
+     "type": "double",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b4_money",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b4_money",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b4_money` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `price` float DEFAULT NULL,\n  `unit_cost` double DEFAULT NULL,\n  `total` double DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b4_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "price",
+     "type": "decimal(10,2)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "feedback",
+     "type": "float",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "total",
+     "type": "double",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b4_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b4_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b4_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `price` decimal(10,2) DEFAULT NULL,\n  `feedback` float DEFAULT NULL,\n  `total` double DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b5_column",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "name",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "old",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b5_column",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b5_column",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b5_column` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(9) DEFAULT NULL,\n  `old` varchar(9) CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "b5_ok",
+   "type": "BASE TABLE",
+   "comment": "once  CHARSET=utf8mb3",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "name",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b5_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b5_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b5_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(9) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='once  CHARSET=utf8mb3'"
+  },
+  {
+   "name": "b5_table",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "name",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "kind",
+     "type": "enum('a')",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "other",
+     "type": "varchar(9)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "number",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "b5_table",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b5_table",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `b5_table` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(9) DEFAULT NULL,\n  `kind` enum('a') DEFAULT NULL,\n  `other` varchar(9) CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci DEFAULT NULL,\n  `number` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_uca1400_ai_ci"
+  },
+  {
+   "name": "c2_null",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c2_null",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "two",
+     "def": "UNIQUE KEY two (a, b) USING BTREE",
+     "table": "c2_null",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c2_null",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "two",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY two (a, b)",
+     "table": "c2_null",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c2_null` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) NOT NULL,\n  `b` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `two` (`a`,`b`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c2_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c2_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "two",
+     "def": "UNIQUE KEY two (a, b) USING BTREE",
+     "table": "c2_ok",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c2_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "two",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY two (a, b)",
+     "table": "c2_ok",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c2_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) NOT NULL,\n  `b` int(11) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `two` (`a`,`b`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c2_versioned",
+   "type": "SYSTEM VERSIONED",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "slug",
+     "type": "varchar(20)",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "deleted_at",
+     "type": "datetime",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c2_versioned",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "def": "UNIQUE KEY own (slug) USING BTREE",
+     "table": "c2_versioned",
+     "columns": [
+      "slug"
+     ]
+    },
+    {
+     "name": "two",
+     "def": "UNIQUE KEY two (a, b) USING BTREE",
+     "table": "c2_versioned",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id, row_end)",
+     "table": "c2_versioned",
+     "columns": [
+      "id",
+      "row_end"
+     ]
+    },
+    {
+     "name": "own",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY own (slug, row_end)",
+     "table": "c2_versioned",
+     "columns": [
+      "slug",
+      "row_end"
+     ]
+    },
+    {
+     "name": "two",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY two (a, b, row_end)",
+     "table": "c2_versioned",
+     "columns": [
+      "a",
+      "b",
+      "row_end"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "c4_counts",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "slug",
+     "type": "varchar(20)",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "datetime",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c4_counts",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "def": "UNIQUE KEY own (slug) USING BTREE",
+     "table": "c4_counts",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_counts",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY own (slug)",
+     "table": "c4_counts",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c4_counts` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `slug` varchar(20) NOT NULL,\n  `deleted_at` datetime DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `own` (`slug`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c4_left_to_c2",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "slug",
+     "type": "varchar(20)",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "datetime",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c4_left_to_c2",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "def": "UNIQUE KEY own (slug, deleted_at) USING BTREE",
+     "table": "c4_left_to_c2",
+     "columns": [
+      "slug",
+      "deleted_at"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_left_to_c2",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY own (slug, deleted_at)",
+     "table": "c4_left_to_c2",
+     "columns": [
+      "slug",
+      "deleted_at"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c4_left_to_c2` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `slug` varchar(20) NOT NULL,\n  `deleted_at` datetime DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `own` (`slug`,`deleted_at`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c4_ok_generated",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "slug",
+     "type": "varchar(20)",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "datetime",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "active",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL",
+     "extra_def": "GENERATED ALWAYS AS if(`deleted_at` is null,1,NULL) STORED"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c4_ok_generated",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "def": "UNIQUE KEY own (slug, active) USING BTREE",
+     "table": "c4_ok_generated",
+     "columns": [
+      "slug",
+      "active"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_ok_generated",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "own",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY own (slug, active)",
+     "table": "c4_ok_generated",
+     "columns": [
+      "slug",
+      "active"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c4_ok_generated` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `slug` varchar(20) NOT NULL,\n  `deleted_at` datetime DEFAULT NULL,\n  `active` int(11) GENERATED ALWAYS AS (if(`deleted_at` is null,1,NULL)) STORED,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `own` (`slug`,`active`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c5_by_table",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c5_by_table",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c5_by_table",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c5_by_table` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c5_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(10) unsigned",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c5_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c5_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c5_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(10) unsigned DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c5_same_name",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(64)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c5_same_name",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c5_same_name",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c5_same_name` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `client_id` varchar(64) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c6_keyless",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "def": "CREATE TABLE `c6_keyless` (\n  `a` int(11) DEFAULT NULL\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c7_memory",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING HASH",
+     "table": "c7_memory",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "lengthy",
+     "def": "KEY lengthy (a, b) USING HASH",
+     "table": "c7_memory",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "short",
+     "def": "KEY short (a) USING HASH",
+     "table": "c7_memory",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c7_memory",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c7_memory` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) DEFAULT NULL,\n  `b` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `short` (`a`),\n  KEY `lengthy` (`a`,`b`)\n) ENGINE=MEMORY DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "c7_myisam",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "c7_myisam",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c7_myisam",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `c7_myisam` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  PRIMARY KEY (`id`)\n) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "clients",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(20)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "clients",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "client_id",
+     "def": "UNIQUE KEY client_id (client_id) USING BTREE",
+     "table": "clients",
+     "columns": [
+      "client_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "clients",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "client_id",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY client_id (client_id)",
+     "table": "clients",
+     "columns": [
+      "client_id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `clients` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `client_id` varchar(20) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `client_id` (`client_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "q1_is_the_engines",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "q1_is_the_engines",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "shop_id",
+     "def": "KEY shop_id (shop_id) USING BTREE",
+     "table": "q1_is_the_engines",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_is_the_engines",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_is_the_engines_ibfk_1",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id)",
+     "table": "q1_is_the_engines",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `q1_is_the_engines` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `shop_id` (`shop_id`),\n  CONSTRAINT `q1_is_the_engines_ibfk_1` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "q2_begins",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "q2_begins",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "lengthy",
+     "def": "KEY lengthy (a, b) USING BTREE",
+     "table": "q2_begins",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "short",
+     "def": "KEY short (a) USING BTREE",
+     "table": "q2_begins",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_begins",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `q2_begins` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) NOT NULL,\n  `b` int(11) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `short` (`a`),\n  KEY `lengthy` (`a`,`b`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "q2_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "name",
+     "type": "varchar(90)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "word",
+     "type": "text",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "q2_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "falling",
+     "def": "KEY falling (a) USING BTREE",
+     "table": "q2_ok",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "part",
+     "def": "KEY part (name) USING BTREE",
+     "table": "q2_ok",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "name": "rising",
+     "def": "KEY rising (a, b) USING BTREE",
+     "table": "q2_ok",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "text_one",
+     "def": "KEY text_one (name) USING FULLTEXT",
+     "table": "q2_ok",
+     "columns": [
+      "name"
+     ]
+    },
+    {
+     "name": "text_two",
+     "def": "KEY text_two (name, word) USING FULLTEXT",
+     "table": "q2_ok",
+     "columns": [
+      "name",
+      "word"
+     ]
+    },
+    {
+     "name": "whole",
+     "def": "KEY whole (name, b) USING BTREE",
+     "table": "q2_ok",
+     "columns": [
+      "name",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `q2_ok` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) DEFAULT NULL,\n  `b` int(11) DEFAULT NULL,\n  `name` varchar(90) DEFAULT NULL,\n  `word` text DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `falling` (`a` DESC),\n  KEY `rising` (`a`,`b`),\n  KEY `part` (`name`(10)),\n  KEY `whole` (`name`,`b`),\n  FULLTEXT KEY `text_one` (`name`),\n  FULLTEXT KEY `text_two` (`name`,`word`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "q2_twins",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "q2_twins",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "one",
+     "def": "KEY one (a) USING BTREE",
+     "table": "q2_twins",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "two",
+     "def": "KEY two (a) USING BTREE",
+     "table": "q2_twins",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_twins",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `q2_twins` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `one` (`a`),\n  KEY `two` (`a`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "q2_twins_noted",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "q2_twins_noted",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "one",
+     "def": "KEY one (a) USING BTREE",
+     "table": "q2_twins_noted",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "two",
+     "def": "KEY two (a) USING BTREE",
+     "table": "q2_twins_noted",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_twins_noted",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `q2_twins_noted` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `one` (`a`),\n  KEY `two` (`a`) COMMENT 'the other'\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "q2_unique",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "a",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "int(11)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "q2_unique",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "lengthy",
+     "def": "UNIQUE KEY lengthy (a, b) USING BTREE",
+     "table": "q2_unique",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "short",
+     "def": "KEY short (a) USING BTREE",
+     "table": "q2_unique",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_unique",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "lengthy",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY lengthy (a, b)",
+     "table": "q2_unique",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `q2_unique` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `a` int(11) NOT NULL,\n  `b` int(11) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `lengthy` (`a`,`b`),\n  KEY `short` (`a`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "seen",
+   "type": "VIEW",
+   "comment": "VIEW",
+   "columns": [
+    {
+     "name": "price",
+     "type": "float",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "def": "CREATE VIEW seen AS (select `app`.`b4_money`.`price` AS `price` from `app`.`b4_money`)",
+   "referenced_tables": [
+    "b4_money"
+   ]
+  },
+  {
+   "name": "shops",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `shops` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  }
+ ],
+ "relations": [
+  {
+   "table": "b1_ok",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id)"
+  },
+  {
+   "table": "q1_is_the_engines",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id)"
+  }
+ ]
+}

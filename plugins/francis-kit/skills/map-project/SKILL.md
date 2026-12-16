@@ -69,6 +69,28 @@ When asked about a diagram the project has, read its JSON under `<root>/docs/dia
 
 With archify, produce one architecture diagram and one per main flow under `<root>/docs/diagrams/`, following archify's repository-authoring path so each node carries `sources`. Archify candidates are citation files as they are, in whatever sub-folders archify uses: `cite_refs.py` finds them recursively. Track the JSON, not the rendered HTML.
 
+## The database
+
+Where the project's entry in `.claude/kit.yml` has a `schema`, `<root>/docs/diagrams/schema.json` holds the tables, keys and indexes its migrations build, and is the source for anything the map says about them. When the doctor says `STALE S22` (the schema file), or the file is missing, build it and commit it with the map:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/schema_file.py" --repo <git root> --project <name>
+```
+
+It needs Docker and runs the project's migrations in a container that reaches nothing but an empty temporary database. Where the entry has no `schema` and the project is on PostgreSQL, MySQL, MariaDB or SQLite, say that one can be written and name `${CLAUDE_SKILL_DIR}/../../references/schema-file.md`, which tells how. Do not write it yourself: which database production runs is the person's answer.
+
+Asked whether the database is well made, or before proposing a change to its structure, print the rating of that file and read `${CLAUDE_SKILL_DIR}/../../references/schema-rating.md`, which tells what each rule means and what a finding does not say:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/schema_rating.py" --repo <git root> --project <name>
+```
+
+To show the database, draw it: `${CLAUDE_SKILL_DIR}/../../references/schema-pictures.md` tells how to write the plan `<root>/docs/diagrams/erd/pictures.yml`, how to look at a picture, and how to read one. The files are written by the command and never by hand, and they are the one kind of diagram that carries no `sources`. Where the project has a plan, run the command after the schema file or the entry `rating` changed, and commit what it writes:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/schema_draw.py" --repo <git root> --project <name>
+```
+
 ## Verify
 
 A shallow clone cannot verify pins. Run `git rev-parse --is-shallow-repository`; if `true`, deepen first (`git fetch --deepen=1000` or the project's own way).
@@ -79,6 +101,12 @@ Commit the map and the citation files on the current branch (never a branch in `
 python3 "${CLAUDE_SKILL_DIR}/scripts/map_check.py" <root> docs/ARCHITECTURE.md
 python3 "${CLAUDE_SKILL_DIR}/scripts/cite_refs.py" --diagrams <root>/docs/diagrams --root <root> --check
 python3 "${CLAUDE_SKILL_DIR}/scripts/cite_refs.py" --diagrams <root>/docs/diagrams --root <root> --report
+```
+
+Where the project has `<root>/docs/diagrams/erd/pictures.yml`, also:
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/scripts/schema_draw.py" --repo <git root> --project <name> --check
 ```
 
 All must be green. Reading the output:

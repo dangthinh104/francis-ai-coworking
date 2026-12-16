@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit_programs  # noqa: E402
+import kit_schema  # noqa: E402
 import claude_md_audit  # noqa: E402
 import kit_spec  # noqa: E402
 from kit_spec import CODE_SPAN, COMMENT, FENCE, STATUSES  # noqa: E402
@@ -54,9 +55,9 @@ MARKETPLACE = 'francis-ai-coworking'
 PLUGIN = 'francis-kit@francis-ai-coworking'
 REPO_RULES = ['S01', 'S14', 'S15']
 # S20 judges only commits not yet merged, each cleared before the merge: no deviation covers it.
-# S21 is never a gap, so there is nothing for a deviation to cover.
+# S21 and S22 are never a gap, so there is nothing for a deviation to cover.
 DEVIATION_RULES = [f'S{n:02d}' for n in range(2, 14)] + ['S16', 'S17', 'S18', 'S19']
-PROJECT_RULES = DEVIATION_RULES + ['S20', 'S21']
+PROJECT_RULES = DEVIATION_RULES + ['S20', 'S21', 'S22']
 # What each rule is about, in a few words: an id alone tells a reader nothing.
 ABOUT = {
     'S01': 'the manifest', 'S02': 'CLAUDE.md', 'S03': 'the constitution', 'S04': 'only features under specs/',
@@ -66,12 +67,15 @@ ABOUT = {
     'S14': 'the gate','S15': 'the plugin is enabled', 'S16': 'voice and design direction',
     'S17': 'a dependency audit', 'S18': 'CLAUDE.md names nothing that is gone',
     'S19': 'tests run on pull requests', 'S20': 'the spec history', 'S21': 'the business document',
+    'S22': 'the schema file',
 }
 NAMED_RULES = {'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S11', 'S18', 'S19'}   # a deviation must name what it covers
 NAMES_KEY = {'S18': 'names', 'S19': 'names'}       # what is named is not always a feature
-PROJECT_KEYS = {'name', 'root', 'setup', 'test', 'lint', 'ci_only', 'tracker', 'release', 'deviations', 'interface', 'audit'}
+PROJECT_KEYS = {'name', 'root', 'setup', 'test', 'lint', 'ci_only', 'tracker', 'release', 'deviations', 'interface', 'audit',
+                'schema', 'rating'}
 COMMON = Path(__file__).resolve().parent.parent / 'templates' / 'common'
 BUSINESS_CHECK = Path(__file__).resolve().parents[2] / 'business-doc' / 'scripts' / 'business_check.py'
+SCHEMA_COMMAND = Path(__file__).resolve().parents[2] / 'map-project' / 'scripts' / 'schema_file.py'
 # The kit's checkout is pinned to a commit, with its tag in a comment (026/FR-004).
 GATE_REF = re.compile(r'^[ \t]*ref:[ \t]*([0-9a-f]{40})[ \t]+#[ \t]*(v\d+\.\d+\.\d+)[ \t]*$', re.M)
 GATE_REF_LINE = re.compile(r'^[ \t]*ref:', re.M)
@@ -323,7 +327,7 @@ class Skipped:
 
 
 class Stale:
-    """S21's findings: printed, counted as a note, and never a gap."""
+    """The findings of S21 or S22: printed, counted as a note, and never a gap."""
 
     def __init__(self, findings, command):
         self.findings, self.command = findings, command
@@ -536,6 +540,10 @@ def check_manifest(data, problem, repo):
                 except re.error as exc:
                     gaps.append(f'{label}: tracker.id_pattern is not a valid regex: {exc}')
 
+        if 'schema' in p:
+            gaps += [f'{label}: {m}' for m in kit_schema.problems(p['schema'])]
+        if 'rating' in p:
+            gaps += [f'{label}: {m}' for m in kit_schema.rating_problems(p)]
         _, problems = check_deviations(p.get('deviations'), DEVIATION_RULES, label)
         gaps += problems
     return gaps
@@ -998,6 +1006,18 @@ def judge_business(root):
     return Skipped((unread or crash or lines or ['no output'])[0])
 
 
+def judge_schema(root, project, repo):
+    """S22: what the schema file was built from, against HEAD (043/FR-011)."""
+    if 'schema' not in project:
+        return Skipped('no schema entry in .claude/kit.yml')
+    name = project.get('name')
+    found, reason = kit_schema.behind(repo, root, name)
+    if reason:
+        return Skipped(reason)
+    command = f'python3 {SCHEMA_COMMAND.as_posix()} --repo "{repo.as_posix()}" --project "{name}"'
+    return Stale(found, command) if found else []
+
+
 _NOTED = set()
 NO_HISTORY = type("NoHistory", (list,), {})()   # the verdict of S18 where git cannot say what it once held
 
@@ -1430,6 +1450,7 @@ def check_project(root, project, repo, others=(), workflows=None):
     judge_audit(root, project, repo, others, gaps)
     gaps['S20'] = judge_history(root, project)
     gaps['S21'] = judge_business(root)
+    gaps['S22'] = judge_schema(root, project, repo)
     return gaps
 
 

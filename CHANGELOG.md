@@ -4,6 +4,21 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.25.0
+
+New:
+- **The schema file.** A project that names its database engine and its migration command under `schema` in `.claude/kit.yml` gets `docs/diagrams/schema.json` from one command, `map-project/scripts/schema_file.py`: its tables, views, keys and indexes as the migrations build them. The migrations run in a container that reaches an empty temporary database and nothing else; the schema is read with tbls; everything created is removed. PostgreSQL, MySQL, MariaDB and SQLite. It needs Docker. `references/schema-file.md` tells how to write the entry.
+- **Rule S22** says `STALE` when a migration, an image or the command changed since the file was built: a note, never a gap.
+- **The rating of a schema.** `map-project/scripts/schema_rating.py` counts fourteen named rules on query speed, consistency and good practice, each with its source and the engines it holds on, per rule and with no total. An optional entry `rating` names the framework, tables to leave out, columns of money, and findings a person accepted with the reason. It is a report: no finding blocks a pull request. `references/schema-rating.md`.
+- **The schema drawn with its rating.** `map-project/scripts/schema_draw.py` writes one archify candidate for each picture of the plan `docs/diagrams/erd/pictures.yml`, with the findings beside each table and column. `--check` says which are behind. `references/schema-pictures.md`.
+- **`find-cause` looks for the same cause everywhere** it holds, by a pattern drawn from the cause and not from the name in the report, and the pull request says what was searched and found.
+
+Nothing turns red when you move:
+- **A project with no `schema` entry** sees `SKIP S22`, so the doctor's `summary:` line counts one skip more.
+- **Add `schema` or `rating` only after your gate pins this version**: S01 of an older one reports an unknown key.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.24.1
 
 Fixed:

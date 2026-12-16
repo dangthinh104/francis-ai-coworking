@@ -25,7 +25,7 @@ The kit's living spec works like that of [OpenSpec](https://github.com/Fission-A
 The kit does not use OpenSpec for two reasons:
 
 - It was built on Spec Kit, whose commands already write the plan and the tasks and build from them. The delta sections are a convention inside a Spec Kit feature, not a second tool.
-- Its value is the checks, not the spec format: the doctor's rules S01 to S21, the audit of `CLAUDE.md` against what git once held, the check that a project's tests run on pull requests, and the gate that runs them on every pull request or push. Those would work the same with another spec tool underneath.
+- Its value is the checks, not the spec format: the doctor's rules S01 to S22, the audit of `CLAUDE.md` against what git once held, the check that a project's tests run on pull requests, and the gate that runs them on every pull request or push. Those would work the same with another spec tool underneath.
 
 One more skill is optional: [archify](https://github.com/tt-a1i/archify), which draws a project's diagrams for `map-project`. Install it on its own. Without it, a session asked for a diagram says so and stops. Checking a diagram (`cite_refs.py`) needs only the kit.
 
@@ -88,7 +88,7 @@ On Windows, where `python3` is often not found, use `python`.
 
 ## The standard in one screen
 
-The full text, with rules S01 to S21, is in [`plugins/francis-kit/STANDARD.md`](plugins/francis-kit/STANDARD.md).
+The full text, with rules S01 to S22, is in [`plugins/francis-kit/STANDARD.md`](plugins/francis-kit/STANDARD.md).
 
 ```
 CLAUDE.md                            short: hazards, rules, where to read next
@@ -120,7 +120,7 @@ Work comes in three lanes:
 | Skill | `map-project` | An architecture map whose citations can be checked |
 | Skill | `business-doc` | Pages for readers who do not code, each step and rule citing its requirement and its code, a check of them, and a refresh between closes |
 | Skill | `close-feature` | After a release: merge the spec into the living spec, trim comments, write the business document again |
-| Skill | `find-cause` | Before a fix: show the failure, state the cause with its evidence, stop after three failed fixes |
+| Skill | `find-cause` | Before a fix: show the failure, state the cause with its evidence, look for the same cause elsewhere, stop after three failed fixes |
 | Skill | `code-shape` | Checkable rules for simple code |
 | Skill | `comment-discipline` | Five rules for comments, and citations of requirements in code |
 | Skill | `security` | Input, permissions, secrets, files; adding a package that really exists |

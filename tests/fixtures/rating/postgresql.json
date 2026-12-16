@@ -1,0 +1,2887 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "postgresql",
+  "image": "postgres:17",
+  "runner": "postgres:17",
+  "migrate": "psql -v ON_ERROR_STOP=1 -q -f all.sql",
+  "migrations": [
+   "all.sql"
+  ],
+  "schemas": [
+   "public"
+  ],
+  "database_version": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2)",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:e7efc0ffcaf7b57566b1ac21ee20262e57627bc015a6ed1a3c7d7bd9160a0095"
+ },
+ "tables": [
+  {
+   "name": "public.b1_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_type",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b1_ok_pkey",
+     "def": "CREATE UNIQUE INDEX b1_ok_pkey ON public.b1_ok USING btree (id)",
+     "table": "public.b1_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "b1_ok_shop_id_idx",
+     "def": "CREATE INDEX b1_ok_shop_id_idx ON public.b1_ok USING btree (shop_id)",
+     "table": "public.b1_ok",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b1_ok_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b1_ok",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "b1_ok_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.b1_ok",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b1_pair",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_type",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b1_pair_pkey",
+     "def": "CREATE UNIQUE INDEX b1_pair_pkey ON public.b1_pair USING btree (id)",
+     "table": "public.b1_pair",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b1_pair_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b1_pair",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b2_numbers",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "phone1",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "phone2",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "line",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "line_2",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b2_numbers_pkey",
+     "def": "CREATE UNIQUE INDEX b2_numbers_pkey ON public.b2_numbers USING btree (id)",
+     "table": "public.b2_numbers",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b2_numbers_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b2_numbers",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b2_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "sha1",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "sha256",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "part1",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "part2",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b2_ok_pkey",
+     "def": "CREATE UNIQUE INDEX b2_ok_pkey ON public.b2_ok USING btree (id)",
+     "table": "public.b2_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b2_ok_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b2_ok",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b3_ok_one",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "n",
+     "type": "integer",
+     "nullable": true,
+     "default": "nextval('shared'::regclass)"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b3_ok_one_pkey",
+     "def": "CREATE UNIQUE INDEX b3_ok_one_pkey ON public.b3_ok_one USING btree (id)",
+     "table": "public.b3_ok_one",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b3_ok_one_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b3_ok_one",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b3_ok_two",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "n",
+     "type": "integer",
+     "nullable": true,
+     "default": "nextval('shared'::regclass)"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b3_ok_two_pkey",
+     "def": "CREATE UNIQUE INDEX b3_ok_two_pkey ON public.b3_ok_two USING btree (id)",
+     "table": "public.b3_ok_two",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b3_ok_two_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b3_ok_two",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b3_serial",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "nullable": false,
+     "default": "nextval('b3_serial_id_seq'::regclass)"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b3_serial_pkey",
+     "def": "CREATE UNIQUE INDEX b3_serial_pkey ON public.b3_serial USING btree (id)",
+     "table": "public.b3_serial",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b3_serial_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b3_serial",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b4_money",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "price",
+     "type": "real",
+     "nullable": true
+    },
+    {
+     "name": "unit_cost",
+     "type": "double precision",
+     "nullable": true
+    },
+    {
+     "name": "total",
+     "type": "double precision",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b4_money_pkey",
+     "def": "CREATE UNIQUE INDEX b4_money_pkey ON public.b4_money USING btree (id)",
+     "table": "public.b4_money",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b4_money_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b4_money",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.b4_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "price",
+     "type": "numeric(10,2)",
+     "nullable": true
+    },
+    {
+     "name": "feedback",
+     "type": "real",
+     "nullable": true
+    },
+    {
+     "name": "total",
+     "type": "double precision",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b4_ok_pkey",
+     "def": "CREATE UNIQUE INDEX b4_ok_pkey ON public.b4_ok USING btree (id)",
+     "table": "public.b4_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "b4_ok_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.b4_ok",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c1_ok_domain",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "whole",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_ok_domain_pkey",
+     "def": "CREATE UNIQUE INDEX c1_ok_domain_pkey ON public.c1_ok_domain USING btree (id)",
+     "table": "public.c1_ok_domain",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c1_ok_domain_shop_id_idx",
+     "def": "CREATE INDEX c1_ok_domain_shop_id_idx ON public.c1_ok_domain USING btree (shop_id)",
+     "table": "public.c1_ok_domain",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c1_ok_domain_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c1_ok_domain",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c1_ok_domain_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.c1_ok_domain",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c1_ok_length",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(90)",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_ok_length_client_id_idx",
+     "def": "CREATE INDEX c1_ok_length_client_id_idx ON public.c1_ok_length USING btree (client_id)",
+     "table": "public.c1_ok_length",
+     "columns": [
+      "client_id"
+     ]
+    },
+    {
+     "name": "c1_ok_length_pkey",
+     "def": "CREATE UNIQUE INDEX c1_ok_length_pkey ON public.c1_ok_length USING btree (id)",
+     "table": "public.c1_ok_length",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c1_ok_length_client_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (client_id) REFERENCES clients(client_id)",
+     "table": "public.c1_ok_length",
+     "referenced_table": "public.clients",
+     "columns": [
+      "client_id"
+     ],
+     "referenced_columns": [
+      "client_id"
+     ]
+    },
+    {
+     "name": "c1_ok_length_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c1_ok_length",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c1_two",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "b",
+     "type": "bigint",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_two_a_b_idx",
+     "def": "CREATE INDEX c1_two_a_b_idx ON public.c1_two USING btree (a, b)",
+     "table": "public.c1_two",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c1_two_pkey",
+     "def": "CREATE UNIQUE INDEX c1_two_pkey ON public.c1_two USING btree (id)",
+     "table": "public.c1_two",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c1_two_a_b_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (a, b) REFERENCES pairs(a, b)",
+     "table": "public.c1_two",
+     "referenced_table": "public.pairs",
+     "columns": [
+      "a",
+      "b"
+     ],
+     "referenced_columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c1_two_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c1_two",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c1_wider",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "bigint",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_wider_pkey",
+     "def": "CREATE UNIQUE INDEX c1_wider_pkey ON public.c1_wider USING btree (id)",
+     "table": "public.c1_wider",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c1_wider_shop_id_idx",
+     "def": "CREATE INDEX c1_wider_shop_id_idx ON public.c1_wider USING btree (shop_id)",
+     "table": "public.c1_wider",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c1_wider_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c1_wider",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c1_wider_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.c1_wider",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_null",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_null_a_b_key",
+     "def": "CREATE UNIQUE INDEX c2_null_a_b_key ON public.c2_null USING btree (a, b)",
+     "table": "public.c2_null",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c2_null_pkey",
+     "def": "CREATE UNIQUE INDEX c2_null_pkey ON public.c2_null USING btree (id)",
+     "table": "public.c2_null",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_null_a_b_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (a, b)",
+     "table": "public.c2_null",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c2_null_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_null",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_ok_compared",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "status",
+     "type": "varchar(9)",
+     "nullable": true
+    },
+    {
+     "name": "b c",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "k",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_ok_compared_a_b c_idx",
+     "def": "CREATE UNIQUE INDEX \"c2_ok_compared_a_b c_idx\" ON public.c2_ok_compared USING btree (a, \"b c\") WHERE ((\"b c\" IS NOT NULL) AND ((k = 1) OR (k = 2)))",
+     "table": "public.c2_ok_compared",
+     "columns": [
+      "a",
+      "b c"
+     ]
+    },
+    {
+     "name": "c2_ok_compared_a_status_idx",
+     "def": "CREATE UNIQUE INDEX c2_ok_compared_a_status_idx ON public.c2_ok_compared USING btree (a, status) WHERE ((status)::text = 'active'::text)",
+     "table": "public.c2_ok_compared",
+     "columns": [
+      "a",
+      "status"
+     ]
+    },
+    {
+     "name": "c2_ok_compared_pkey",
+     "def": "CREATE UNIQUE INDEX c2_ok_compared_pkey ON public.c2_ok_compared USING btree (id)",
+     "table": "public.c2_ok_compared",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_ok_compared_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_ok_compared",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_ok_distinct",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_ok_distinct_a_b_key",
+     "def": "CREATE UNIQUE INDEX c2_ok_distinct_a_b_key ON public.c2_ok_distinct USING btree (a, b) NULLS NOT DISTINCT",
+     "table": "public.c2_ok_distinct",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c2_ok_distinct_pkey",
+     "def": "CREATE UNIQUE INDEX c2_ok_distinct_pkey ON public.c2_ok_distinct USING btree (id)",
+     "table": "public.c2_ok_distinct",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_ok_distinct_a_b_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE NULLS NOT DISTINCT (a, b)",
+     "table": "public.c2_ok_distinct",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c2_ok_distinct_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_ok_distinct",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_ok_expression",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_ok_expression_a_coalesce_idx",
+     "def": "CREATE UNIQUE INDEX c2_ok_expression_a_coalesce_idx ON public.c2_ok_expression USING btree (a, COALESCE(b, 0))",
+     "table": "public.c2_ok_expression",
+     "columns": [
+      "a",
+      "coalesce"
+     ]
+    },
+    {
+     "name": "c2_ok_expression_pkey",
+     "def": "CREATE UNIQUE INDEX c2_ok_expression_pkey ON public.c2_ok_expression USING btree (id)",
+     "table": "public.c2_ok_expression",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_ok_expression_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_ok_expression",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_ok_single",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_ok_single_a_key",
+     "def": "CREATE UNIQUE INDEX c2_ok_single_a_key ON public.c2_ok_single USING btree (a)",
+     "table": "public.c2_ok_single",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "c2_ok_single_pkey",
+     "def": "CREATE UNIQUE INDEX c2_ok_single_pkey ON public.c2_ok_single USING btree (id)",
+     "table": "public.c2_ok_single",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_ok_single_a_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (a)",
+     "table": "public.c2_ok_single",
+     "referenced_table": "",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "c2_ok_single_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_ok_single",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_ok_where",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_ok_where_a_b_idx",
+     "def": "CREATE UNIQUE INDEX c2_ok_where_a_b_idx ON public.c2_ok_where USING btree (a, b) WHERE (b IS NOT NULL)",
+     "table": "public.c2_ok_where",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c2_ok_where_pkey",
+     "def": "CREATE UNIQUE INDEX c2_ok_where_pkey ON public.c2_ok_where USING btree (id)",
+     "table": "public.c2_ok_where",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_ok_where_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_ok_where",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c2_or",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "k",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_or_a_b_idx",
+     "def": "CREATE UNIQUE INDEX c2_or_a_b_idx ON public.c2_or USING btree (a, b) WHERE ((b > 0) OR (k = 1))",
+     "table": "public.c2_or",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "c2_or_pkey",
+     "def": "CREATE UNIQUE INDEX c2_or_pkey ON public.c2_or USING btree (id)",
+     "table": "public.c2_or",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c2_or_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c2_or",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c3_times",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "starts_at",
+     "type": "timestamp without time zone",
+     "nullable": true
+    },
+    {
+     "name": "ends_at",
+     "type": "timestamp(3) without time zone",
+     "nullable": true
+    },
+    {
+     "name": "ok_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    },
+    {
+     "name": "opens",
+     "type": "time without time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c3_times_pkey",
+     "def": "CREATE UNIQUE INDEX c3_times_pkey ON public.c3_times USING btree (id)",
+     "table": "public.c3_times",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c3_times_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c3_times",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c4_counts",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c4_counts_pkey",
+     "def": "CREATE UNIQUE INDEX c4_counts_pkey ON public.c4_counts USING btree (id)",
+     "table": "public.c4_counts",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_counts_slug_key",
+     "def": "CREATE UNIQUE INDEX c4_counts_slug_key ON public.c4_counts USING btree (slug)",
+     "table": "public.c4_counts",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c4_counts_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c4_counts",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_counts_slug_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (slug)",
+     "table": "public.c4_counts",
+     "referenced_table": "",
+     "columns": [
+      "slug"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c4_left_to_c2",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c4_left_to_c2_pkey",
+     "def": "CREATE UNIQUE INDEX c4_left_to_c2_pkey ON public.c4_left_to_c2 USING btree (id)",
+     "table": "public.c4_left_to_c2",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_left_to_c2_slug_deleted_at_key",
+     "def": "CREATE UNIQUE INDEX c4_left_to_c2_slug_deleted_at_key ON public.c4_left_to_c2 USING btree (slug, deleted_at)",
+     "table": "public.c4_left_to_c2",
+     "columns": [
+      "slug",
+      "deleted_at"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c4_left_to_c2_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c4_left_to_c2",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_left_to_c2_slug_deleted_at_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (slug, deleted_at)",
+     "table": "public.c4_left_to_c2",
+     "referenced_table": "",
+     "columns": [
+      "slug",
+      "deleted_at"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c4_lowered",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "tenant",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c4_lowered_pkey",
+     "def": "CREATE UNIQUE INDEX c4_lowered_pkey ON public.c4_lowered USING btree (id)",
+     "table": "public.c4_lowered",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_lowered_tenant_lower_idx",
+     "def": "CREATE UNIQUE INDEX c4_lowered_tenant_lower_idx ON public.c4_lowered USING btree (tenant, lower(email))",
+     "table": "public.c4_lowered",
+     "columns": [
+      "tenant",
+      "lower"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c4_lowered_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c4_lowered",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c4_ok_expression",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c4_ok_expression_pkey",
+     "def": "CREATE UNIQUE INDEX c4_ok_expression_pkey ON public.c4_ok_expression USING btree (id)",
+     "table": "public.c4_ok_expression",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_ok_expression_slug_coalesce_idx",
+     "def": "CREATE UNIQUE INDEX c4_ok_expression_slug_coalesce_idx ON public.c4_ok_expression USING btree (slug, COALESCE(deleted_at, '1970-01-01 00:00:00+00'::timestamp with time zone))",
+     "table": "public.c4_ok_expression",
+     "columns": [
+      "slug",
+      "coalesce"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c4_ok_expression_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c4_ok_expression",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c4_ok_where",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "slug",
+     "type": "text",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c4_ok_where_pkey",
+     "def": "CREATE UNIQUE INDEX c4_ok_where_pkey ON public.c4_ok_where USING btree (id)",
+     "table": "public.c4_ok_where",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "c4_ok_where_slug_idx",
+     "def": "CREATE UNIQUE INDEX c4_ok_where_slug_idx ON public.c4_ok_where USING btree (slug) WHERE (deleted_at IS NULL)",
+     "table": "public.c4_ok_where",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c4_ok_where_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c4_ok_where",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c5_by_table",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c5_by_table_pkey",
+     "def": "CREATE UNIQUE INDEX c5_by_table_pkey ON public.c5_by_table USING btree (id)",
+     "table": "public.c5_by_table",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c5_by_table_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c5_by_table",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c5_ok_signal",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "signal_id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c5_ok_signal_pkey",
+     "def": "CREATE UNIQUE INDEX c5_ok_signal_pkey ON public.c5_ok_signal USING btree (signal_id)",
+     "table": "public.c5_ok_signal",
+     "columns": [
+      "signal_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c5_ok_signal_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (signal_id)",
+     "table": "public.c5_ok_signal",
+     "referenced_table": "",
+     "columns": [
+      "signal_id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c5_ok_signal_too",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "signal_id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c5_ok_signal_too_pkey",
+     "def": "CREATE UNIQUE INDEX c5_ok_signal_too_pkey ON public.c5_ok_signal_too USING btree (signal_id)",
+     "table": "public.c5_ok_signal_too",
+     "columns": [
+      "signal_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c5_ok_signal_too_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (signal_id)",
+     "table": "public.c5_ok_signal_too",
+     "referenced_table": "",
+     "columns": [
+      "signal_id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c5_ok_type",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "remote_id",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c5_ok_type_pkey",
+     "def": "CREATE UNIQUE INDEX c5_ok_type_pkey ON public.c5_ok_type USING btree (id)",
+     "table": "public.c5_ok_type",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c5_ok_type_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c5_ok_type",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c5_same_name",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(64)",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c5_same_name_pkey",
+     "def": "CREATE UNIQUE INDEX c5_same_name_pkey ON public.c5_same_name USING btree (id)",
+     "table": "public.c5_same_name",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "c5_same_name_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.c5_same_name",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.c6_keyless",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "name": "public.c6_ok_foreign",
+   "type": "FOREIGN TABLE",
+   "columns": [
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "name": "public.clients",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(20)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "clients_client_id_key",
+     "def": "CREATE UNIQUE INDEX clients_client_id_key ON public.clients USING btree (client_id)",
+     "table": "public.clients",
+     "columns": [
+      "client_id"
+     ]
+    },
+    {
+     "name": "clients_pkey",
+     "def": "CREATE UNIQUE INDEX clients_pkey ON public.clients USING btree (id)",
+     "table": "public.clients",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "clients_client_id_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (client_id)",
+     "table": "public.clients",
+     "referenced_table": "",
+     "columns": [
+      "client_id"
+     ]
+    },
+    {
+     "name": "clients_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.clients",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.pairs",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pairs_pkey",
+     "def": "CREATE UNIQUE INDEX pairs_pkey ON public.pairs USING btree (a, b)",
+     "table": "public.pairs",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "pairs_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (a, b)",
+     "table": "public.pairs",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_deleted",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "deleted_at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_deleted_pkey",
+     "def": "CREATE UNIQUE INDEX q1_deleted_pkey ON public.q1_deleted USING btree (id)",
+     "table": "public.q1_deleted",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_deleted_shop_id_idx",
+     "def": "CREATE INDEX q1_deleted_shop_id_idx ON public.q1_deleted USING btree (shop_id) WHERE (deleted_at IS NULL)",
+     "table": "public.q1_deleted",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_deleted_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_deleted",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_deleted_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.q1_deleted",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_elsewhere",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_type",
+     "type": "text",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_elsewhere_pkey",
+     "def": "CREATE UNIQUE INDEX q1_elsewhere_pkey ON public.q1_elsewhere USING btree (id)",
+     "table": "public.q1_elsewhere",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_elsewhere_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_elsewhere",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_elsewhere_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES elsewhere.shops(id)",
+     "table": "public.q1_elsewhere",
+     "referenced_table": "elsewhere.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_expression",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_expression_lower_shop_id_idx",
+     "def": "CREATE INDEX q1_expression_lower_shop_id_idx ON public.q1_expression USING btree (lower(note), shop_id)",
+     "table": "public.q1_expression",
+     "columns": [
+      "lower",
+      "shop_id"
+     ]
+    },
+    {
+     "name": "q1_expression_pkey",
+     "def": "CREATE UNIQUE INDEX q1_expression_pkey ON public.q1_expression USING btree (id)",
+     "table": "public.q1_expression",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_expression_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_expression",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_expression_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.q1_expression",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_none",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_none_pkey",
+     "def": "CREATE UNIQUE INDEX q1_none_pkey ON public.q1_none USING btree (id)",
+     "table": "public.q1_none",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_none_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_none",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_none_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.q1_none",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_ok_not_null",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_not_null_pkey",
+     "def": "CREATE UNIQUE INDEX q1_ok_not_null_pkey ON public.q1_ok_not_null USING btree (id)",
+     "table": "public.q1_ok_not_null",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_ok_not_null_shop_id_idx",
+     "def": "CREATE INDEX q1_ok_not_null_shop_id_idx ON public.q1_ok_not_null USING btree (shop_id) WHERE (shop_id IS NOT NULL)",
+     "table": "public.q1_ok_not_null",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_ok_not_null_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_ok_not_null",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_ok_not_null_shop_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)",
+     "table": "public.q1_ok_not_null",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_ok_order",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_order_b_a_note_idx",
+     "def": "CREATE INDEX q1_ok_order_b_a_note_idx ON public.q1_ok_order USING btree (b, a, note)",
+     "table": "public.q1_ok_order",
+     "columns": [
+      "b",
+      "a",
+      "note"
+     ]
+    },
+    {
+     "name": "q1_ok_order_pkey",
+     "def": "CREATE UNIQUE INDEX q1_ok_order_pkey ON public.q1_ok_order USING btree (id)",
+     "table": "public.q1_ok_order",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_ok_order_a_b_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (a, b) REFERENCES pairs(a, b)",
+     "table": "public.q1_ok_order",
+     "referenced_table": "public.pairs",
+     "columns": [
+      "a",
+      "b"
+     ],
+     "referenced_columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "q1_ok_order_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_ok_order",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q1_ok_quoted",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_quoted_pkey",
+     "def": "CREATE UNIQUE INDEX q1_ok_quoted_pkey ON public.q1_ok_quoted USING btree (id)",
+     "table": "public.q1_ok_quoted",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_ok_quoted_shop id_idx",
+     "def": "CREATE INDEX \"q1_ok_quoted_shop id_idx\" ON public.q1_ok_quoted USING btree (\"shop id\") WHERE (\"shop id\" IS NOT NULL)",
+     "table": "public.q1_ok_quoted",
+     "columns": [
+      "shop id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q1_ok_quoted_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q1_ok_quoted",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q1_ok_quoted_shop id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (\"shop id\") REFERENCES shops(id)",
+     "table": "public.q1_ok_quoted",
+     "referenced_table": "public.shops",
+     "columns": [
+      "shop id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_begins",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_begins_long",
+     "def": "CREATE INDEX q2_begins_long ON public.q2_begins USING btree (a, b)",
+     "table": "public.q2_begins",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_begins_pkey",
+     "def": "CREATE UNIQUE INDEX q2_begins_pkey ON public.q2_begins USING btree (id)",
+     "table": "public.q2_begins",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_begins_short",
+     "def": "CREATE INDEX q2_begins_short ON public.q2_begins USING btree (a)",
+     "table": "public.q2_begins",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_begins_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_begins",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_ok",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "c",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "tags",
+     "type": "integer[]",
+     "nullable": true
+    },
+    {
+     "name": "word",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_ok_a_c_idx",
+     "def": "CREATE INDEX q2_ok_a_c_idx ON public.q2_ok USING btree (a, c)",
+     "table": "public.q2_ok",
+     "columns": [
+      "a",
+      "c"
+     ]
+    },
+    {
+     "name": "q2_ok_a_idx",
+     "def": "CREATE INDEX q2_ok_a_idx ON public.q2_ok USING btree (a DESC)",
+     "table": "public.q2_ok",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok_b_a_key",
+     "def": "CREATE UNIQUE INDEX q2_ok_b_a_key ON public.q2_ok USING btree (b, a)",
+     "table": "public.q2_ok",
+     "columns": [
+      "b",
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok_b_idx",
+     "def": "CREATE INDEX q2_ok_b_idx ON public.q2_ok USING btree (b) WHERE (c > 0)",
+     "table": "public.q2_ok",
+     "columns": [
+      "b"
+     ]
+    },
+    {
+     "name": "q2_ok_c_a_idx",
+     "def": "CREATE INDEX q2_ok_c_a_idx ON public.q2_ok USING btree (c) INCLUDE (a)",
+     "table": "public.q2_ok",
+     "columns": [
+      "c",
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok_c_b_idx",
+     "def": "CREATE INDEX q2_ok_c_b_idx ON public.q2_ok USING btree (c, b)",
+     "table": "public.q2_ok",
+     "columns": [
+      "c",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_ok_pkey",
+     "def": "CREATE UNIQUE INDEX q2_ok_pkey ON public.q2_ok USING btree (id)",
+     "table": "public.q2_ok",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_ok_tags_c_idx",
+     "def": "CREATE INDEX q2_ok_tags_c_idx ON public.q2_ok USING btree (tags, c)",
+     "table": "public.q2_ok",
+     "columns": [
+      "tags",
+      "c"
+     ]
+    },
+    {
+     "name": "q2_ok_tags_idx",
+     "def": "CREATE INDEX q2_ok_tags_idx ON public.q2_ok USING gin (tags)",
+     "table": "public.q2_ok",
+     "columns": [
+      "tags"
+     ]
+    },
+    {
+     "name": "q2_ok_word_b_idx",
+     "def": "CREATE INDEX q2_ok_word_b_idx ON public.q2_ok USING btree (word, b)",
+     "table": "public.q2_ok",
+     "columns": [
+      "word",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_ok_word_idx",
+     "def": "CREATE INDEX q2_ok_word_idx ON public.q2_ok USING btree (word text_pattern_ops)",
+     "table": "public.q2_ok",
+     "columns": [
+      "word"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_ok_b_a_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (b, a)",
+     "table": "public.q2_ok",
+     "referenced_table": "",
+     "columns": [
+      "b",
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_ok",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_ok (odd)",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "tags",
+     "type": "integer[]",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_ok (odd)_pkey",
+     "def": "CREATE UNIQUE INDEX \"q2_ok (odd)_pkey\" ON public.\"q2_ok (odd)\" USING btree (id)",
+     "table": "public.q2_ok (odd)",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_ok (odd)_tags_a_idx",
+     "def": "CREATE INDEX \"q2_ok (odd)_tags_a_idx\" ON public.\"q2_ok (odd)\" USING btree (tags, a)",
+     "table": "public.q2_ok (odd)",
+     "columns": [
+      "tags",
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok (odd)_tags_idx",
+     "def": "CREATE INDEX \"q2_ok (odd)_tags_idx\" ON public.\"q2_ok (odd)\" USING gin (tags)",
+     "table": "public.q2_ok (odd)",
+     "columns": [
+      "tags"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_ok (odd)_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_ok (odd)",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_ok_exclusion",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "room",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_ok_exclusion_pkey",
+     "def": "CREATE UNIQUE INDEX q2_ok_exclusion_pkey ON public.q2_ok_exclusion USING btree (id)",
+     "table": "public.q2_ok_exclusion",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_ok_exclusion_room_a_idx",
+     "def": "CREATE INDEX q2_ok_exclusion_room_a_idx ON public.q2_ok_exclusion USING btree (room, a)",
+     "table": "public.q2_ok_exclusion",
+     "columns": [
+      "room",
+      "a"
+     ]
+    },
+    {
+     "name": "q2_one_room",
+     "def": "CREATE INDEX q2_one_room ON public.q2_ok_exclusion USING btree (room)",
+     "table": "public.q2_ok_exclusion",
+     "columns": [
+      "room"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_ok_exclusion_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_ok_exclusion",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_one_room",
+     "type": "x",
+     "def": "EXCLUDE USING btree (room WITH =)",
+     "table": "public.q2_ok_exclusion",
+     "referenced_table": "",
+     "columns": [
+      "room"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_twins",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_twins_one",
+     "def": "CREATE INDEX q2_twins_one ON public.q2_twins USING btree (a)",
+     "table": "public.q2_twins",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "q2_twins_pkey",
+     "def": "CREATE UNIQUE INDEX q2_twins_pkey ON public.q2_twins USING btree (id)",
+     "table": "public.q2_twins",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_twins_two",
+     "def": "CREATE INDEX q2_twins_two ON public.q2_twins USING btree (a)",
+     "table": "public.q2_twins",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_twins_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_twins",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_twins_filled",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_filled_one",
+     "def": "CREATE INDEX q2_filled_one ON public.q2_twins_filled USING btree (a)",
+     "table": "public.q2_twins_filled",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "q2_filled_two",
+     "def": "CREATE INDEX q2_filled_two ON public.q2_twins_filled USING btree (a) WITH (fillfactor='70')",
+     "table": "public.q2_twins_filled",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "q2_twins_filled_pkey",
+     "def": "CREATE UNIQUE INDEX q2_twins_filled_pkey ON public.q2_twins_filled USING btree (id)",
+     "table": "public.q2_twins_filled",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_twins_filled_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_twins_filled",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.q2_unique",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_unique_a_b_key",
+     "def": "CREATE UNIQUE INDEX q2_unique_a_b_key ON public.q2_unique USING btree (a, b)",
+     "table": "public.q2_unique",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_unique_pkey",
+     "def": "CREATE UNIQUE INDEX q2_unique_pkey ON public.q2_unique USING btree (id)",
+     "table": "public.q2_unique",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "q2_unique_short",
+     "def": "CREATE INDEX q2_unique_short ON public.q2_unique USING btree (a)",
+     "table": "public.q2_unique",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "q2_unique_a_b_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (a, b)",
+     "table": "public.q2_unique",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_unique_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.q2_unique",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.seen",
+   "type": "VIEW",
+   "columns": [
+    {
+     "name": "price",
+     "type": "real",
+     "nullable": true
+    }
+   ],
+   "def": "CREATE VIEW seen AS (\n SELECT price\n   FROM b4_money\n)",
+   "referenced_tables": [
+    "public.b4_money"
+   ]
+  },
+  {
+   "name": "public.shops",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "shops_pkey",
+     "def": "CREATE UNIQUE INDEX shops_pkey ON public.shops USING btree (id)",
+     "table": "public.shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "shops_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.shops",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "table": "public.b1_ok",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.c1_ok_domain",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.c1_ok_length",
+   "columns": [
+    "client_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.clients",
+   "parent_columns": [
+    "client_id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (client_id) REFERENCES clients(client_id)"
+  },
+  {
+   "table": "public.c1_two",
+   "columns": [
+    "a",
+    "b"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.pairs",
+   "parent_columns": [
+    "a",
+    "b"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (a, b) REFERENCES pairs(a, b)"
+  },
+  {
+   "table": "public.c1_wider",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.q1_deleted",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.q1_expression",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.q1_none",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.q1_ok_not_null",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops(id)"
+  },
+  {
+   "table": "public.q1_ok_order",
+   "columns": [
+    "a",
+    "b"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.pairs",
+   "parent_columns": [
+    "a",
+    "b"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (a, b) REFERENCES pairs(a, b)"
+  },
+  {
+   "table": "public.q1_ok_quoted",
+   "columns": [
+    "shop id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (\"shop id\") REFERENCES shops(id)"
+  }
+ ]
+}
