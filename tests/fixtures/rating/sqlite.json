@@ -1,0 +1,1589 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "sqlite",
+  "runner": "python:3.13-slim",
+  "migrate": "python -c \"import os, sqlite3; d = sqlite3.connect(os.environ['SQLITE_DATABASE']); d.executescript(open('all.sql').read()); d.commit()\"",
+  "migrations": [
+   "all.sql"
+  ],
+  "database_version": "3.54.1",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:02c8d7f98cba5d060fea48ad282b821bb22922a142dfa9f0bd0df84cee1b2f8a"
+ },
+ "tables": [
+  {
+   "name": "b1_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_type",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "b1_ok_one",
+     "def": "CREATE INDEX b1_ok_one on b1_ok(shop_id)",
+     "table": "b1_ok",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "b1_ok",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b1_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE b1_ok(id integer primary key, shop_type text, shop_id integer references shops(id))"
+  },
+  {
+   "name": "b1_pair",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_type",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b1_pair",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE b1_pair(id integer primary key, shop_type text, shop_id integer)"
+  },
+  {
+   "name": "b2_numbers",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "phone1",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "phone2",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b2_numbers",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE b2_numbers(id integer primary key, phone1 text, phone2 text)"
+  },
+  {
+   "name": "b2_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "sha1",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "sha256",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b2_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE b2_ok(id integer primary key, sha1 text, sha256 text)"
+  },
+  {
+   "name": "b4_money",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "price",
+     "type": "decimal(10, 2)",
+     "nullable": true
+    },
+    {
+     "name": "unit_cost",
+     "type": "REAL",
+     "nullable": true
+    },
+    {
+     "name": "total",
+     "type": "REAL",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b4_money",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE b4_money(id integer primary key, price decimal(10, 2), unit_cost real, total real)"
+  },
+  {
+   "name": "b4_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "price",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "fee",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "feedback",
+     "type": "REAL",
+     "nullable": true
+    },
+    {
+     "name": "price_date",
+     "type": "date",
+     "nullable": true
+    },
+    {
+     "name": "total",
+     "type": "REAL",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "b4_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE b4_ok(id integer primary key, price integer, fee text, feedback real, price_date date, total real)"
+  },
+  {
+   "name": "c1_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "bigint",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_ok_one",
+     "def": "CREATE INDEX c1_ok_one on c1_ok(shop_id)",
+     "table": "c1_ok",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "c1_ok",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c1_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c1_ok(id integer primary key, shop_id bigint references shops(id))"
+  },
+  {
+   "name": "c1_text",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_text_one",
+     "def": "CREATE INDEX c1_text_one on c1_text(shop_id)",
+     "table": "c1_text",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "c1_text",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c1_text",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c1_text(id integer primary key, shop_id text references shops(id))"
+  },
+  {
+   "name": "c1_untyped",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c1_untyped_one",
+     "def": "CREATE INDEX c1_untyped_one on c1_untyped(shop_id)",
+     "table": "c1_untyped",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "c1_untyped",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c1_untyped",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c1_untyped(id integer primary key, shop_id references shops(id))"
+  },
+  {
+   "name": "c2_null",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_c2_null_1",
+     "def": "UNIQUE (a, b)",
+     "table": "c2_null",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c2_null",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_c2_null_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (a, b)",
+     "table": "c2_null",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c2_null(id integer primary key, a int not null, b int, unique (a, b))"
+  },
+  {
+   "name": "c2_ok_where",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c2_ok_where_one",
+     "def": "CREATE UNIQUE INDEX c2_ok_where_one on c2_ok_where(a, b) where b is not null",
+     "table": "c2_ok_where",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c2_ok_where",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c2_ok_where(id integer primary key, a int not null, b int)"
+  },
+  {
+   "name": "c4_counts",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "slug",
+     "type": "TEXT",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_c4_counts_1",
+     "def": "UNIQUE (slug)",
+     "table": "c4_counts",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_counts",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_c4_counts_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (slug)",
+     "table": "c4_counts",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c4_counts(id integer primary key, slug text not null unique, deleted_at text)"
+  },
+  {
+   "name": "c4_ok_commented",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "deleted_at",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "slug",
+     "type": "TEXT",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_c4_ok_commented_1",
+     "def": "UNIQUE (slug, active)",
+     "table": "c4_ok_commented",
+     "columns": [
+      "slug",
+      "active"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_ok_commented",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_c4_ok_commented_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (slug, active)",
+     "table": "c4_ok_commented",
+     "columns": [
+      "slug",
+      "active"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c4_ok_commented(id integer primary key, deleted_at text, slug text not null, -- shown in the address, it's long\n  active int generated always as (case when deleted_at is null then 1 end) stored, unique (slug, active))"
+  },
+  {
+   "name": "c4_ok_generated",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "slug",
+     "type": "TEXT",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_c4_ok_generated_1",
+     "def": "UNIQUE (slug, active)",
+     "table": "c4_ok_generated",
+     "columns": [
+      "slug",
+      "active"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_ok_generated",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_c4_ok_generated_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (slug, active)",
+     "table": "c4_ok_generated",
+     "columns": [
+      "slug",
+      "active"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c4_ok_generated(id integer primary key, slug text not null, deleted_at text,\n  active int generated always as (case when deleted_at is null then 1 end) stored, unique (slug, active))"
+  },
+  {
+   "name": "c4_ok_where",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "slug",
+     "type": "TEXT",
+     "nullable": false
+    },
+    {
+     "name": "deleted_at",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "c4_ok_where_one",
+     "def": "CREATE UNIQUE INDEX c4_ok_where_one on c4_ok_where(slug) where deleted_at is null",
+     "table": "c4_ok_where",
+     "columns": [
+      "slug"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c4_ok_where",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c4_ok_where(id integer primary key, slug text not null, deleted_at text)"
+  },
+  {
+   "name": "c5_by_table",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c5_by_table",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c5_by_table(id integer primary key, shop_id integer)"
+  },
+  {
+   "name": "c5_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c5_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c5_ok(id integer primary key, shop_id text)"
+  },
+  {
+   "name": "c5_same_name",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(64)",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "c5_same_name",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE c5_same_name(id integer primary key, client_id varchar(64))"
+  },
+  {
+   "name": "c6_keyless",
+   "type": "table",
+   "columns": [
+    {
+     "name": "a",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "def": "CREATE TABLE c6_keyless(a int)"
+  },
+  {
+   "name": "c6_ok_virtual",
+   "type": "virtual table",
+   "columns": [
+    {
+     "name": "body",
+     "type": "",
+     "nullable": true
+    }
+   ],
+   "def": "CREATE VIRTUAL TABLE c6_ok_virtual using fts5(body)"
+  },
+  {
+   "name": "clients",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "client_id",
+     "type": "varchar(20)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_clients_1",
+     "def": "UNIQUE (client_id)",
+     "table": "clients",
+     "columns": [
+      "client_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "clients",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_clients_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (client_id)",
+     "table": "clients",
+     "columns": [
+      "client_id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE clients(id integer primary key, client_id varchar(20) not null unique)"
+  },
+  {
+   "name": "odd_one",
+   "type": "table",
+   "columns": [
+    {
+     "name": "my id",
+     "type": "TEXT",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_odd_one_1",
+     "def": "PRIMARY KEY (my id)",
+     "table": "odd_one",
+     "columns": [
+      "my id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "sqlite_autoindex_odd_one_1",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (my id)",
+     "table": "odd_one",
+     "columns": [
+      "my id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE odd_one(\"my id\" text not null, primary key (\"my id\"))"
+  },
+  {
+   "name": "q1_none",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_none",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_none",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_none(id integer primary key, shop_id integer references shops(id))"
+  },
+  {
+   "name": "q1_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_one",
+     "def": "CREATE INDEX q1_ok_one on q1_ok(shop_id)",
+     "table": "q1_ok",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_ok(id integer primary key, shop_id integer references shops(id))"
+  },
+  {
+   "name": "q1_ok_case",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_case_one",
+     "def": "CREATE INDEX q1_ok_case_one on q1_ok_case(Shop_Id)",
+     "table": "q1_ok_case",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok_case",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_ok_case",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_ok_case(id integer primary key, shop_id integer references shops(id))"
+  },
+  {
+   "name": "q1_ok_comment",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "b",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_comment_one",
+     "def": "CREATE INDEX q1_ok_comment_one on q1_ok_comment(shop_id /* the shop, first */, b)",
+     "table": "q1_ok_comment",
+     "columns": [
+      "shop_id",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok_comment",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_ok_comment",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_ok_comment(id integer primary key, shop_id integer references shops(id), b int)"
+  },
+  {
+   "name": "q1_ok_is_the_key",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok_is_the_key",
+     "referenced_table": "shops",
+     "columns": [
+      "id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_ok_is_the_key",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_ok_is_the_key(id integer primary key references shops(id))"
+  },
+  {
+   "name": "q1_ok_quoted",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_two",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q1_ok_quoted_one",
+     "def": "CREATE INDEX q1_ok_quoted_one on q1_ok_quoted(\"shop id\") where \"shop id\" is not null",
+     "table": "q1_ok_quoted",
+     "columns": [
+      "shop id"
+     ]
+    },
+    {
+     "name": "q1_ok_quoted_two",
+     "def": "CREATE INDEX q1_ok_quoted_two on q1_ok_quoted(shop_two) where shop_two notnull",
+     "table": "q1_ok_quoted",
+     "columns": [
+      "shop_two"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_two) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok_quoted",
+     "referenced_table": "shops",
+     "columns": [
+      "shop_two"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "- (Foreign key ID: 1)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok_quoted",
+     "referenced_table": "shops",
+     "columns": [
+      "shop id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_ok_quoted",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_ok_quoted(id integer primary key, \"shop id\" integer references shops(id), shop_two integer references shops(id))"
+  },
+  {
+   "name": "q1_ok_spaced",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "odd id",
+     "type": "TEXT",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_q1_ok_spaced_1",
+     "def": "UNIQUE (odd id)",
+     "table": "q1_ok_spaced",
+     "columns": [
+      "odd id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (odd id) REFERENCES odd_one (my id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "q1_ok_spaced",
+     "referenced_table": "odd_one",
+     "columns": [
+      "odd id"
+     ],
+     "referenced_columns": [
+      "my id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q1_ok_spaced",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_q1_ok_spaced_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (odd id)",
+     "table": "q1_ok_spaced",
+     "columns": [
+      "odd id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q1_ok_spaced(id integer primary key, \"odd id\" text not null unique references odd_one(\"my id\"))"
+  },
+  {
+   "name": "q2_begins",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "INT",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_begins_long",
+     "def": "CREATE INDEX q2_begins_long on q2_begins(a, b)",
+     "table": "q2_begins",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_begins_short",
+     "def": "CREATE INDEX q2_begins_short on q2_begins(a)",
+     "table": "q2_begins",
+     "columns": [
+      "a"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_begins",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q2_begins(id integer primary key, a int not null, b int not null)"
+  },
+  {
+   "name": "q2_ok",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "TEXT",
+     "nullable": true
+    },
+    {
+     "name": "b",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "q2_ok_b",
+     "def": "CREATE INDEX q2_ok_b on q2_ok(b, a)",
+     "table": "q2_ok",
+     "columns": [
+      "b",
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok_long",
+     "def": "CREATE INDEX q2_ok_long on q2_ok(a, b)",
+     "table": "q2_ok",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "q2_ok_nocase",
+     "def": "CREATE INDEX q2_ok_nocase on q2_ok(a collate nocase)",
+     "table": "q2_ok",
+     "columns": [
+      "a"
+     ]
+    },
+    {
+     "name": "q2_ok_part",
+     "def": "CREATE INDEX q2_ok_part on q2_ok(b) where a is not null",
+     "table": "q2_ok",
+     "columns": [
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "q2_ok",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE q2_ok(id integer primary key, a text, b int)"
+  },
+  {
+   "name": "seen",
+   "type": "view",
+   "columns": [
+    {
+     "name": "price",
+     "type": "decimal(10, 2)",
+     "nullable": true
+    }
+   ],
+   "def": "CREATE VIEW seen as select price from b4_money",
+   "referenced_tables": [
+    "b4_money"
+   ]
+  },
+  {
+   "name": "shops",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE shops(id integer primary key)"
+  }
+ ],
+ "relations": [
+  {
+   "table": "b1_ok",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "c1_ok",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "c1_text",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "c1_untyped",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_none",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok_case",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok_comment",
+   "columns": [
+    "shop_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok_is_the_key",
+   "columns": [
+    "id"
+   ],
+   "cardinality": "zero_or_one",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok_quoted",
+   "columns": [
+    "shop id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop id) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok_quoted",
+   "columns": [
+    "shop_two"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "shops",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (shop_two) REFERENCES shops (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "q1_ok_spaced",
+   "columns": [
+    "odd id"
+   ],
+   "cardinality": "zero_or_one",
+   "parent_table": "odd_one",
+   "parent_columns": [
+    "my id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (odd id) REFERENCES odd_one (my id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""The find-cause skill holds each rule of feature 005, and flow sends a session there."""
+"""The find-cause skill holds each rule of features 005 and 041, and flow sends a session there."""
 import re
 from pathlib import Path
 
@@ -44,11 +44,13 @@ def applies_before_a_fix(text):
 
 
 QUESTIONS = (('command', 'output'), ('cause', 'evidence'), ('fails without', 'both runs'),
-             ('deleted', 'skipped', 'assert less'), ('quote', 'after the fix'))
+             ('deleted', 'skipped', 'assert less'), ('quote', 'after the fix'),
+             ('where else', 'searched', 'drawn from the cause', 'left'))
 
 
 def ends_with_review_questions(text):
-    """The last section is five numbered questions: FR-002, FR-004, FR-007, FR-010, then the quote of 031/FR-001."""
+    """The last section is six numbered questions: FR-002, FR-004, FR-007, FR-010, the quote of 031/FR-001,
+    then the other places of 041/FR-001."""
     last = [line for line in text.split('\n') if line.startswith('## ')][-1:]
     asked = numbered(text, 'Review questions')
     body = text.rstrip('\n').split('\n')
@@ -74,7 +76,8 @@ CHECKS = {
     '005/FR-004': rule_says('cause', 'before', 'one sentence', 'where it is', 'evidence', 'hypothesis'),
     '005/FR-005': rule_says('one stated hypothesis at a time', 'smallest change', 'true or false'),
     '005/FR-006': rule_says('undo', 'did not remove the failure', 'before'),
-    '005/FR-007': rule_says('fails without', 'both runs', 'no test to add one to', 'before and after'),
+    '005/FR-007': rule_says('fails without', 'each place it fixes', 'both runs', 'no test to add one to',
+                            'before and after'),
     '005/FR-008': rule_says('stop', '3 failed fixes', 'same failure', 'list each', 'approach is in question',
                             'ask the owner', 'still failing', 'proposed as the fix', 'not counted'),
     '005/FR-009': rule_says('stop', '3 review reports', 'in a row', 'same function', 'same named pattern',
@@ -82,7 +85,26 @@ CHECKS = {
     '005/FR-010': rule_says('no test', 'deleted', 'skipped', 'assert less', 'itself wrong'),
     '005/FR-012': ends_with_review_questions,
 }
+ELSEWHERE = {                           # 041/SC-002: the words of rule 10, by requirement
+    '041/FR-001': ('every other place', 'drawn from', 'not from the name'),
+    '041/FR-002': ('pattern', 'how many places matched', 'none'),
+    '041/FR-003': ('lines that are wrong', 'same pull request', 'left', 'reason'),
+    '041/FR-004': ('asks to merge',),
+    '041/FR-005': ('ticket', 'history.md'),
+}
 RULE_OF = {f'005/FR-{n + 1:03d}': n for n in range(1, 10)}      # rule 1 holds FR-002, rule 9 holds FR-010
+
+
+def rule(text, number):
+    """The one line of `## Rules` with this number."""
+    found = [line for line in section(text, 'Rules') if line.startswith(f'{number}. ')]
+    assert len(found) == 1, f'rule {number} is not one line of ## Rules'
+    return found[0]
+
+
+def elsewhere_missing(text):
+    """The requirements of 041 whose words no single rule holds."""
+    return [cited for cited, words in ELSEWHERE.items() if not rule_says(*words)(text)]
 
 
 def skill():
@@ -91,9 +113,7 @@ def skill():
 
 def without_rule(text, number):
     """A copy of the skill with the line of one rule removed from `## Rules`."""
-    target = [line for line in section(text, 'Rules') if line.startswith(f'{number}. ')]
-    assert len(target) == 1, f'rule {number} is not one line of ## Rules'
-    return text.replace(target[0] + '\n', '', 1)
+    return text.replace(rule(text, number) + '\n', '', 1)
 
 
 def test_the_description_says_when_the_skill_applies():
@@ -162,6 +182,48 @@ def test_the_skill_ends_with_the_questions_of_a_reviewer():
 def test_removing_a_rule_fails_its_check_and_no_other(cited):
     """SC-002, for 005/FR-002 to 005/FR-010."""
     text = skill()
-    assert len(numbered(text, 'Rules')) == len(RULE_OF)
+    assert len(numbered(text, 'Rules')) == len(RULE_OF) + 1         # and rule 10, of 041
     mutated = without_rule(text, RULE_OF[cited])
     assert [name for name, check in CHECKS.items() if not check(mutated)] == [cited]
+    assert elsewhere_missing(mutated) == []
+
+
+def test_the_search_is_drawn_from_the_cause():
+    """041/FR-001"""
+    assert rule_says(*ELSEWHERE['041/FR-001'])(skill())
+
+
+def test_the_search_and_its_places_are_written_down():
+    """041/FR-002"""
+    assert rule_says(*ELSEWHERE['041/FR-002'])(skill())
+
+
+def test_each_place_is_fixed_or_left_with_a_reason():
+    """041/FR-003"""
+    assert rule_says(*ELSEWHERE['041/FR-003'])(skill())
+
+
+def test_the_owner_is_told_the_places_left():
+    """041/FR-004"""
+    assert rule_says(*ELSEWHERE['041/FR-004'])(skill())
+
+
+def test_a_place_left_is_recorded_outside_the_pull_request():
+    """041/FR-005"""
+    assert rule_says(*ELSEWHERE['041/FR-005'])(skill())
+
+
+def test_removing_rule_10_fails_the_checks_of_041_and_none_of_005():
+    """041/SC-002"""
+    mutated = without_rule(skill(), 10)
+    assert elsewhere_missing(mutated) == list(ELSEWHERE)
+    assert [name for name, check in CHECKS.items() if not check(mutated)] == []
+
+
+@pytest.mark.parametrize('cited, word', [(c, w) for c, words in ELSEWHERE.items() for w in words])
+def test_each_word_of_rule_10_is_needed(cited, word):
+    """041/SC-002"""
+    text, line = skill(), rule(skill(), 10)
+    mutated = text.replace(line, re.sub(re.escape(word), '', line, flags=re.I))
+    assert cited in elsewhere_missing(mutated)
+    assert [name for name, check in CHECKS.items() if not check(mutated)] == []

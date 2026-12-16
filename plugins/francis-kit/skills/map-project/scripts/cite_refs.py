@@ -56,6 +56,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit-init' / 'scripts'))
 import kit_programs  # noqa: E402
+import kit_schema  # noqa: E402
 
 REPO_ROOT = Path('.')
 PROJECT_ROOT = Path('.')
@@ -751,7 +752,10 @@ def _citation_files(directory: Path, checking: bool) -> tuple[list[Path], list[s
     # is a failure and not a pass: nothing in it was checked.
     diagram_paths = []
     unusable = []
+    schema_files = kit_schema.schema_paths(REPO_ROOT.resolve())
     for path in sorted(directory.rglob('*.json')):
+        if path.resolve() in schema_files:      # 043/FR-012: built from the migrations, cites nothing
+            continue
         if path.is_symlink():
             unusable.append(f'{_key(path)}: is a symlink, which is neither read nor written')
             continue

@@ -1,0 +1,884 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "postgresql",
+  "image": "postgres:17",
+  "runner": "postgres:17",
+  "migrate": "psql -v ON_ERROR_STOP=1 -q -f all.sql",
+  "migrations": [
+   "all.sql"
+  ],
+  "schemas": [
+   "public"
+  ],
+  "database_version": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2)",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:fec421c47a5d9a2c0b0830b2d3177373e1fb69f8b3e00b10755af9a667940eca"
+ },
+ "tables": [
+  {
+   "name": "public.badges",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "person_id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "badges_person_id_key",
+     "def": "CREATE UNIQUE INDEX badges_person_id_key ON public.badges USING btree (person_id)",
+     "table": "public.badges",
+     "columns": [
+      "person_id"
+     ]
+    },
+    {
+     "name": "badges_pkey",
+     "def": "CREATE UNIQUE INDEX badges_pkey ON public.badges USING btree (id)",
+     "table": "public.badges",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "badges_person_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (person_id) REFERENCES people(id)",
+     "table": "public.badges",
+     "referenced_table": "public.people",
+     "columns": [
+      "person_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "badges_person_id_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (person_id)",
+     "table": "public.badges",
+     "referenced_table": "",
+     "columns": [
+      "person_id"
+     ]
+    },
+    {
+     "name": "badges_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.badges",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.ends",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "c",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "d",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "e",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "f",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "g",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "x.y",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "at",
+     "type": "timestamp with time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "ends_a_f_key",
+     "def": "CREATE UNIQUE INDEX ends_a_f_key ON public.ends USING btree (a, f)",
+     "table": "public.ends",
+     "columns": [
+      "a",
+      "f"
+     ]
+    },
+    {
+     "name": "ends_b_key",
+     "def": "CREATE UNIQUE INDEX ends_b_key ON public.ends USING btree (b)",
+     "table": "public.ends",
+     "columns": [
+      "b"
+     ]
+    },
+    {
+     "name": "ends_c_key",
+     "def": "CREATE UNIQUE INDEX ends_c_key ON public.ends USING btree (c)",
+     "table": "public.ends",
+     "columns": [
+      "c"
+     ]
+    },
+    {
+     "name": "ends_d_key",
+     "def": "CREATE UNIQUE INDEX ends_d_key ON public.ends USING btree (d)",
+     "table": "public.ends",
+     "columns": [
+      "d"
+     ]
+    },
+    {
+     "name": "ends_f_idx",
+     "def": "CREATE UNIQUE INDEX ends_f_idx ON public.ends USING btree (f) WHERE (a > 0)",
+     "table": "public.ends",
+     "columns": [
+      "f"
+     ]
+    },
+    {
+     "name": "ends_pkey",
+     "def": "CREATE UNIQUE INDEX ends_pkey ON public.ends USING btree (a, b)",
+     "table": "public.ends",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "ends_a_f_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (a, f)",
+     "table": "public.ends",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "f"
+     ]
+    },
+    {
+     "name": "ends_b_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (b) REFERENCES teams(id)",
+     "table": "public.ends",
+     "referenced_table": "public.teams",
+     "columns": [
+      "b"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ends_b_fkey1",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (b) REFERENCES teams(id)",
+     "table": "public.ends",
+     "referenced_table": "public.teams",
+     "columns": [
+      "b"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ends_b_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (b)",
+     "table": "public.ends",
+     "referenced_table": "",
+     "columns": [
+      "b"
+     ]
+    },
+    {
+     "name": "ends_c_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (c) REFERENCES teams(id)",
+     "table": "public.ends",
+     "referenced_table": "public.teams",
+     "columns": [
+      "c"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ends_c_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (c)",
+     "table": "public.ends",
+     "referenced_table": "",
+     "columns": [
+      "c"
+     ]
+    },
+    {
+     "name": "ends_d_e_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (d, e) REFERENCES pairs(a, b)",
+     "table": "public.ends",
+     "referenced_table": "public.pairs",
+     "columns": [
+      "d",
+      "e"
+     ],
+     "referenced_columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "ends_d_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (d)",
+     "table": "public.ends",
+     "referenced_table": "",
+     "columns": [
+      "d"
+     ]
+    },
+    {
+     "name": "ends_f_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (f) REFERENCES teams(id)",
+     "table": "public.ends",
+     "referenced_table": "public.teams",
+     "columns": [
+      "f"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ends_g_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (g) REFERENCES teams(id)",
+     "table": "public.ends",
+     "referenced_table": "public.teams",
+     "columns": [
+      "g"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ends_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (a, b)",
+     "table": "public.ends",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "ends_x.y_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (\"x.y\") REFERENCES teams(id)",
+     "table": "public.ends",
+     "referenced_table": "public.teams",
+     "columns": [
+      "x.y"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.kinds",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "team_id",
+     "type": "bigint",
+     "nullable": true
+    },
+    {
+     "name": "person_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "kinds_pkey",
+     "def": "CREATE UNIQUE INDEX kinds_pkey ON public.kinds USING btree (id)",
+     "table": "public.kinds",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "kinds_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.kinds",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.notes",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "person_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "badge_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "place_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "starts_at",
+     "type": "timestamp without time zone",
+     "nullable": true
+    },
+    {
+     "name": "ends_at",
+     "type": "timestamp without time zone",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "notes_place_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (place_id) REFERENCES elsewhere.places(id)",
+     "table": "public.notes",
+     "referenced_table": "elsewhere.places",
+     "columns": [
+      "place_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.old",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "old_pkey",
+     "def": "CREATE UNIQUE INDEX old_pkey ON public.old USING btree (id)",
+     "table": "public.old",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "old_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.old",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.pairs",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "pairs_pkey",
+     "def": "CREATE UNIQUE INDEX pairs_pkey ON public.pairs USING btree (a, b)",
+     "table": "public.pairs",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "pairs_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (a, b)",
+     "table": "public.pairs",
+     "referenced_table": "",
+     "columns": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.people",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "team_id",
+     "type": "bigint",
+     "nullable": false
+    },
+    {
+     "name": "boss_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "a",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "b",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "email",
+     "type": "text",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "people_a_b_idx",
+     "def": "CREATE INDEX people_a_b_idx ON public.people USING btree (a, b)",
+     "table": "public.people",
+     "columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "people_boss_id_idx",
+     "def": "CREATE INDEX people_boss_id_idx ON public.people USING btree (boss_id)",
+     "table": "public.people",
+     "columns": [
+      "boss_id"
+     ]
+    },
+    {
+     "name": "people_email_key",
+     "def": "CREATE UNIQUE INDEX people_email_key ON public.people USING btree (email)",
+     "table": "public.people",
+     "columns": [
+      "email"
+     ]
+    },
+    {
+     "name": "people_pkey",
+     "def": "CREATE UNIQUE INDEX people_pkey ON public.people USING btree (id)",
+     "table": "public.people",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "people_team_id_idx",
+     "def": "CREATE INDEX people_team_id_idx ON public.people USING btree (team_id)",
+     "table": "public.people",
+     "columns": [
+      "team_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "people_a_b_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (a, b) REFERENCES pairs(a, b)",
+     "table": "public.people",
+     "referenced_table": "public.pairs",
+     "columns": [
+      "a",
+      "b"
+     ],
+     "referenced_columns": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "people_boss_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (boss_id) REFERENCES people(id)",
+     "table": "public.people",
+     "referenced_table": "public.people",
+     "columns": [
+      "boss_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "people_email_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (email)",
+     "table": "public.people",
+     "referenced_table": "",
+     "columns": [
+      "email"
+     ]
+    },
+    {
+     "name": "people_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.people",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "people_team_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (team_id) REFERENCES teams(id)",
+     "table": "public.people",
+     "referenced_table": "public.teams",
+     "columns": [
+      "team_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.seen",
+   "type": "VIEW",
+   "columns": [
+    {
+     "name": "starts_at",
+     "type": "timestamp without time zone",
+     "nullable": true
+    }
+   ],
+   "def": "CREATE VIEW seen AS (\n SELECT starts_at\n   FROM notes\n)",
+   "referenced_tables": [
+    "public.notes"
+   ]
+  },
+  {
+   "name": "public.spare",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "spare_pkey",
+     "def": "CREATE UNIQUE INDEX spare_pkey ON public.spare USING btree (id)",
+     "table": "public.spare",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "spare_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.spare",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.teams",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "bigint",
+     "nullable": false,
+     "default": "nextval('teams_id_seq'::regclass)"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamp(0) without time zone",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "teams_pkey",
+     "def": "CREATE UNIQUE INDEX teams_pkey ON public.teams USING btree (id)",
+     "table": "public.teams",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "teams_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.teams",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "table": "public.badges",
+   "columns": [
+    "person_id"
+   ],
+   "cardinality": "zero_or_one",
+   "parent_table": "public.people",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (person_id) REFERENCES people(id)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "b"
+   ],
+   "cardinality": "zero_or_one",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (b) REFERENCES teams(id)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "b"
+   ],
+   "cardinality": "zero_or_one",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (b) REFERENCES teams(id)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "c"
+   ],
+   "cardinality": "zero_or_one",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (c) REFERENCES teams(id)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "d",
+    "e"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.pairs",
+   "parent_columns": [
+    "a",
+    "b"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (d, e) REFERENCES pairs(a, b)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "f"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (f) REFERENCES teams(id)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "g"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (g) REFERENCES teams(id)"
+  },
+  {
+   "table": "public.ends",
+   "columns": [
+    "x.y"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (\"x.y\") REFERENCES teams(id)"
+  },
+  {
+   "table": "public.people",
+   "columns": [
+    "a",
+    "b"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.pairs",
+   "parent_columns": [
+    "a",
+    "b"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (a, b) REFERENCES pairs(a, b)"
+  },
+  {
+   "table": "public.people",
+   "columns": [
+    "boss_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.people",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (boss_id) REFERENCES people(id)"
+  },
+  {
+   "table": "public.people",
+   "columns": [
+    "team_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.teams",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (team_id) REFERENCES teams(id)"
+  }
+ ]
+}
