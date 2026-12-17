@@ -85,6 +85,8 @@ Asked whether the database is well made, or before proposing a change to its str
 python3 "${CLAUDE_SKILL_DIR}/scripts/schema_rating.py" --repo <git root> --project <name>
 ```
 
+Where several customers share one database, each row marked with its customer, the part `tenant` of the entry has the report check that the schema keeps to the mark; "The tenant" in the same reference tells how. Which column marks the customer and which tables stand apart on purpose, with why, are the person's answers: propose the part, do not write it in their name.
+
 To show the database, draw it: `${CLAUDE_SKILL_DIR}/../../references/schema-pictures.md` tells how to write the plan `<root>/docs/diagrams/erd/pictures.yml`, how to look at a picture, and how to read one. The files are written by the command and never by hand, and they are the one kind of diagram that carries no `sources`. Where the project has a plan, run the command after the schema file or the entry `rating` changed, and commit what it writes:
 
 ```bash

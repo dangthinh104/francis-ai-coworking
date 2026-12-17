@@ -66,3 +66,38 @@ rating:
 - A pattern is `table` or `table.column`; `*` stands for any characters but a dot. On PostgreSQL write the schema before the table unless it is `public`.
 - A pattern of a table covers each finding of the rule in it. Patterns of columns cover a finding only when they name each of its columns, as the report lists them.
 - A pattern or an acceptance that covers nothing is named at the end of the report: correct or remove it.
+
+## The tenant
+
+Where several customers share one database, each row marked with its customer, the part `tenant` of the entry has the report check that the schema keeps to that mark. It is a section of its own, after the rules: these rules have no axis, and the counts above do not name them.
+
+```yaml
+rating:
+  tenant:
+    column: shop_id             # the column that marks the tenant
+    table: shops                # the table of the tenants themselves, a pattern as above
+    without:                    # tables apart from the tenant on purpose, each with the reason
+      - on: currencies
+        why: one list for every shop
+  accepted:
+    - rule: T2
+      on: [order_lines]
+      why: a trigger checks the shop of the order on insert and update
+      by: Ann
+      date: 2026-12-16
+```
+
+A **tenant table** is a rated table that holds the column; a **shared table** is one that does not. The table of the tenants and the tables under `without` are neither, and no rule looks at them. A foreign key is **over the tenant** when it holds the column and the parent's own column in the same place; an index is, when it begins with it.
+
+| id | what it finds | source | weight |
+|---|---|---|---|
+| T1 | a shared table, or a tenant table where the column may be NULL | kit rule | defect |
+| T2 | a foreign key from a tenant table to a tenant table, itself included, that is not over the tenant | kit rule | risk |
+| T3 | a tenant table with no key or index over all rows that begins with the column; a partial, full-text or spatial index, and one MySQL keeps invisible or MariaDB ignored, does not count | kit rule | risk |
+| T4 | a unique key of a tenant table, not its primary key, that does not hold the column anywhere: listed, never counted | kit rule | review |
+
+- They run on every engine. A rule is named "not yet measured" on an engine where no reader who did not write it judged its findings on a real project.
+- **What the section does not read**: triggers, functions, row-level security and the code. The schema file holds none of them. A link of T2 may be held by a trigger or by the code: a person reads them before calling it a fault.
+- T4 lists a key such as one account per email across every shop, which may be the product's choice. It cannot be accepted, since it counts nowhere; T1, T2 and T3 can, in the list `accepted`, as the other rules.
+- Where the column is in no table, or the table of the tenants is not in the file, the section says so and checks nothing.
+- A schema or a database per tenant needs no part `tenant`: rate each database as it is.

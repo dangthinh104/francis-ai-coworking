@@ -1,0 +1,487 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "sqlite",
+  "runner": "python:3.13-slim",
+  "migrate": "python -c \"import os, sqlite3; d = sqlite3.connect(os.environ['SQLITE_DATABASE']); d.executescript(open('all.sql').read()); d.commit()\"",
+  "migrations": [
+   "all.sql"
+  ],
+  "database_version": "3.54.1",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:652d5f541d7c2102afbc641dc354dcecc3d3e51ce1e47c3ca7508cb9e220fb33"
+ },
+ "tables": [
+  {
+   "name": "apart",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "apart",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE apart(id integer primary key, shop_id int)"
+  },
+  {
+   "name": "calls",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "INT",
+     "nullable": true
+    },
+    {
+     "name": "parent_id",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "calls_shop",
+     "def": "CREATE INDEX calls_shop on calls(shop_id, customer_id)",
+     "table": "calls",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (parent_id) REFERENCES calls (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "calls",
+     "referenced_table": "calls",
+     "columns": [
+      "parent_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "- (Foreign key ID: 1)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (customer_id) REFERENCES customers (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "calls",
+     "referenced_table": "customers",
+     "columns": [
+      "customer_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "calls",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE calls(id integer primary key, shop_id int not null, customer_id int, parent_id int,\n  foreign key (customer_id) references customers(id), foreign key (parent_id) references calls(id))"
+  },
+  {
+   "name": "customers",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "number",
+     "type": "varchar(20)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_customers_1",
+     "def": "UNIQUE (shop_id, number)",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "number"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_customers_2",
+     "def": "UNIQUE (shop_id, id)",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "customers",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_customers_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (shop_id, number)",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "number"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_customers_2",
+     "type": "UNIQUE",
+     "def": "UNIQUE (shop_id, id)",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE customers(id integer primary key, shop_id int not null, number varchar(20) not null, unique (shop_id, number),\n  unique (shop_id, id))"
+  },
+  {
+   "name": "held",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "note",
+     "type": "TEXT",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "held",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE held(id integer primary key, note text)"
+  },
+  {
+   "name": "labels",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "email",
+     "type": "varchar(90)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "labels_shop",
+     "def": "CREATE INDEX labels_shop on labels(shop_id)",
+     "table": "labels",
+     "columns": [
+      "shop_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_labels_1",
+     "def": "UNIQUE (email)",
+     "table": "labels",
+     "columns": [
+      "email"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "labels",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_labels_1",
+     "type": "UNIQUE",
+     "def": "UNIQUE (email)",
+     "table": "labels",
+     "columns": [
+      "email"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE labels(id integer primary key, shop_id int not null, email varchar(90) not null unique)"
+  },
+  {
+   "name": "loose",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "loose_shop",
+     "def": "CREATE INDEX loose_shop on loose(shop_id)",
+     "table": "loose",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "loose",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE loose(id integer primary key, shop_id int)"
+  },
+  {
+   "name": "shops",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE shops(id integer primary key)"
+  },
+  {
+   "name": "unindexed",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "note",
+     "type": "varchar(20)",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "unindexed_note",
+     "def": "CREATE INDEX unindexed_note on unindexed(note, shop_id)",
+     "table": "unindexed",
+     "columns": [
+      "note",
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "unindexed",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE unindexed(id integer primary key, shop_id int not null, note varchar(20))"
+  },
+  {
+   "name": "visits",
+   "type": "table",
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "nullable": true
+    },
+    {
+     "name": "shop_id",
+     "type": "INT",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "INT",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "visits_shop",
+     "def": "CREATE INDEX visits_shop on visits(shop_id, customer_id)",
+     "table": "visits",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "- (Foreign key ID: 0)",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id, customer_id) REFERENCES customers (shop_id, id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+     "table": "visits",
+     "referenced_table": "customers",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ],
+     "referenced_columns": [
+      "shop_id",
+      "id"
+     ]
+    },
+    {
+     "name": "id",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "visits",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE visits(id integer primary key, shop_id int not null, customer_id int not null,\n  foreign key (shop_id, customer_id) references customers(shop_id, id))"
+  }
+ ],
+ "relations": [
+  {
+   "table": "calls",
+   "columns": [
+    "customer_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "customers",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (customer_id) REFERENCES customers (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "calls",
+   "columns": [
+    "parent_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "calls",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (parent_id) REFERENCES calls (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  },
+  {
+   "table": "visits",
+   "columns": [
+    "shop_id",
+    "customer_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "customers",
+   "parent_columns": [
+    "shop_id",
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (shop_id, customer_id) REFERENCES customers (shop_id, id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+  }
+ ]
+}

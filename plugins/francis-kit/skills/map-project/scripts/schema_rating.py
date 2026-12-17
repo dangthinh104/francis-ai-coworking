@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rate a project's schema file, docs/diagrams/schema.json, by named rules (spec 045).
+"""Rate a project's schema file, docs/diagrams/schema.json, by named rules (specs 045 and 047).
 
 Usage: schema_rating.py [--repo DIR] [--project NAME]
 
 Reads the schema file and the entry `rating` of .claude/kit.yml as they stand on disk and prints a report:
 the findings of each rule with its source, counted per rule, what a person accepted, and the rules that did
-not run. It needs no Docker and no database. The rules: references/schema-rating.md of the plugin.
+not run; where the entry names the tenant's column, whether tables, links and indexes keep to it. It needs no Docker and no database. The rules: references/schema-rating.md of the plugin.
 
 Exit 0 when the report was printed, whatever it found. Exit 2 when there is nothing to rate.
 """
@@ -57,6 +57,17 @@ RULES = {
 }
 # Rule -> engines on which an independent reader judged at least five findings (045/SC-003).
 MEASURED = {rule: ('postgresql',) for rule in ('Q1', 'Q2', 'C3', 'C5', 'C6', 'B2', 'B3')}
+TENANT = {      # 047: no axis, and not counted with the rules above
+    'T1': Rule('', 'a shared table, or a tenant table where the column may be NULL', ALL, 'kit rule', 'defect', ''),
+    'T2': Rule('', 'a foreign key from a tenant table to a tenant table that is not over the tenant', ALL,
+               'kit rule', 'risk', ''),
+    'T3': Rule('', 'a tenant table with no key or index over all rows that begins with the column', ALL,
+               'kit rule', 'risk', ''),
+    'T4': Rule('', 'a unique key of a tenant table, not its primary key, that does not hold the column', ALL,
+               'kit rule', 'review', ''),
+}
+# Rule -> engines on which a reader who did not write the rules judged its findings (047/SC-002).
+MEASURED_T = {rule: ('postgresql',) for rule in ('T1', 'T2', 'T3', 'T4')}
 LARAVEL_TABLES = {'migrations', 'sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs',
                   'password_reset_tokens', 'personal_access_tokens'}
 LARAVEL_TIMES = {'created_at', 'updated_at', 'deleted_at', 'email_verified_at'}
@@ -539,6 +550,8 @@ def rate(schema, entry):
                     findings.append(Finding(rule, name, found, said))
     accepted, all_found = [], findings
     for item in kit_schema.accepted_of(entry):
+        if item['rule'] not in RULES:
+            continue        # a rule of the tenant: tenant() takes it
         on = patterns(item['on']) if 'on' in item else None
         moved = [f for f in findings if f.rule == item['rule'] and (on is None or covers(on, f))]
         findings = [f for f in findings if f not in moved]
@@ -549,8 +562,80 @@ def rate(schema, entry):
             again = any(f.rule == item['rule'] and (on is None or covers(on, f)) for f in all_found)
             idle.append(f'accepted: {item["rule"]} on {where} covers '
                         + ('only what an item above it accepts' if again else 'no finding'))
-    return {'engine': engine, 'every': every, 'tables': tables, 'not_rated': not_rated, 'idle': idle, 'findings': findings,
-            'notes': notes, 'accepted': accepted}
+    found = {'engine': engine, 'every': every, 'tables': tables, 'not_rated': not_rated, 'idle': idle,
+             'findings': findings, 'notes': notes, 'accepted': accepted}
+    if 'tenant' in entry:
+        found['tenant'] = tenant(entry, every, tables, patterns, idle)
+    return found
+
+
+# The tenant (047) ---------------------------------------------------------------------------------------------------
+
+def over(column, columns, parent, others):
+    """Does a foreign key hold the tenant's column on both sides, in the same place?"""
+    return any(a == column and b == parent.own(column) for a, b in zip(columns, others))
+
+
+def searchable(index, column):
+    """Does an index serve a search by the column over all rows?"""
+    return index.where is None and bool(index.parts) and index.parts[0].column == column \
+        and index.method.split()[0] not in ('fulltext', 'spatial') and not re.search(r'\b(INVISIBLE|IGNORED)\b', index.tail)
+
+
+def holds(table, index, column):
+    return any(p.column == column or p.column is None and column in table.named_in(p.text) for p in index.parts)
+
+
+def tenant(entry, every, tables, patterns, idle):
+    """What the section on the tenant says, or why it cannot be written (FR-007)."""
+    part = entry['tenant']
+    name, own = part['column'], patterns([part['table']])[0]
+    without = [(item, patterns([item['on']])[0]) for item in kit_schema.without_of(part)]
+    idle += [f'`{item["on"]}` of tenant.without matches no table' for item, p in without if not any(map(p.is_table, tables))]
+    found = {'column': name, 'table': part['table'], 'without': [], 'tables': [], 'findings': [], 'listed': [],
+             'accepted': [], 'missing': None}
+    owners = [n for n in every if own.is_table(n)]
+    if not owners:
+        found['missing'] = f'the table of the tenants, `{part["table"]}`, is not in the schema file'
+    elif not any(t.own(name) in t.columns for t in every.values()):
+        found['missing'] = f'the column `{name}` is in no table of the schema file'
+    if found['missing']:
+        return found
+    found['without'] = [(n, next(i['why'] for i, p in without if p.is_table(n))) for n in sorted(tables)
+                        if n not in owners and any(p.is_table(n) for _, p in without)]
+    apart = {n for n, _ in found['without']}
+    rated = {n: t for n, t in tables.items() if n not in owners and n not in apart}
+    marked = {n for n, t in rated.items() if t.own(name) in t.columns}
+    found['tables'] = sorted(marked)
+    findings = []
+    for n in sorted(rated):
+        table = rated[n]
+        column = table.own(name)
+        if n not in marked:
+            findings.append(Finding('T1', n, [], f'it has no column `{name}`'))
+            continue
+        if table.columns[column].get('nullable'):
+            findings.append(Finding('T1', n, [column], 'it may be NULL'))
+        for columns, parent, others in table.keys:
+            if parent in marked and not over(column, columns, rated[parent], others):
+                findings.append(Finding('T2', n, columns, f'points to {parent} ({", ".join(others)}), and the key does not hold `{name}`'))
+        if not any(searchable(i, column) for i in table.indexes):
+            findings.append(Finding('T3', n, [column], 'no key or index over all rows begins with it'))
+        found['listed'] += [Finding('T4', n, [p.column or p.text for p in i.parts], said_of(i) + (f' where {i.where}' if i.where else ''))
+                            for i in table.indexes if i.unique and not i.primary and not holds(table, i, column)]
+    for item in kit_schema.accepted_of(entry):
+        if item['rule'] in RULES:
+            continue
+        on = patterns(item['on']) if 'on' in item else None
+        moved = [f for f in findings if f.rule == item['rule'] and (on is None or covers(on, f))]
+        findings = [f for f in findings if f not in moved]
+        if moved:
+            found['accepted'].append((item, moved))
+        else:
+            where = ', '.join(f'`{t}`' for t in item['on']) if on else 'the whole project'
+            idle.append(f'accepted: {item["rule"]} on {where} covers no finding of the tenant left')
+    found['findings'] = findings
+    return found
 
 
 # The report ---------------------------------------------------------------------------------------------------------
@@ -616,11 +701,45 @@ def report(name, schema, found, behind):
     if in_part:
         lines.append('- The file holds no definition of these tables, so Q2, C7 and B5 were not checked on them: '
                      + ', '.join(f'`{n}`' for n in in_part) + '.')
+    if 'tenant' in found:
+        lines += tenant_section(found['tenant'], engine)
     if found['not_rated']:
         lines += ['', '## Not rated', '', *(f'- `{n}`: {why}' for n, why in found['not_rated'])]
     if found['idle']:
         lines += ['', '## In the entry, and covering nothing', '', *(f'- {i}' for i in found['idle'])]
     return '\n'.join(lines)
+
+
+def tenant_section(found, engine):
+    label = kit_schema.ENGINES[engine]
+    lines = ['', '## The tenant', '']
+    if found['missing']:
+        return lines + [f'Not checked: {found["missing"]}.']
+    lines += [f'The column `{found["column"]}`, the tenants in `{found["table"]}`. {len(found["tables"])} tenant tables.', '',
+              'Triggers, row-level security and the code are not read: the schema file holds none of them. Each link '
+              'of T2 may be held by one of them, and a person reads them to know.', '',
+              '- ' + ', '.join(f'{r} {sum(f.rule == r for f in found["findings"])}' for r in kit_schema.TENANT_RULES)
+              + f'; T4 {len(found["listed"])}, listed apart and not counted']
+    if found['without']:
+        lines += ['', 'Without the tenant, on purpose:', '', *(f'- `{n}`: {why}' for n, why in found['without'])]
+    for rule in kit_schema.TENANT_RULES:
+        its = [f for f in found['findings'] if f.rule == rule]
+        if its:
+            about = TENANT[rule]
+            lines += ['', f'### {rule}: {about.says}', '', f'Weight: {about.weight}. Source: {about.source}.', '',
+                      *map(shown, its)]
+    if found['listed']:
+        about = TENANT['T4']
+        lines += ['', f'### T4: {about.says}', '', f'Not counted: a person decides whether each is meant for the whole '
+                  f'database. Source: {about.source}.', '', *map(shown, found['listed'])]
+    for item, moved in found['accepted']:
+        lines += ['', f'Accepted, not counted: {item["rule"]}, {TENANT[item["rule"]].says}: {item["why"]} '
+                  f'({item["by"]}, {item["date"]})', '', *map(shown, moved)]
+    new = [r for r in TENANT if engine not in MEASURED_T.get(r, ())]
+    if new:
+        lines += ['', f'Not yet measured on {label}: {", ".join(new)}. These rules were proven on made examples only, '
+                  'not on a project read by someone else: read their findings with more care.']
+    return lines
 
 
 def project_of(repo, name):

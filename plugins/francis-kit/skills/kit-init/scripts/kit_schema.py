@@ -1,4 +1,4 @@
-"""The entries `schema` and `rating` of a project in .claude/kit.yml, and the schema file (specs 043 to 045).
+"""The entries `schema` and `rating` of a project in .claude/kit.yml, and the schema file (specs 043 to 047).
 
 Shared by the command that writes the file (map-project/scripts/schema_file.py), the one that rates it
 (schema_rating.py), the doctor (S01, S22) and cite_refs.py, which leaves the file alone.
@@ -22,9 +22,11 @@ FOLDER = 'francis-kit-schema-'      # then the second it was made: the next run 
 ENGINES = {'postgresql': 'PostgreSQL', 'mysql': 'MySQL', 'mariadb': 'MariaDB', 'sqlite': 'SQLite'}
 PARTS = ('engine', 'image', 'runner', 'migrate', 'migrations', 'schemas')
 RULES = ('Q1', 'Q2', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'B1', 'B2', 'B3', 'B4', 'B5')     # of the rating
+TENANT_RULES = ('T1', 'T2', 'T3')       # of the tenant (047); T4 is only listed, and cannot be accepted
 FRAMEWORKS = ('laravel',)
-RATING = ('framework', 'leave_out', 'money', 'accepted')
+RATING = ('framework', 'leave_out', 'money', 'accepted', 'tenant')
 ACCEPTED = ('rule', 'why', 'by', 'date', 'on')
+TENANT = ('column', 'table', 'without')
 IMAGE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._/:-]*(?:@sha256:[0-9a-f]{64})?')
 
 
@@ -105,12 +107,47 @@ def _date(value):
         return False
 
 
-def accepted_of(entry):
-    """The list `accepted` of an entry `rating`. YAML reads the bare key `on` as true."""
-    found = entry.get('accepted', [])
+def _items(found):
+    """YAML reads the bare key `on` as true."""
     if not isinstance(found, list):
         return found
     return [{'on' if k is True else k: v for k, v in i.items()} if isinstance(i, dict) else i for i in found]
+
+
+def accepted_of(entry):
+    """The list `accepted` of an entry `rating`."""
+    return _items(entry.get('accepted', []))
+
+
+def without_of(tenant):
+    """The list `without` of a part `tenant`."""
+    return _items(tenant.get('without', []))
+
+
+def tenant_problems(tenant):
+    """What S01 says of the part `tenant` of an entry `rating` (047/FR-001)."""
+    if not isinstance(tenant, dict):
+        return ['rating.tenant must be a mapping with column and table']
+    found = []
+    unknown = sorted(str(k) for k in tenant if k not in TENANT)
+    if unknown:
+        found.append(f'rating.tenant: unknown keys: {", ".join(unknown)}')
+    found += [f'rating.tenant lacks {key}' for key in ('column', 'table') if key not in tenant]
+    found += [f'rating.tenant.{key} must be a text' for key in ('column', 'table')
+              if key in tenant and not _text(tenant[key])]
+    without = without_of(tenant)
+    if not isinstance(without, list):
+        return found + ['rating.tenant.without must be a list']
+    for number, item in enumerate(without, 1):
+        label = f'rating.tenant.without[{number}]'
+        if not isinstance(item, dict):
+            found.append(f'{label} must be a mapping with on and why')
+            continue
+        unknown = sorted(str(k) for k in item if k not in ('on', 'why'))
+        if unknown:
+            found.append(f'{label}: unknown keys: {", ".join(unknown)}')
+        found += [f'{label}: {key} must be a text' for key in ('on', 'why') if not _text(item.get(key))]
+    return found
 
 
 def rating_problems(project):
@@ -127,6 +164,8 @@ def rating_problems(project):
     for key in ('leave_out', 'money'):
         if key in entry and not _texts(entry[key]):
             found.append(f'rating.{key} must be a non-empty list of strings')
+    if 'tenant' in entry:
+        found += tenant_problems(entry['tenant'])
     accepted = accepted_of(entry)
     if not isinstance(accepted, list):
         return found + ['rating.accepted must be a list']
@@ -138,8 +177,13 @@ def rating_problems(project):
         unknown = sorted(str(k) for k in item if k not in ACCEPTED)
         if unknown:
             found.append(f'{label}: unknown keys: {", ".join(unknown)}')
-        if item.get('rule') not in RULES:
-            found.append(f'{label}: rule must be one of {", ".join(RULES)}')
+        rule = item.get('rule')
+        if rule == 'T4':
+            found.append(f'{label}: T4 is listed for a person to decide and counted nowhere, so it cannot be accepted')
+        elif rule in TENANT_RULES and 'tenant' not in entry:
+            found.append(f'{label}: {rule} is a rule of the part tenant, which the entry does not have')
+        elif rule not in RULES + TENANT_RULES:
+            found.append(f'{label}: rule must be one of {", ".join(RULES + TENANT_RULES)}')
         found += [f'{label}: {key} must be a text' for key in ('why', 'by') if not _text(item.get(key))]
         if not _date(item.get('date')):
             found.append(f'{label}: date must be a day such as 2026-12-14')

@@ -1,0 +1,572 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "postgresql",
+  "image": "postgres:17",
+  "runner": "postgres:17",
+  "migrate": "psql -v ON_ERROR_STOP=1 -q -f all.sql",
+  "migrations": [
+   "all.sql"
+  ],
+  "schemas": [
+   "public"
+  ],
+  "database_version": "PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2)",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:6305ec98684c564143aecb46525ef2a89f817699f60ecc97bdd51daf58e2af53"
+ },
+ "tables": [
+  {
+   "name": "public.apart",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "apart_pkey",
+     "def": "CREATE UNIQUE INDEX apart_pkey ON public.apart USING btree (id)",
+     "table": "public.apart",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "apart_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.apart",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.calls",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "nullable": true
+    },
+    {
+     "name": "parent_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "calls_pkey",
+     "def": "CREATE UNIQUE INDEX calls_pkey ON public.calls USING btree (id)",
+     "table": "public.calls",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "calls_shop",
+     "def": "CREATE INDEX calls_shop ON public.calls USING btree (shop_id, customer_id)",
+     "table": "public.calls",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "calls_customer_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (customer_id) REFERENCES customers(id)",
+     "table": "public.calls",
+     "referenced_table": "public.customers",
+     "columns": [
+      "customer_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "calls_parent_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (parent_id) REFERENCES calls(id)",
+     "table": "public.calls",
+     "referenced_table": "public.calls",
+     "columns": [
+      "parent_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "calls_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.calls",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.customers",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "number",
+     "type": "varchar(20)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "customers_pkey",
+     "def": "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (id)",
+     "table": "public.customers",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "customers_shop_id_id_key",
+     "def": "CREATE UNIQUE INDEX customers_shop_id_id_key ON public.customers USING btree (shop_id, id)",
+     "table": "public.customers",
+     "columns": [
+      "shop_id",
+      "id"
+     ]
+    },
+    {
+     "name": "customers_shop_id_number_key",
+     "def": "CREATE UNIQUE INDEX customers_shop_id_number_key ON public.customers USING btree (shop_id, number)",
+     "table": "public.customers",
+     "columns": [
+      "shop_id",
+      "number"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "customers_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.customers",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "customers_shop_id_id_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (shop_id, id)",
+     "table": "public.customers",
+     "referenced_table": "",
+     "columns": [
+      "shop_id",
+      "id"
+     ]
+    },
+    {
+     "name": "customers_shop_id_number_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (shop_id, number)",
+     "table": "public.customers",
+     "referenced_table": "",
+     "columns": [
+      "shop_id",
+      "number"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.held",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "held_pkey",
+     "def": "CREATE UNIQUE INDEX held_pkey ON public.held USING btree (id)",
+     "table": "public.held",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "held_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.held",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.labels",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "email",
+     "type": "varchar(90)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "labels_email_key",
+     "def": "CREATE UNIQUE INDEX labels_email_key ON public.labels USING btree (email)",
+     "table": "public.labels",
+     "columns": [
+      "email"
+     ]
+    },
+    {
+     "name": "labels_pkey",
+     "def": "CREATE UNIQUE INDEX labels_pkey ON public.labels USING btree (id)",
+     "table": "public.labels",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "labels_shop",
+     "def": "CREATE INDEX labels_shop ON public.labels USING btree (shop_id)",
+     "table": "public.labels",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "labels_email_key",
+     "type": "UNIQUE",
+     "def": "UNIQUE (email)",
+     "table": "public.labels",
+     "referenced_table": "",
+     "columns": [
+      "email"
+     ]
+    },
+    {
+     "name": "labels_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.labels",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.loose",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "loose_pkey",
+     "def": "CREATE UNIQUE INDEX loose_pkey ON public.loose USING btree (id)",
+     "table": "public.loose",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "loose_shop",
+     "def": "CREATE INDEX loose_shop ON public.loose USING btree (shop_id)",
+     "table": "public.loose",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "loose_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.loose",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.shops",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "shops_pkey",
+     "def": "CREATE UNIQUE INDEX shops_pkey ON public.shops USING btree (id)",
+     "table": "public.shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "shops_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.shops",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.unindexed",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "note",
+     "type": "varchar(20)",
+     "nullable": true
+    }
+   ],
+   "indexes": [
+    {
+     "name": "unindexed_note",
+     "def": "CREATE INDEX unindexed_note ON public.unindexed USING btree (note, shop_id)",
+     "table": "public.unindexed",
+     "columns": [
+      "note",
+      "shop_id"
+     ]
+    },
+    {
+     "name": "unindexed_pkey",
+     "def": "CREATE UNIQUE INDEX unindexed_pkey ON public.unindexed USING btree (id)",
+     "table": "public.unindexed",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "unindexed_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.unindexed",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "public.visits",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "shop_id",
+     "type": "integer",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "integer",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "visits_pkey",
+     "def": "CREATE UNIQUE INDEX visits_pkey ON public.visits USING btree (id)",
+     "table": "public.visits",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "visits_shop",
+     "def": "CREATE INDEX visits_shop ON public.visits USING btree (shop_id, customer_id)",
+     "table": "public.visits",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "visits_pkey",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "public.visits",
+     "referenced_table": "",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "visits_shop_id_customer_id_fkey",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id, customer_id) REFERENCES customers(shop_id, id)",
+     "table": "public.visits",
+     "referenced_table": "public.customers",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ],
+     "referenced_columns": [
+      "shop_id",
+      "id"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "table": "public.calls",
+   "columns": [
+    "customer_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.customers",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (customer_id) REFERENCES customers(id)"
+  },
+  {
+   "table": "public.calls",
+   "columns": [
+    "parent_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.calls",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (parent_id) REFERENCES calls(id)"
+  },
+  {
+   "table": "public.visits",
+   "columns": [
+    "shop_id",
+    "customer_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "public.customers",
+   "parent_columns": [
+    "shop_id",
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (shop_id, customer_id) REFERENCES customers(shop_id, id)"
+  }
+ ]
+}

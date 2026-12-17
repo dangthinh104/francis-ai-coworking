@@ -20,3 +20,16 @@ Read on 2026-12-14 by a session that did not write the rules, on the schemas of 
 C1, C7, B4 and B5 found nothing in these projects. No project on MariaDB or SQLite was at hand.
 
 The same session read thirty tables by hand for what the rules miss. All it found is of C5: columns that point to another table under a name that does not say so (`symbol`, `created_by`, `answered_by_member_profile_id`).
+
+## The tenant (047/SC-002)
+
+Read on 2026-12-16 by a session that did not write the rules, on the schema of one project on Laravel and PostgreSQL where several customers share the database, built from its migrations. Every finding was judged, and every table, foreign key and index was read again for what the rules miss: none was missed. The counts agree with the same project counted by hand before the rules were written.
+
+| rule | engine | found | judged | true |
+|---|---|---|---|---|
+| T1 | postgresql | 2 | 2 | 2 |
+| T2 | postgresql | 32 | 32 | 32 |
+| T3 | postgresql | 6 | 6 | 6 |
+| T4 | postgresql | 15 | 15 | 15 |
+
+No project on MySQL, MariaDB or SQLite keeps several customers in one database.
