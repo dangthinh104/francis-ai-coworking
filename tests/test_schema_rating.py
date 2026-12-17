@@ -150,7 +150,7 @@ def test_b2_wants_numbers_that_follow_and_one_type():
 
 def test_sc003_the_report_names_the_rules_measured_as_the_record_says():
     """The record of the reading by someone else stands beside the fixtures; the command repeats its verdicts."""
-    text = (rating_fixtures.FOLDER / 'MEASURED.md').read_text(encoding='utf-8')
+    text = (rating_fixtures.FOLDER / 'MEASURED.md').read_text(encoding='utf-8').split('\n## ')[0]
     rows = re.findall(r'^\| (\w+) \| (\w+) \| (\d+) \| (\d+) \| (\d+) \|$', text, re.M)
     assert rows
     for rule, engine, found, judged, true in rows:
@@ -380,8 +380,8 @@ def test_sc010_the_texts():
         engines = 'all' if about.engines == schema_rating.ALL else ', '.join(about.engines)
         assert f'| {engines} |' in rows[rule], rule
     import yaml
-    (example,) = [yaml.safe_load(b) for b in re.findall(r'```yaml\n(.*?)```', text, re.S)]
-    assert set(example['rating']) == set(schema_rating.kit_schema.RATING)
+    example = yaml.safe_load(re.findall(r'```yaml\n(.*?)```', text, re.S)[0])     # the second is the tenant's (047)
+    assert set(example['rating']) == set(schema_rating.kit_schema.RATING) - {'tenant'}
     assert schema_rating.kit_schema.rating_problems({'schema': {}, **example}) == []
     assert schema_rating.kit_schema.accepted_of(example['rating'])[1]['on'] == ['attendances.guest_id']
     assert 'references/schema-rating.md' in (KIT / 'skills' / 'map-project' / 'SKILL.md').read_text(encoding='utf-8')

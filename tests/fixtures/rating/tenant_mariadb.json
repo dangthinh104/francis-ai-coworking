@@ -1,0 +1,597 @@
+{
+ "stamp": {
+  "commit": "0000000000000000000000000000000000000000",
+  "engine": "mariadb",
+  "image": "mariadb:11",
+  "runner": "mariadb:11",
+  "migrate": "mariadb -h \"$MYSQL_HOST\" -u \"$MYSQL_USER\" \"$MYSQL_DATABASE\" < all.sql",
+  "migrations": [
+   "all.sql"
+  ],
+  "database_version": "11.8.10-MariaDB-ubu2404",
+  "reader": "ghcr.io/k1low/tbls:v1.97.0@sha256:4d602901a7f47821735d4cf75faf528ee300c40a4ed56dcd88c4cabf8403d1c3",
+  "migrations_hash": "sha256:e337950408d5eeff17ba107bde4825c44ebadd4535f8559cf6da1676ecd84f85"
+ },
+ "tables": [
+  {
+   "name": "apart",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "apart",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "apart",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `apart` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "calls",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    },
+    {
+     "name": "parent_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "calls",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "calls_shop",
+     "def": "KEY calls_shop (shop_id, customer_id) USING BTREE",
+     "table": "calls",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ]
+    },
+    {
+     "name": "customer_id",
+     "def": "KEY customer_id (customer_id) USING BTREE",
+     "table": "calls",
+     "columns": [
+      "customer_id"
+     ]
+    },
+    {
+     "name": "parent_id",
+     "def": "KEY parent_id (parent_id) USING BTREE",
+     "table": "calls",
+     "columns": [
+      "parent_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "calls",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "calls_ibfk_1",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (customer_id) REFERENCES customers (id)",
+     "table": "calls",
+     "referenced_table": "customers",
+     "columns": [
+      "customer_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "calls_ibfk_2",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (parent_id) REFERENCES calls (id)",
+     "table": "calls",
+     "referenced_table": "calls",
+     "columns": [
+      "parent_id"
+     ],
+     "referenced_columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `calls` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) NOT NULL,\n  `customer_id` int(11) DEFAULT NULL,\n  `parent_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `customer_id` (`customer_id`),\n  KEY `parent_id` (`parent_id`),\n  KEY `calls_shop` (`shop_id`,`customer_id`),\n  CONSTRAINT `calls_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),\n  CONSTRAINT `calls_ibfk_2` FOREIGN KEY (`parent_id`) REFERENCES `calls` (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "customers",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "number",
+     "type": "varchar(20)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "customers",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "shop_id",
+     "def": "UNIQUE KEY shop_id (shop_id, number) USING BTREE",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "number"
+     ]
+    },
+    {
+     "name": "shop_id_2",
+     "def": "UNIQUE KEY shop_id_2 (shop_id, id) USING BTREE",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "customers",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "shop_id",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY shop_id (shop_id, number)",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "number"
+     ]
+    },
+    {
+     "name": "shop_id_2",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY shop_id_2 (shop_id, id)",
+     "table": "customers",
+     "columns": [
+      "shop_id",
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `customers` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) NOT NULL,\n  `number` varchar(20) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `shop_id` (`shop_id`,`number`),\n  UNIQUE KEY `shop_id_2` (`shop_id`,`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "held",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "held",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "held",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `held` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `note` text DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "labels",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "email",
+     "type": "varchar(90)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "labels",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "email",
+     "def": "UNIQUE KEY email (email) USING BTREE",
+     "table": "labels",
+     "columns": [
+      "email"
+     ]
+    },
+    {
+     "name": "labels_shop",
+     "def": "KEY labels_shop (shop_id) USING BTREE",
+     "table": "labels",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "labels",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "email",
+     "type": "UNIQUE",
+     "def": "UNIQUE KEY email (email)",
+     "table": "labels",
+     "columns": [
+      "email"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `labels` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) NOT NULL,\n  `email` varchar(90) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `email` (`email`),\n  KEY `labels_shop` (`shop_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "loose",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "loose",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "loose_shop",
+     "def": "KEY loose_shop (shop_id) USING BTREE",
+     "table": "loose",
+     "columns": [
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "loose",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `loose` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `loose_shop` (`shop_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "shops",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "shops",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `shops` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "unindexed",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "note",
+     "type": "varchar(20)",
+     "nullable": true,
+     "default": "NULL"
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "unindexed",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "unindexed_note",
+     "def": "KEY unindexed_note (note, shop_id) USING BTREE",
+     "table": "unindexed",
+     "columns": [
+      "note",
+      "shop_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "unindexed",
+     "columns": [
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `unindexed` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) NOT NULL,\n  `note` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  KEY `unindexed_note` (`note`,`shop_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  },
+  {
+   "name": "visits",
+   "type": "BASE TABLE",
+   "columns": [
+    {
+     "name": "id",
+     "type": "int(11)",
+     "nullable": false,
+     "extra_def": "auto_increment"
+    },
+    {
+     "name": "shop_id",
+     "type": "int(11)",
+     "nullable": false
+    },
+    {
+     "name": "customer_id",
+     "type": "int(11)",
+     "nullable": false
+    }
+   ],
+   "indexes": [
+    {
+     "name": "PRIMARY",
+     "def": "PRIMARY KEY (id) USING BTREE",
+     "table": "visits",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "visits_shop",
+     "def": "KEY visits_shop (shop_id, customer_id) USING BTREE",
+     "table": "visits",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ]
+    }
+   ],
+   "constraints": [
+    {
+     "name": "PRIMARY",
+     "type": "PRIMARY KEY",
+     "def": "PRIMARY KEY (id)",
+     "table": "visits",
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "visits_ibfk_1",
+     "type": "FOREIGN KEY",
+     "def": "FOREIGN KEY (shop_id, customer_id) REFERENCES customers (shop_id, id)",
+     "table": "visits",
+     "referenced_table": "customers",
+     "columns": [
+      "shop_id",
+      "customer_id"
+     ],
+     "referenced_columns": [
+      "shop_id",
+      "id"
+     ]
+    }
+   ],
+   "def": "CREATE TABLE `visits` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `shop_id` int(11) NOT NULL,\n  `customer_id` int(11) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `visits_shop` (`shop_id`,`customer_id`),\n  CONSTRAINT `visits_ibfk_1` FOREIGN KEY (`shop_id`, `customer_id`) REFERENCES `customers` (`shop_id`, `id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci"
+  }
+ ],
+ "relations": [
+  {
+   "table": "calls",
+   "columns": [
+    "customer_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "customers",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (customer_id) REFERENCES customers (id)"
+  },
+  {
+   "table": "calls",
+   "columns": [
+    "parent_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "calls",
+   "parent_columns": [
+    "id"
+   ],
+   "parent_cardinality": "zero_or_one",
+   "def": "FOREIGN KEY (parent_id) REFERENCES calls (id)"
+  },
+  {
+   "table": "visits",
+   "columns": [
+    "shop_id",
+    "customer_id"
+   ],
+   "cardinality": "zero_or_more",
+   "parent_table": "customers",
+   "parent_columns": [
+    "shop_id",
+    "id"
+   ],
+   "parent_cardinality": "exactly_one",
+   "def": "FOREIGN KEY (shop_id, customer_id) REFERENCES customers (shop_id, id)"
+  }
+ ]
+}

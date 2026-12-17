@@ -4,6 +4,17 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.26.0
+
+New:
+- **The tenant of a shared database.** Where several customers share one database, the part `tenant` of the entry `rating` names the column that marks a customer, the table of the customers, and the tables apart on purpose with the reason. The rating's report then holds a section with four rules: shared tables and tenant columns that may be null (T1), foreign keys between two tenant tables that do not hold the column in the same place (T2), tenant tables with no index that begins with it (T3), and unique keys without it (T4), listed for a person to decide and counted nowhere. It says that triggers, row-level security and the code are not read. `references/schema-rating.md`, section "The tenant".
+
+Nothing turns red when you move:
+- **Without `tenant`** the report is the same as before, and the pictures do not change.
+- **Add `tenant` only after your gate pins this version**: S01 of an older one reports an unknown key. S01 of this one reports an item of `accepted` that names T4, or T1 to T3 in an entry without `tenant`.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.25.0
 
 New:

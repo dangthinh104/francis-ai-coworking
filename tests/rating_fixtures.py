@@ -265,6 +265,36 @@ FOUND = {
 RIGHT = {'Q1': 'q1_ok', 'Q2': 'q2_ok', 'C1': 'c1_ok', 'C2': 'c2_ok', 'C3': 'c3_times.ok_at', 'C4': 'c4_ok', 'C5': 'c5_ok',
          'C6': 'shops', 'C7': 'shops', 'B1': 'b1_ok', 'B2': 'b2_ok', 'B3': 'shops.id', 'B4': 'b4_ok', 'B5': 'b5_ok'}
 
+
+
+def tenant(key):
+    """For the tenant of 047, the same on every engine: `shops` holds the tenants, `apart` is under `without`."""
+    return f'''
+create table shops({key});
+create table held({key}, note text);
+create table apart({key}, shop_id int);
+create table customers({key}, shop_id int not null, number varchar(20) not null, unique (shop_id, number),
+  unique (shop_id, id));
+create table labels({key}, shop_id int not null, email varchar(90) not null unique);
+create index labels_shop on labels(shop_id);
+create table loose({key}, shop_id int);
+create index loose_shop on loose(shop_id);
+create table calls({key}, shop_id int not null, customer_id int, parent_id int,
+  foreign key (customer_id) references customers(id), foreign key (parent_id) references calls(id));
+create index calls_shop on calls(shop_id, customer_id);
+create table visits({key}, shop_id int not null, customer_id int not null,
+  foreign key (shop_id, customer_id) references customers(shop_id, id));
+create index visits_shop on visits(shop_id, customer_id);
+create table unindexed({key}, shop_id int not null, note varchar(20));
+create index unindexed_note on unindexed(note, shop_id);
+'''
+
+
+# (rule, table, columns) the tenant check gives on each engine, with TENANT_ENTRY.
+TENANT_ENTRY = {'column': 'shop_id', 'table': 'shops', 'without': [{'on': 'apart', 'why': 'a log kept apart'}]}
+TENANT_FOUND = {('T1', 'held', ''), ('T1', 'loose', 'shop_id'), ('T2', 'calls', 'customer_id'),
+                ('T2', 'calls', 'parent_id'), ('T3', 'unindexed', 'shop_id'), ('T4', 'labels', 'email')}
+
 PSQL = 'psql -v ON_ERROR_STOP=1 -q -f all.sql'
 CLIENT = '{} -h "$MYSQL_HOST" -u "$MYSQL_USER" "$MYSQL_DATABASE" < all.sql'
 PYTHON = ("python -c \"import os, sqlite3; d = sqlite3.connect(os.environ['SQLITE_DATABASE']); "
@@ -276,6 +306,10 @@ MADE = {
     'mysql': ('mysql', 'mysql:8.0', 'mysql:8.0', CLIENT.format('mysql'), MYSQL + MYSQL_ONLY),
     'mariadb': ('mariadb', 'mariadb:11', 'mariadb:11', CLIENT.format('mariadb'), MYSQL + MARIADB_ONLY),
     'sqlite': ('sqlite', None, 'python:3.13-slim', PYTHON, SQLITE),
+    'tenant_postgresql': ('postgresql', 'postgres:17', 'postgres:17', PSQL, tenant(ID)),
+    'tenant_mysql': ('mysql', 'mysql:8.0', 'mysql:8.0', CLIENT.format('mysql'), tenant(KEY)),
+    'tenant_mariadb': ('mariadb', 'mariadb:11', 'mariadb:11', CLIENT.format('mariadb'), tenant(KEY)),
+    'tenant_sqlite': ('sqlite', None, 'python:3.13-slim', PYTHON, tenant(ROW)),
 }
 
 
