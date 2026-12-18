@@ -1554,6 +1554,21 @@ def same_resolved(a, b):
         return False
 
 
+def other_checkouts(repo, top):
+    """The working trees of this repository other than the one read, neither bare nor prunable (048)."""
+    listed = claude_md_audit.git(repo, 'worktree', 'list', '--porcelain')
+    if listed is None or listed.returncode != 0:
+        return []
+    found = []
+    for block in listed.stdout.replace('\r\n', '\n').split('\n\n'):
+        lines = block.splitlines()
+        path = next((l[len('worktree '):] for l in lines if l.startswith('worktree ')), None)
+        if path and not any(l == 'bare' or l.startswith('prunable') for l in lines) \
+                and not same_resolved(path, top.stdout.strip()):
+            found.append(path)
+    return found
+
+
 def note_hook_not_started(repo, data):
     """Under `gate: hook`, note a clone where git does not start `.githooks/pre-push` (027/FR-001 to 027/FR-003)."""
     if gate_named(data) != 'hook' or not KITS_HOOK.search(read(repo / HOOK_FILE) or '') \
@@ -1573,7 +1588,11 @@ def note_hook_not_started(repo, data):
     # 011 reads only the local value; one set globally or for the system runs this person's own hooks.
     elsewhere = [f'core.hooksPath={value}'] if value and local is not None and local.returncode == 1 else []
     managers = elsewhere + kit_detect.hook_manager(repo)
-    if managers:
+    if managers == [f'core.hooksPath={value}'] and local is not None and local.returncode == 0 \
+            and any(same_resolved(Path(other) / '.githooks', repo / value) for other in other_checkouts(repo, top)):
+        note(f"S14: core.hooksPath is {value}, the .githooks of another checkout of this repository, so a push "
+             f"from here runs that checkout's hook: set it with git config core.hooksPath .githooks")
+    elif managers:
         note(f"S14: core.hooksPath is {shown}, not .githooks, and this clone's hooks are run by "
              f"{', '.join(managers)}: have that hook manager start .githooks/pre-push at a push")
     else:

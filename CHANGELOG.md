@@ -4,6 +4,16 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.27.0
+
+New:
+- **A hooks path that runs another checkout's hook.** Linked worktrees of a repository share `core.hooksPath`. Where it holds an absolute path to the `.githooks` of another checkout, a push from here runs that checkout's hook and the kit it pins. The doctor now says so in its note on the hook, with the command that clears it: `git config core.hooksPath .githooks`. Write the setting as `.githooks`, never as an absolute path.
+- **The `spec-writer` agent says what it never does** in its description: it does not commit or push, keeps its guesses out of the spec, and drafts nothing for a fix or for a request of more than one capability. It reads a brief against these limits before any work.
+
+Nothing turns red when you move: the new note is a note, and the doctor's `summary:` line counts the same.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.26.0
 
 New:
