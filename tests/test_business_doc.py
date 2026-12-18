@@ -21,7 +21,7 @@ KIT = Path(__file__).resolve().parent.parent / 'plugins' / 'francis-kit' / 'skil
 SCRIPTS = KIT / 'scripts'
 CHECK, IN_FORCE, PREFLIGHT = SCRIPTS / 'business_check.py', SCRIPTS / 'in_force.py', SCRIPTS / 'preflight.py'
 MEMBERS, INDEX = 'docs/business/members.archify.md', 'docs/business/index.archify.md'
-KINDS = ('moved', 'lost', 'file gone', 'past eof', 'ambiguous', 'weak anchor', 'not in force',
+KINDS = ('moved', 'changed', 'lost', 'file gone', 'past eof', 'ambiguous', 'weak anchor', 'not in force',
          'no requirement citation', 'no code found', 'pin mismatch', 'no repo_url', 'HTML missing',
          'HTML out of date', 'over the size', 'requirement added')
 NATIVE = ('architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'class', 'tree', 'timeline',

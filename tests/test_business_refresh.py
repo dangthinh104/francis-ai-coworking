@@ -173,6 +173,15 @@ def test_sc001_a_changed_sentence_is_rendered_again(b):
 
 # SC-002
 
+def grow_first_line(repo):
+    """The first line `join` cites, with text put in at its end: 050's `changed`."""
+    from test_business_doc import join_lines
+    start, _ = join_lines(repo)
+    lines = (repo / 'src' / 'members.py').read_text(encoding='utf-8').split('\n')
+    lines[start - 1] = lines[start - 1].rstrip('\r') + '  # grown'
+    (repo / 'src' / 'members.py').write_text('\n'.join(lines), encoding='utf-8')
+
+
 def insert_above_open(repo):
     start = int(sources(repo / EVENTS)['open']['lines'].split(':')[0])
     insert_in(repo, 'src/events.py', start)
@@ -184,6 +193,7 @@ def insert_above_open(repo):
     (change_first_line, 'lost'),
     (lambda r: (r / 'src' / 'members.py').unlink(), 'file gone'),
     (repeat_block, 'ambiguous'),
+    (lambda r: grow_first_line(r), 'changed'),       # 050/FR-009, 050/SC-008
 ])
 def test_sc002_a_page_with_a_broken_citation_is_left_and_the_others_refreshed(d, broken, verdict):
     broken(d)

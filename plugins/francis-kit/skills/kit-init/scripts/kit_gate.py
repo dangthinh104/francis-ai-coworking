@@ -11,7 +11,8 @@ written; nothing is written into DIR.
 
 The last line is `kit-gate: passed: kit <tag>, commit <sha>` or
 `kit-gate: FAILED: <checks>: kit <tag>, commit <sha>`, followed by `, with uncommitted changes`
-when the files judged are not the commit.
+when the files judged are not the commit; a file that differs from the index only by carriage
+returns before its line feeds is left out (049).
 
 Exit status: 0 when every check passed, 1 when one failed, 2 when DIR is no directory or this
 script itself broke (then no verdict line is printed).
@@ -105,6 +106,26 @@ def kit_home():
     return HERE.parents[5] if HERE.parents[4].name == 'plugins' else None
 
 
+def only_line_ends(repo, path):
+    """True when path differs from the index only by carriage returns before line feeds (049/FR-001).
+    Git's comparison, with no diff driver and no text conversion so that no configuration hides an edit,
+    finds a change of mode or of a binary file; it also takes a last line feed added or taken away for
+    a line end, so the bytes are compared too. A git that cannot compare is a difference (049/FR-002)."""
+    if kit_programs is None:
+        return False
+    try:
+        done = subprocess.run([kit_programs.git(), '--literal-pathspecs', 'diff', '--quiet', '--no-ext-diff',
+                               '--no-textconv', '--ignore-cr-at-eol', '--', path],
+                              cwd=repo, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if done.returncode != 0:
+            return False
+        staged = git(repo, 'show', ':./' + path)       # `./` makes the name literal, whatever it holds
+        disk = (repo / path).read_bytes()
+    except OSError:
+        return False
+    return staged is not None and staged.replace(b'\r\n', b'\n') == disk.replace(b'\r\n', b'\n')
+
+
 def uncommitted(repo):
     """True when a tracked file differs from HEAD or a path that is not ignored is untracked,
     whatever the machine's git configuration. The kit's own untracked checkout is not counted."""
@@ -128,6 +149,8 @@ def uncommitted(repo):
             where = entry.parent.resolve() / entry.name   # a link is the entry itself, not where it points
             if where == home or home in where.parents or where in home.parents:
                 continue
+        if status == b' M' and only_line_ends(repo, path):
+            continue                                  # changed in the working tree only, and only in its line ends
         return True
     return False
 
