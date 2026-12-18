@@ -7,7 +7,7 @@ Reads each `*.archify.md` page under `<root>/docs/business/`, the diagram files 
 hashes archify recorded in its HTML; runs neither archify nor node. One line per finding,
 `<page>: <kind>: <what>`, where the kind is one of:
 
-  ok is no finding; moved, lost, file gone, past eof, ambiguous, weak anchor
+  ok is no finding; moved, changed, lost, file gone, past eof, ambiguous, weak anchor
                       a code citation, judged as cite_refs.py judges it; here `moved` is a finding
   not in force        a requirement citation whose id is not a requirement in force (in_force.py)
   no requirement citation, no code found

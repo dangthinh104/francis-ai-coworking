@@ -114,13 +114,15 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/schema_draw.py" --repo <git root> --project
 All must be green. Reading the output:
 
 - `map_check.py`: `BROKEN` fails. `UNCHECKED` is a path not written from the project root: rewrite it. `REVIEW` lists cited files that changed since the pin: re-read those sections. Three things are not counted among the files changed since the pin: the map, its citation file, and a gate file (`.githooks/pre-push`, `.github/workflows/kit-gate.yml`) changed only on its pin lines.
-- `cite_refs.py --check` exits 1 for `lost`, `file gone`, `past eof`, `ambiguous`, `weak anchor`, a path outside the repository, a wrong `Name :123`, or when it finds no citation file at all, and prints each failing citation; 2 when a file is unreadable, malformed, a symlink, cites nothing, has `sources` without a commit as its pin, or the pin is not in the clone.
+- `cite_refs.py --check` exits 1 for `lost`, `changed`, `file gone`, `past eof`, `ambiguous`, `weak anchor`, a path outside the repository, a wrong `Name :123`, or when it finds no citation file at all, and prints each failing citation; 2 when a file is unreadable, malformed, a symlink, cites nothing, has `sources` without a commit as its pin, or the pin is not in the clone.
+- `changed` is a cited line with text put into it at one place, found beside a line that stood beside it: it fails `--check`, and `--report` shows its old and new text.
 - `--report` also shows `moved`, which does not fail (run `--fix`). For `ambiguous` and `weak anchor`, re-cite a longer or more distinctive line: `--fix` will not touch that file until you do.
 
 ## Refresh
 
 1. Run Verify.
-2. `moved` only: commit the code first, run `cite_refs.py ... --fix`, commit the changed JSON. `--fix` re-points numbers and advances the pin together, per file, and refuses while a cited file is uncommitted. It exits 1 and prints each citation it left other than `ok` (path, line, verdict), whatever kept it from repairing it: those need you, and no second run of `--check` is needed to find them. Exit 0 means every citation it read is `ok`.
+2. `moved` only, or `changed` as below: commit the code first, run `cite_refs.py ... --fix`, commit the changed JSON. `--fix` re-points numbers and advances the pin together, per file, and refuses while a cited file is uncommitted. It exits 1 and prints each citation it left other than `ok` (path, line, verdict), whatever kept it from repairing it: those need you, and no second run of `--check` is needed to find them. Exit 0 means every citation it read is `ok`.
+   `changed` too, once you have read the diagram's label against the new text `--report` shows: `--fix` re-points it as `moved` and prints each one; where the label no longer holds, rewrite it and its citation instead.
 3. Anything else red, or `REVIEW` files whose section no longer matches: re-trace that part of the code, rewrite only the affected section and its citations.
 4. Set the Markdown pin on line 1 to the commit you just verified against, and commit. No tool sets it. Until you do, a `map pin:` line from `--fix` and a `note: S13` from the doctor both say this step is still owed: the map's pin is behind the commit its citations were checked at.
 5. If `.claude/kit.yml` still lists S12 or S13 under `deviations`, remove those entries: the doctor fails on a deviation that no longer applies.

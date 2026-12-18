@@ -29,6 +29,8 @@ by its number: line numbers drift on every insertion above them.
 
   ok          same text, same line
   moved       same text, other line; --fix re-points it; not a failure
+  changed     the cited line with text put in at one place, beside a line that
+              stood beside it; fails --check; --fix re-points it and prints it
   lost        the text is gone; the diagram now says something untrue
   ambiguous   the text matches several places; never auto-fixed; fails --check
   weak anchor the cited line is blank or too short to track; fails --check
@@ -64,13 +66,14 @@ DIAGRAMS_DIR = Path('.')
 
 OK = 'ok'
 MOVED = 'moved'
+CHANGED = 'changed'
 LOST = 'lost'
 AMBIGUOUS = 'ambiguous'
 WEAK = 'weak anchor'
 PAST_EOF = 'past eof'
 FILE_GONE = 'file gone'
 # Under --check a citation that cannot be tied to one place is not a pass.
-_FAILING = (LOST, FILE_GONE, PAST_EOF, AMBIGUOUS, WEAK)
+_FAILING = (LOST, CHANGED, FILE_GONE, PAST_EOF, AMBIGUOUS, WEAK)
 
 # Prose verdicts: a number written into a label has no anchor, so --fix
 # cannot move it. ANCHORED means a citation on the same diagram pins it.
@@ -320,6 +323,31 @@ def _locate(pinned: list[str], current: list[str],
     return hits, window, ' '.join(n for n in needle if n)
 
 
+def _grown(text: str, pinned: str) -> bool:
+    """`text` is `pinned` with one run of characters put in at one place, both stripped (050)."""
+    if len(text) <= len(pinned):
+        return False
+    head = 0
+    while head < len(pinned) and text[head] == pinned[head]:
+        head += 1
+    return text.endswith(pinned[head:])
+
+
+def _changed_lines(pinned: list[str], current: list[str], line: int) -> list[int]:
+    """The 1-based lines grown from the cited line that stand beside the old neighbour (050)."""
+    text = pinned[line - 1].strip()
+    above = pinned[line - 2].strip() if line > 1 else ''
+    below = pinned[line].strip() if line < len(pinned) else ''
+    found = []
+    for i, now in enumerate(current):
+        if not _grown(now.strip(), text):
+            continue
+        if (above and i > 0 and current[i - 1].strip() == above) or \
+                (below and i + 1 < len(current) and current[i + 1].strip() == below):
+            found.append(i + 1)
+    return found
+
+
 def _judge(cite: dict, pinned: list[str] | None,
            current: list[str] | None) -> tuple[str, int | None, str]:
     if current is None:
@@ -365,6 +393,15 @@ def _judge(cite: dict, pinned: list[str] | None,
     if len(hits) > 1:
         return AMBIGUOUS, None, (f'{len(hits)} places match even at a '
                                  f'{window}-line window: {hits[:6]}')
+    changed = _changed_lines(pinned, current, line)
+    if len(changed) > 1:
+        return AMBIGUOUS, None, f'the cited line grew in {len(changed)} places: {changed[:6]}'
+    if changed:
+        overflow = _overflow(changed[0])
+        if overflow:
+            return PAST_EOF, None, overflow
+        return CHANGED, changed[0], (f'{line} -> {changed[0]}: {pinned[line - 1].strip()} -> '
+                                     f'{current[changed[0] - 1].strip()}')
     return LOST, None, f'{anchor[:60]!r} is gone'
 
 
@@ -609,7 +646,7 @@ def render_report(findings: list[Finding]) -> str:
     out = [f'{len(findings)} citations across '
            f'{len({f.diagram for f in findings})} diagrams and '
            f'{len({f.path for f in findings})} files', '']
-    order = [OK, MOVED, AMBIGUOUS, WEAK, PAST_EOF, LOST, FILE_GONE]
+    order = [OK, MOVED, CHANGED, AMBIGUOUS, WEAK, PAST_EOF, LOST, FILE_GONE]
     for verdict in order:
         if counts.get(verdict):
             out.append(f'  {counts[verdict]:4d}  {verdict}')
@@ -700,7 +737,7 @@ def fix_and_pin(diagram_paths: list[Path], findings: list[Finding],
     """Re-point the moved citations of the named diagrams and move their pin,
     one write per file, so a file never holds new lines under an old pin."""
     moved = {(f.diagram, f.path, f.line): f
-             for f in findings if f.verdict == MOVED and f.new_line}
+             for f in findings if f.verdict in (MOVED, CHANGED) and f.new_line}
     rewritten, repinned = 0, []
     for diagram_path in sorted(diagram_paths):
         name = _key(diagram_path)
@@ -714,6 +751,9 @@ def fix_and_pin(diagram_paths: list[Path], findings: list[Finding],
             found = moved.get((name, _norm(cite['path']), int(cite['line'])))
             if not found:
                 continue
+            if found.verdict == CHANGED:     # 050/FR-007: the old text is read before the pin moves past it
+                print(f'  changed {found.path}:{found.line} -> {found.new_line} '
+                      f'({found.diagram} · {found.label}): {found.detail.split(": ", 1)[1]}')
             cite['line'] = found.new_line
             if cite.get('end_line') is not None:
                 # The end is shifted with its anchor, not tracked by content:
@@ -841,9 +881,9 @@ def _fix(diagram_paths: list[Path], findings: list[Finding],
     # Decide ONCE, from the verdicts taken before any write, then do both
     # halves on the same set of diagrams.
     refused = bool(_blocked(findings))
-    targets = repin_targets(diagram_paths, findings, allowed=(OK, MOVED))
+    targets = repin_targets(diagram_paths, findings, allowed=(OK, MOVED, CHANGED))
     rewritten, done = fix_and_pin(diagram_paths, findings, targets, _head())
-    print(f'  re-pointed {rewritten} moved citation(s)')
+    print(f'  re-pointed {rewritten} moved or changed citation(s)')
     if done:
         print(f'  re-pinned to {_head()[:8]}: {", ".join(done)}')
     elif targets:

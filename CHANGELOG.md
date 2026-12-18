@@ -4,6 +4,16 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.28.0
+
+New:
+- **Line ends are not an edit.** A tracked file whose working copy differs from the index only by a carriage return before each line feed (a checkout with `core.autocrlf` on Windows, for example) no longer adds `, with uncommitted changes` to the gate's verdict line. A staged change, a change of mode, an added or removed last line feed and any other edit still count, and so does every file git cannot judge.
+- **A cited line that grew.** Where text was put into a cited line at one place and the line still stands beside a line that stood beside it, `cite_refs.py` reports `changed` instead of `lost`, with the old and the new text. `--check` still fails on it; `--fix` re-points it and prints each line it moved. Read the new text before you run `--fix`: a deleted line followed by one that begins with the same text is reported the same way. A line that grew in more than one place is `ambiguous`.
+
+Nothing turns red when you move: a citation reported `changed` failed `--check` before as `lost`, and the verdict line only loses a suffix.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.27.0
 
 New:

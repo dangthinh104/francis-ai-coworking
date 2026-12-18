@@ -158,7 +158,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/business_check.py" --root <root>
 
 Before the pages are committed, a page pinned at `HEAD` passes or reports only `no code found`. The check reads the sources, the diagram files and the hashes archify recorded in the HTML; it needs neither archify nor node. A finding is one line `<page>: <kind>: <what>`:
 
-- a code citation whose verdict is not `ok`, with `cite_refs.py`'s verdict: `moved` (a finding here, unlike `cite_refs.py --check`), `lost`, `file gone`, `past eof`, `ambiguous`, `weak anchor`;
+- a code citation whose verdict is not `ok`, with `cite_refs.py`'s verdict: `moved` (a finding here, unlike `cite_refs.py --check`), `changed`, `lost`, `file gone`, `past eof`, `ambiguous`, `weak anchor`;
 - `not in force`: a cited requirement no longer in force;
 - `no requirement citation`, `no code found`: a step or a rule that cites no requirement, or no code;
 - `pin mismatch`: a diagram file pinned at another commit than the page; `no repo_url`;
