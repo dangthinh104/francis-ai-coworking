@@ -38,7 +38,7 @@ WORDS = {
         'marks': 'Beside a table: the ids of the problems found there, and how many. One problem may concern several columns.',
         'uncounted': 'C5 is not counted beside the table.', 'guess': 'C5? is a guess that a person has yet to confirm.',
         'arrow': '→ names the table a column points to, by a foreign key or a link. Lines may run together: where in doubt, trust the arrow.',
-        'out': 'FK → is a foreign key to a table that is not in this picture, or to the table itself.',
+        'out': 'FK → is a foreign key to a table that is not in this picture. A foreign key to the table itself has the FK badge and → with its own name, and no line.',
         'dashed': 'A dashed line is a link that is meant and that no foreign key declares.',
         'without': 'Rules with no case on {}: {}.', 'accepted': 'Accepted by a person, and not marked: {}.',
         'framework': 'Not marked, since Laravel writes them by itself: C3 on {}; B3 on a bigint id.', 'legend': None},
@@ -48,7 +48,7 @@ WORDS = {
         'built': 'Dựng từ migration ở commit {}, trên {}. Database production có thể khác.',
         'marks': 'Cạnh tên bảng: mã các vấn đề tìm thấy và số lượng. Một vấn đề có thể liên quan đến nhiều cột.',
         'uncounted': 'C5 không tính vào số cạnh tên bảng.', 'guess': 'C5? là phỏng đoán chưa có người xác nhận.',
-        'out': 'FK → là khoá ngoại tới bảng không có trong hình này, hoặc tới chính bảng đó.',
+        'out': 'FK → là khoá ngoại tới bảng không có trong hình này. Khoá ngoại tới chính bảng đó có nhãn FK và → với tên của chính nó, không có đường nối.',
         'arrow': 'Dấu → cho biết cột trỏ tới bảng nào. Các đường nối có thể chạy chung một đoạn: khi khó nhìn, hãy đọc theo dấu →.',
         'dashed': 'Nét đứt là quan hệ có chủ ý mà không có khoá ngoại.',
         'without': 'Quy tắc không áp dụng cho {}: {}.', 'accepted': 'Đã có người chấp nhận, không đánh dấu: {}.',
@@ -231,6 +231,13 @@ def all_unique(table):
             if i.unique and i.where is None and all(p.column for p in i.parts)]
 
 
+def kept_from_null(table, primary):
+    """The columns of the primary key that cannot hold NULL: all of them but on SQLite, where only a rowid cannot."""
+    if table.engine != 'sqlite':
+        return primary
+    return {c for c in primary if primary == {c} and (table.columns.get(c) or {}).get('type', '').upper() == 'INTEGER'}
+
+
 def draw(picture, plan, schema, rated, links):
     """The candidate of one picture."""
     name, title, groups = picture
@@ -247,9 +254,10 @@ def draw(picture, plan, schema, rated, links):
             joins = [(tuple(cs), parent, tuple(others), True) for cs, parent, others in table.keys]
             joins += [((a[1],), b[0], (b[1],), False) for a, b in links if a[0] == own]
             primary = {p.column for i in table.indexes if i.primary for p in i.parts}
+            not_null = kept_from_null(table, primary)
             for columns, parent, others, declared in dict.fromkeys(joins):      # a key declared twice is one line
                 if parent in drawn and parent != own:
-                    free = any(table.columns[c].get('nullable') for c in columns if c in table.columns and c not in primary)
+                    free = any(table.columns[c].get('nullable') for c in columns if c in table.columns and c not in not_null)
                     one = declared and any(u <= set(columns) for u in all_unique(table))
                     line = {'from': ids[own], 'to': ids[parent], 'fromCardinality': 'one' if one else 'many',
                             'toCardinality': 'one', 'fromOptional': True, 'toOptional': free or not declared}

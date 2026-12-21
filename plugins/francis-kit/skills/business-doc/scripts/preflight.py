@@ -31,7 +31,8 @@ import kit_programs  # noqa: E402
 
 ARCHIFY = 'https://github.com/tt-a1i/archify'
 ENTRY = Path('bin') / 'archify.mjs'
-# Published at https://archify.si/llms.txt (3.3.5, read 2026-12-11), `<agent>` set to claude-code (040).
+# Published at https://archify.si/llms.txt, `<agent>` set to claude-code (040).
+# History: specs/040-the-kit-helps-with-archify/history.md#the-install-command
 INSTALL = ('npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent claude-code '
            '--global --copy --yes')
 LISTING = 'npx -y skills@latest add https://archify.si --list --full-depth'

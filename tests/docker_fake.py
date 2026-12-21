@@ -1,7 +1,8 @@
 """A stand-in for `docker` (spec 043): it keeps its containers in a JSON file and runs no image.
 
 `python docker_fake.py <state directory> <docker arguments>`. The test sets its behaviour in `plan.json`:
-version, os, pull, database (does the image hold the engine), migrate ([exit, output]), reader ([exit, output]), hang (a docker command).
+version, os, pull, database (does the image hold the engine), migrate ([exit, output]), reader ([exit, output]), hang (a docker command),
+pairs (the (schema, table) pairs psql lists; by default the reader's names cut at their first dot), listing (psql's exit).
 """
 import json
 import sys
@@ -9,7 +10,8 @@ import time
 from pathlib import Path
 
 ENV_PLAN = {'version': 0, 'os': 'linux', 'missing': [], 'database': 0, 'migrate': [0, 'migrated'],
-            'reader': [0, ''], 'hang': '', 'running': 'true', 'ready': 0, 'ps': 0}
+            'reader': [0, ''], 'hang': '', 'running': 'true', 'ready': 0, 'ps': 0,
+            'pairs': None, 'listing': 0}
 
 
 def column(name, kind='integer'):
@@ -97,6 +99,18 @@ def main(state, args):
             print(plan['reader'][1])
             return plan['reader'][0]
         return plan['database']
+    if command == 'exec' and 'psql' in args:
+        if plan['listing']:
+            print('psql: error: connection refused', file=sys.stderr)
+            return plan['listing']
+        pairs = plan['pairs']
+        if pairs is None:
+            try:
+                pairs = [t['name'].split('.', 1) for t in json.loads(plan['reader'][1])['tables']]
+            except (ValueError, KeyError, TypeError):
+                pairs = []
+        print(json.dumps(pairs))
+        return 0
     if command == 'exec':
         return plan['ready']
     if command == 'inspect':

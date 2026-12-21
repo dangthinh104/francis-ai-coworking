@@ -135,6 +135,15 @@ def test_sc001_the_text_of_the_picture(repo):
     assert table(drawn(repo, 'badges'), 'people')[1]['a']['type'] == 'integer FK → pairs'
 
 
+def test_the_card_says_what_a_foreign_key_to_its_own_table_looks_like(repo):
+    picture = drawn(repo)
+    assert 'FK' not in table(picture, 'people')[1]['boss_id']['type'], 'a key to its own table has no word FK'
+    whole = ' '.join(texts(picture))
+    assert 'or to the table itself' not in whole and 'A foreign key to the table itself has the FK badge' in whole
+    plan(repo, changed(language='vi'))
+    assert 'hoặc tới chính bảng đó' not in ' '.join(texts(drawn(repo)))
+
+
 def test_sc001_in_vietnamese_only_the_words_differ(repo):
     english = drawn(repo)
     plan(repo, changed(language='vi'))
@@ -250,6 +259,45 @@ def test_a_picture_of_many_lines_is_named(repo, monkeypatch):
     assert not any('hard to tell' in s for s in schema_draw.pictures(schema, rated, PLAN)[1])
     monkeypatch.setattr(schema_draw, 'MANY_LINES', 2)
     assert any('people has 3 lines' in s for s in schema_draw.pictures(schema, rated, PLAN)[1])
+
+
+def in_process(schema, data):
+    texts, _ = schema_draw.pictures(schema, schema_draw.schema_rating.rate(schema, {}), data)
+    return {name: json.loads(text) for name, text in texts.items()}
+
+
+def sqlite_key(table, column, parent):
+    return {'name': '- (Foreign key ID: 0)', 'type': 'FOREIGN KEY', 'table': table, 'referenced_table': parent,
+            'columns': [column], 'referenced_columns': ['id'],
+            'def': f'FOREIGN KEY ({column}) REFERENCES {parent} (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE'}
+
+
+def test_a_primary_key_of_sqlite_may_be_null():
+    """As the reader gives them: SQLite keeps a NULL in a `text primary key`, and gives an INTEGER PRIMARY KEY a rowid."""
+    def primary(name, kind, indexed):
+        index = {'name': f'sqlite_autoindex_{name}_1', 'def': 'PRIMARY KEY (id)', 'table': name, 'columns': ['id']}
+        rule = {'name': index['name'] if indexed else 'id', 'type': 'PRIMARY KEY', 'def': 'PRIMARY KEY (id)', 'table': name, 'columns': ['id']}
+        return {'name': name, 'type': 'table', 'columns': [{'name': 'id', 'type': kind, 'nullable': True}],
+                **({'indexes': [index]} if indexed else {}), 'constraints': [rule],
+                'def': f'CREATE TABLE {name} (id {kind.lower()} primary key' + (' references shops(id))' if name != 'shops' else ')')}
+    schema = made('sqlite')
+    schema['tables'] = [primary('shops', 'TEXT', True), primary('kids', 'TEXT', True), primary('ip', 'INTEGER', False)]
+    schema['relations'] = []
+    for child in schema['tables'][1:]:
+        child['constraints'].append(sqlite_key(child['name'], 'id', 'shops'))
+        schema['relations'].append({'table': child['name'], 'columns': ['id'], 'parent_table': 'shops', 'parent_columns': ['id'],
+                                    'def': child['constraints'][-1]['def']})
+    picture = in_process(schema, {'pictures': [{'name': 'one', 'title': 'x', 'groups': {'a': ['shops', 'kids', 'ip']}}]})['one.json']
+    assert {x['from']: x['toOptional'] for x in picture['relationships']} == {'t_kids': True, 't_ip': False}
+
+
+def test_a_column_with_keys_into_a_read_schema_and_another_names_both():
+    schema = made('drawing')
+    (people,) = [t for t in schema['tables'] if t['name'] == 'public.people']
+    people['constraints'].append({'name': 'people_team_id_fkey1', 'type': 'FOREIGN KEY', 'def': 'FOREIGN KEY (team_id) REFERENCES elsewhere.places(id)',
+                                  'table': 'public.people', 'referenced_table': 'elsewhere.places', 'columns': ['team_id'], 'referenced_columns': ['id']})
+    _, fields = table(in_process(schema, PLAN)['people.json'], 'people')
+    assert fields['team_id']['type'] == 'bigint FK → teams → elsewhere.places'
 
 
 def test_ids_that_would_be_the_same_are_told_apart():

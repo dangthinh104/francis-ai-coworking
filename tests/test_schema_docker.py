@@ -116,6 +116,28 @@ def test_sc003_the_schemas_named_are_the_ones_read(tmp_path):
     assert [t['name'] for t in found['tables']] == ['other.hidden']
 
 
+DOTTED = '''create schema "App"; create schema "App.x";
+create table "App.x".u(id int primary key);
+create table "App"."x.t"(id int primary key);
+create table "App".plain(id int primary key, k int references "App"."x.t"(id), m int references "App.x".u(id));
+'''
+
+
+def test_fr004_a_schema_whose_name_holds_a_dot_is_not_one_asked_for(tmp_path):
+    repo = scratch(tmp_path, schemas=['App'])
+    (repo / 'db' / '1.sql').write_bytes(DOTTED.encode())
+    commit(repo)
+    before = there()
+    found = built(repo)
+    assert [t['name'] for t in found['tables']] == ['App.plain', 'App.x.t']
+    assert [(r['table'], r['columns'], r['parent_table']) for r in found['relations']] == [('App.plain', ['k'], 'App.x.t')]
+    (repo / 'db' / '2.sql').write_bytes(b'create table "App.x".t(id int);\n')
+    commit(repo)
+    done = command(repo)
+    assert done.returncode == 1 and 'App.x.t is also "App.x"."t"' in done.stderr, done.stdout + done.stderr
+    assert there() == before
+
+
 def test_sc003_migrate_reaches_the_database_and_nothing_else(tmp_path):
     """A server of this machine, at each of its addresses and at the gateways docker gives it."""
     server = socket.socket()
