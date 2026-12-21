@@ -530,10 +530,11 @@ def rate(schema, entry):
             every[relation['table']].keys.append(
                 (relation['columns'], relation['parent_table'], relation['parent_columns']))
     for table in every.values():        # the reader drops a relation to a schema it does not read
-        known = {tuple(columns) for columns, _, _ in table.keys}
+        known = {(tuple(columns), parent) for columns, parent, _ in table.keys}
         table.keys += [(c['columns'], c.get('referenced_table') or 'a table of another schema', c.get('referenced_columns') or [])
                        for c in table.data.get('constraints') or []
-                       if c['type'] == 'FOREIGN KEY' and c.get('columns') and tuple(c['columns']) not in known]
+                       if c['type'] == 'FOREIGN KEY' and c.get('columns')
+                       and (tuple(c['columns']), c.get('referenced_table') or 'a table of another schema') not in known]
     columns = [(n, c) for n, t in every.items() for c in t.columns]
     idle = [f'`{p.text}` of leave_out matches no table' for p in leave_out if not any(map(p.is_table, every))]
     idle += [f'`{p.text}` of money matches no column' for p in money if not any(p.is_column(*c) for c in columns)]

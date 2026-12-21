@@ -76,6 +76,9 @@ READY = {
              '-u root app -e "select 1"',
 }
 READY['mariadb'] = READY['mysql']
+# Every relation of the kinds 043/FR-004 names, as (schema, name): the reader writes both as one dotted name.
+RELATIONS = ("select coalesce(json_agg(json_build_array(n.nspname, c.relname)), '[]') from pg_class c "
+             "join pg_namespace n on n.oid = c.relnamespace where c.relkind in ('r', 'p', 'v', 'm', 'f')")
 # The docker client writes the proxies of the caller's docker config into every container it starts.
 PROXIES = 'unset {0} {1}; '.format(*(' '.join(case(p) for p in ('http_proxy', 'https_proxy', 'ftp_proxy', 'no_proxy',
                                                                 'all_proxy')) for case in (str.lower, str.upper)))
@@ -326,10 +329,32 @@ def mend(table):
                                 {'name': name, 'def': line, 'table': table['name'], 'columns': []}]
 
 
-def read_schema(run, place, engine, schemas):
+def listed(run, database, schemas):
+    """The dotted names of the relations of `schemas`, as the database lists them (043/FR-004)."""
+    code, out, err = run.docker('exec', *passed(VARIABLES['postgresql']), database, 'psql', '-X', '-At',
+                                '-v', 'ON_ERROR_STOP=1', '-c', RELATIONS, what='the list of the tables')
+    try:
+        pairs = json.loads(out.decode('utf-8')) if code == 0 else None
+        wanted = {f'{s}.{t}' for s, t in pairs if s in schemas}
+        others = {f'{s}.{t}': (s, t) for s, t in pairs if s not in schemas}
+    except (ValueError, TypeError):
+        pairs = None
+    if pairs is None:
+        raise Failed(f'the database did not list its tables (exit {code})' + printed(out, err))
+    both = sorted(wanted & set(others))
+    if both:
+        raise Failed('the reader gives one name to a table of ' + ', '.join(schemas) + ' and to one of another schema, '
+                     'and cannot tell them apart: ' + '; '.join(f'{n} is also "{others[n][0]}"."{others[n][1]}"'
+                                                               for n in both)
+                     + '\nrename one of them, or name its schema in schemas too')
+    return wanted
+
+
+def read_schema(run, place, engine, wanted):
     """(version, tables, relations) as tbls reads them, sorted by name (043/FR-004, 044/FR-003, FR-004).
 
-    `place` is how the reader's container reaches the database. `schemas` is None on an engine without them.
+    `place` is how the reader's container reaches the database. `wanted` holds the names to keep, None on an
+    engine without schemas.
     """
     address = ADDRESS[engine].format(**VARIABLES[engine])
     code, out, err = run.docker('run', '--rm', *run.labels(), *place, READER, 'out', address, '-t', 'json',
@@ -340,9 +365,9 @@ def read_schema(run, place, engine, schemas):
         raise Failed(f'the reader failed (exit {code})' + printed(out, err) + hint)
 
     def ours(name):
-        if schemas is None:
+        if wanted is None:
             return not (engine == 'sqlite' and name.startswith('sqlite_'))
-        return any(name.startswith(s + '.') for s in schemas)
+        return name in wanted
     try:
         data = json.loads(out.decode('utf-8'))
         tables = []
@@ -434,7 +459,8 @@ def build(repo, name):
         database = start_database(run, engine, entry['image']) if 'image' in entry else None
         container, said = migrate(run, database, entry, root, folder / 'commit.tar')
         place = ['--network', f'container:{database}'] if database else ['--network', 'none', '--volumes-from', container]
-        version, tables, relations = read_schema(run, place, engine, schemas)
+        wanted = listed(run, database, schemas) if schemas is not None else None
+        version, tables, relations = read_schema(run, place, engine, wanted)
         views = sum(is_view(t) for t in tables)
         if views == len(tables):
             where = ', '.join(schemas) if schemas else 'the file SQLITE_DATABASE names' if engine == 'sqlite' else \

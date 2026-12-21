@@ -1570,7 +1570,7 @@ def other_checkouts(repo, top):
 
 
 def note_hook_not_started(repo, data):
-    """Under `gate: hook`, note a clone where git does not start `.githooks/pre-push` (027/FR-001 to 027/FR-003)."""
+    """Under `gate: hook`, note a clone where git does not start `.githooks/pre-push` (027/FR-001 to 027/FR-003, 048/FR-001)."""
     if gate_named(data) != 'hook' or not KITS_HOOK.search(read(repo / HOOK_FILE) or '') \
             or os.environ.get('CI', '').lower() == 'true':
         return

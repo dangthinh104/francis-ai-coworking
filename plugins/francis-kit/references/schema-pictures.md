@@ -55,7 +55,7 @@ node <archify>/bin/archify.mjs finalize erd <root>/docs/diagrams/erd/<name>.json
 - `⚠ Q1×2 C3×1` beside a table: the rules with a finding there, and how many. The text below the picture says what each means.
 - A solid line is a foreign key, a dashed one a link of the plan. A line joins two tables: the row it happens to touch means nothing. The badge FK marks the column.
 - `→ teams` beside a type: the table the column points to, also where the picture does not show it. Where lines run together, or the ends of two lines meet between two tables and look like a link of their own, trust the arrow.
-- `FK → teams`: a foreign key to a table outside the picture, or to the table itself. An arrow with neither this nor the badge FK is a link that no foreign key declares.
+- `FK → teams`: a foreign key to a table outside the picture. A foreign key to the table itself carries the badge FK and `→` with the table's own name, and no line. An arrow with neither the word FK nor the badge FK is a link that no foreign key declares.
 - It shows what the migrations build. Production may differ.
 - A hypertable of TimescaleDB looks like any other table.
 

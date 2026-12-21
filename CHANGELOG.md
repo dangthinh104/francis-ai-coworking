@@ -4,6 +4,16 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.28.1
+
+Fixed, in the pictures of the schema and the schema file:
+- **SQLite keys that may be NULL.** A foreign key through a primary key that may hold NULL (a `text primary key`, not an `INTEGER PRIMARY KEY`) shows its parent as one that may be missing.
+- **A column with two foreign keys.** One into a schema that is read and one into a schema that is not: both tables are named beside its type, and the rating counts Q1 once for each key no index covers.
+- **PostgreSQL schemas with a dot.** The schema file keeps the tables of the schemas `schemas` names and no others, also beside a schema whose name holds a dot (`App` and `App.x`). Where a table of a named schema and one of another get the same name from the reader, the run exits 1 and names both.
+- **The card's words.** It no longer says `FK →` marks a foreign key to the table itself; such a key has the FK badge and `→` with the table's own name, and no line.
+
+Nothing turns red when you move, except the schema file of a PostgreSQL project where two tables get the same name as above: it now stops with exit 1 instead of keeping the wrong one. The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.28.0
 
 New:

@@ -199,6 +199,40 @@ def test_fr004_only_the_schemas_asked_for_in_an_order_of_their_own(repo, fake):
     assert [r['columns'] for r in found['relations']] == [['y']] and set(found) == {'stamp', 'tables', 'relations'}
 
 
+def test_fr004_a_schema_whose_name_holds_a_dot_is_not_one_asked_for(repo, fake):
+    """`App.x` beside `App`: the reader names `"App"."x.t"` and `"App.x"."u"` alike, the database tells them apart."""
+    entry(repo, schemas=['App'])
+    commit(repo)
+    tables = [{'name': n, 'type': 'BASE TABLE', 'columns': []} for n in ('App.plain', 'App.x.t', 'App.x.u')]
+    relations = [{'table': 'App.plain', 'columns': ['k'], 'parent_table': 'App.x.t'},
+                 {'table': 'App.plain', 'columns': ['m'], 'parent_table': 'App.x.u'}]
+    fake.plan(reader=[0, json.dumps({'tables': tables, 'relations': relations,
+                                     'driver': {'database_version': 'PostgreSQL 17'}})],
+              pairs=[['App', 'plain'], ['App', 'x.t'], ['App.x', 'u']])
+    found = built(repo, fake)
+    assert [t['name'] for t in found['tables']] == ['App.plain', 'App.x.t']
+    assert [r['columns'] for r in found['relations']] == [['k']]
+    (listing,) = [c for c in fake.calls('exec') if 'psql' in c]
+    assert 'PGHOST=127.0.0.1' in listing and "relkind in ('r', 'p', 'v', 'm', 'f')" in listing[-1]
+
+
+@pytest.mark.parametrize('schemas', [['App'], ['App', 'App.x']])
+def test_fr004_one_name_for_two_tables(repo, fake, schemas):
+    """`"App"."x.t"` and `"App.x"."t"` are both `App.x.t` to the reader: kept where both schemas are named, else no guess."""
+    entry(repo, schemas=schemas)
+    commit(repo)
+    fake.plan(reader=[0, docker_fake.schema('App.plain', 'App.x.t', 'App.x.t')],
+              pairs=[['App', 'plain'], ['App', 'x.t'], ['App.x', 't']])
+    done = command(repo, fake)
+    if len(schemas) == 2:
+        assert done.returncode == 0, done.stderr
+        assert [t['name'] for t in json.loads((repo / FILE).read_text(encoding='utf-8'))['tables']] == [
+            'App.plain', 'App.x.t', 'App.x.t']
+    else:
+        assert done.returncode == 1 and 'App.x.t is also "App.x"."t"' in done.stderr, done.stdout + done.stderr
+        assert not (repo / FILE).exists() and fake.containers() == {}
+
+
 def test_fr005_the_stamp_says_what_the_file_was_built_from(repo, fake):
     stamp = built(repo, fake)['stamp']
     assert stamp['commit'] == git(repo, 'rev-parse', 'HEAD').strip()
@@ -225,6 +259,7 @@ FAILURES = {
     'migrate creates nothing': ({'reader': [0, docker_fake.schema('other.b')]}, None, 'no table in public'),
     'the reader fails': ({'reader': [1, 'cannot read']}, None, 'cannot read'),
     'the reader prints something else': ({'reader': [0, 'hello']}, None, 'something else'),
+    'the database lists no tables': ({'listing': 2}, None, 'connection refused'),
     'the database stops': ({'ready': 1, 'running': 'false'}, None, 'the log of the database'),
     'migrate hangs': ({'hang': 'migrate'}, 8, 'half a migration'),
 }
