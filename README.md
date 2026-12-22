@@ -119,7 +119,7 @@ Work comes in three lanes:
 | Skill | `write-spec` | A request into a spec: the lane, one round of questions, a lint, stop at Draft |
 | Skill | `map-project` | An architecture map whose citations can be checked |
 | Skill | `business-doc` | Pages for readers who do not code, each step and rule citing its requirement and its code, a check of them, and a refresh between closes |
-| Skill | `close-feature` | After a release: merge the spec into the living spec, trim comments, write the business document again |
+| Skill | `close-feature` | After a release: merge the spec into the living spec, trim comments, write the business document again; or, asked for a survey, list what stands in the way of several closes and change nothing |
 | Skill | `find-cause` | Before a fix: show the failure, state the cause with its evidence, look for the same cause elsewhere, stop after three failed fixes |
 | Skill | `code-shape` | Checkable rules for simple code |
 | Skill | `comment-discipline` | Five rules for comments, and citations of requirements in code |

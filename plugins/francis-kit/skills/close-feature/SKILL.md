@@ -1,11 +1,11 @@
 ---
 name: close-feature
-description: Post-release cleanup for a Spec Kit feature. Use after a feature is released, or when asked to close, archive or finalize a feature - merges specs/###-feature into the living spec, trims comments, moves history out of the code, and writes the business document again where the project has one.
+description: Post-release cleanup for a Spec Kit feature, and a survey that lists what stands in the way of closing several features and changes nothing. Use after a feature is released, when asked to close, archive or finalize a feature, or when asked to survey features before their closes - merges specs/###-feature into the living spec, trims comments, moves history out of the code, and writes the business document again where the project has one.
 ---
 
 # Close a feature
 
-Run this once per feature, after release. It changes Markdown and comments only, and, where the project has `docs/business/`, the files the `business-doc` skill writes there. It never changes executable lines.
+Run this once per feature, after release; only a survey ("Survey", below) takes several features. A close changes Markdown and comments only, and, where the project has `docs/business/`, the files the `business-doc` skill writes there. It never changes executable lines.
 
 Run it in a fresh session or through the `feature-closer` agent, not in the session that wrote the feature.
 
@@ -23,10 +23,11 @@ Run `python3 "${CLAUDE_SKILL_DIR}/../kit-init/scripts/kit_doctor.py" --repo "$(g
 - The user named the feature (number or directory) and confirmed it is released. If not, stop and ask.
 - The feature's status is `Released`. Anything earlier: stop and say which stage it is in.
 - `tasks.md` has no `- [ ]`. Open tasks: list them and stop.
+- The `**Status note**:` has no unfinished note: words that say something a requirement or a success criterion of the feature asks for has not been built, run or checked. Where it has one, quote it and stop.
 
 ### 2. Reconcile spec with what shipped
 
-Read `spec.md`, `plan.md`, `tasks.md` and the feature's shipped changes. Find them from the ticket id or feature number: the merged pull request, `git log --grep '<ticket id>'`, `git log --grep 'specs/###'`, or the files `tasks.md` names. In a shallow clone deepen first. If you cannot establish what shipped, stop and ask. List every place where shipped behaviour differs from an FR-### or SC-###, numbered. Do not resolve drift yourself: show the list and ask which side is right for each item.
+Read `spec.md`, `plan.md`, `tasks.md` and the feature's shipped changes. Find them from the ticket id or feature number: the merged pull request, `git log --grep '<ticket id>'`, `git log --grep 'specs/###'`, or the files `tasks.md` names. In a shallow clone deepen first. If you cannot establish what shipped, stop and ask. List every place where shipped behaviour differs from an FR-### or SC-###, numbered. List with them each visible rule (`write-spec`, "Rules for a requirement") that `plan.md` or the code of the feature's shipped change holds and no requirement does, of this spec or of the living spec, with the text the requirement would have, unless a line under the spec's Decisions says that the owner does not want it as a requirement. An order with no rule for a tie holds no tie rule: name it with the order, not as an item of its own. Do not resolve drift yourself: show the list and ask which side is right for each item.
 
 ### 3. Merge into the living spec
 
@@ -80,7 +81,33 @@ Only where the project has `docs/business/`; a project without it closes as abov
 - Still no push and no pull request unless asked.
 - Two closes made on parallel branches meet at the merge. Where the files the skill writes conflict when this close's branch is merged with a target into which another close has merged its own third commit, resolve in this order, never by merging two versions of a page by hand: take the target's version of those files, resolve the other conflicts (the living spec keeps both closes' lines; `specs/INDEX.md` is generated again), commit the merge, and only then run the skill on the merge commit and commit what it writes in a commit of its own. The person or session that merges the second close's branch does all of this, before the merge is pushed.
 
+## Survey
+
+A survey reads several features and puts everything that stands in the way of their closes to the user at once. It does step 2 for every feature it was asked about and none of steps 3 to 9. It changes no file and makes no commit.
+
+It needs no clean working tree, no branch outside `release.deploy_branches` and no confirmation that the features are released. Its report names the commit it read and each uncommitted file.
+
+A feature that does not exist, is not `Released`, has an open task, is named by the doctor under S04 to S09, or whose shipped change cannot be found is listed with that reason, and the survey goes on to the next one.
+
+The differences and the unfinished notes of all the features stand in one list whose numbers run on from one feature to the next, so that the user can answer by number:
+
+- A difference: the requirement's id, the words of the spec, what the code does with its file and line, and the text the requirement would have if the code is right.
+- A visible rule with no requirement (step 2): where it stands, with its file and line, and the text the requirement would have.
+- An unfinished note (step 1): the note's words and the id of what they leave undone.
+
+The report then names each feature with neither an item nor such a reason as one that can be closed.
+
+What follows each answer is done before the feature is closed, by the session that has the user's answers, not by the survey:
+
+- The code is right: the requirement takes the item's text, as convention 1 of `STANDARD.md` says.
+- The spec is right: the code is corrected in the Fix lane.
+- A visible rule is right: the requirement is added, as convention 1 of `STANDARD.md` says. Where the user gives another rule, that one is added first and the code is corrected to it. Where the user does not want it as a requirement, a line under Decisions says so, with the date.
+- A note no longer holds: the Status note is written again, with what was done and when; words kept from before the kit move to `history.md`.
+- A note holds: the feature is not closed. Where the work will never be done, the user is asked to change the requirement, as convention 1 says, and the note then leaves nothing undone.
+
 ## Report format
+
+For a close; the report of a survey is the one "Survey" describes.
 
 1. Drift items and how each was resolved
 2. Living spec: requirements added / changed / removed

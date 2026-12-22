@@ -27,6 +27,7 @@ Put every question in one message, each with the answer you would guess, so the 
 - What happens on the unhappy paths that matter here: no permission, bad input, the thing is already done, two people at once.
 - What is out of scope. Write that down too.
 - Numbers: limits, amounts, times, rounding. Never invent one.
+- The visible rules ("Rules for a requirement"): the order of each list, what decides a tie in it, what a list or a total leaves out, each default, limit and rounding.
 
 What the user cannot answer yet stays in the spec as `[NEEDS CLARIFICATION: the question]`, inside the requirement it blocks or under "Open questions", nowhere else. A spec holding one cannot be approved.
 
@@ -78,6 +79,7 @@ Rules for a requirement:
 - MUST, SHOULD or MAY, and a subject: who or what does it.
 - It says what, never how: no table, class, endpoint or library, unless the user's requirement is that interface.
 - A test could fail it. "Fast", "friendly", "secure" are not requirements; a time, a message, a refusal are. A success criterion is an observation unless the user gave the number.
+- A visible rule is a requirement, not a line of the plan. It is one of six, where a person who uses the product meets it: the order of a list, what decides a tie in it, what a list or a total leaves out, a default, a limit, a rounding. Nothing else is one: not a label, a colour, a wait or a retry.
 - Permission and money are stated, never implied: who may, who may not, which amount, which rounding.
 
 ## Check
@@ -106,7 +108,7 @@ Run the lint, then answer with file and line:
 1. Which requirement can no test fail?
 2. Which two statements contradict each other: a requirement against another, against the living spec, against "Out of scope" or against what `## Modified` declares?
 3. Which unhappy path has no requirement: no permission, bad input, done twice, two at once?
-4. Which number is missing or was invented?
+4. Which number is missing or was invented, and which visible rule has no requirement?
 5. What is in the spec that the stated problem does not need?
 6. Is the lane right: would an open question, once answered, make this two capabilities or more than 12 requirements?
 
