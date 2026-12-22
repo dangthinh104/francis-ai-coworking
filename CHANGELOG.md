@@ -4,6 +4,17 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.29.0
+
+New:
+- **A survey before the closes.** Ask `close-feature`, or the `feature-closer` agent, to survey several features: it reads each against the code, changes nothing, and gives one numbered list of everything in the way of their closes. Each difference comes with the text the requirement would have if the code is right, so that one answer settles it.
+- **A close stops on an unfinished Status note.** Where the `**Status note**:` says that something a requirement asks for was not built, run or checked, the close quotes it and asks.
+- **What a person sees is a requirement.** The order of a list, what decides a tie, what is left out, a default, a limit and a rounding go into `spec.md` and not into the plan alone. `write-spec` asks about them, stage 3 of `flow` does not end without them, and a close lists those with no requirement. The owner can decline one with a line under Decisions.
+
+No gate turns red when you move. A close of a feature written before this version may stop where it did not before, on a Status note or on a rule that only the plan holds.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.28.1
 
 Fixed, in the pictures of the schema and the schema file:
