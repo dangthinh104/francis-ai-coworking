@@ -4,6 +4,25 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.30.1
+
+There is no 0.30.0 here: a review of it found faults in the new scripts, which this version does not have.
+
+New:
+- **A record of the full run.** A project that sets `full_run: true` in its own entry under `projects:` in `.claude/kit.yml` runs its whole suite with `full_run.py`, which records the result as a git note on the content it ran on. `release_check.py` then says whether the content of a commit passed. Content that passed is not run a second time. A record is evidence, not a signature: whoever can push can write one. The page is `references/full-run.md`.
+  - The command pushes the record to `origin`, and that push runs the project's `pre-push` hook. Where `origin` refuses it or does not answer, the command shows what git and the hook said and exits 1, even when every test passed. A push `origin` refuses without naming a hook or a rule is made up to eight times, and the hook runs each time. A CI job needs `contents: write` for it, which a pull request from a fork never has: keep a plain test step for those.
+- **Worked examples for risky rules.** A rule about money, permission, a state that cannot be undone, or a limit that refuses or costs carries examples with concrete values, which the owner approves with the spec. While building, a break check in a scratch copy shows that the test of each example fails when the rule is broken.
+- **A hotfix has a page**, `references/hotfix.md`, from stopping the harm to the full run made afterwards. New code goes out on the yes of the owner, or of the one person a project names under `hotfix_deputy` in its entry. It does not wait for the release check, and it leaves a line in the list below. With neither of them within reach, only a rollback is made or a switch turned off.
+  - The branch rule has an exception for it. Where merging into the pull request target deploys, that yes covers the merge too, so a deputy may merge a hotfix. With neither within reach, the merge of a rollback is made without a yes. Where the target holds unreleased work, a hotfix may reach a deploy branch by a pull request of its own, cut from the released code, and never by a direct push.
+- **A list of what is owed.** Work put off on purpose stands in `docs/OWED.md`. The doctor shows its open lines under the new rule S23, the lapsed ones first. In a project with `full_run: true`, an open line of kind `proof`, or any text there that is not in the form `STANDARD.md` ("What is owed") gives, makes the release check exit 1. A stray sentence, a comment and a code block are such text. The check answers for the whole commit, so in a repository of several projects one such line holds them all.
+- **A changed requirement has a test that shows the change**: it fails on the old code and passes on the new, and both runs are in the pull request. A test that still passes needs no edit.
+
+No gate turns red when you move. The keys `full_run` and `hotfix_deputy` are unknown to an older kit, whose gate fails on them (S01). Write your gate again from this version first, then add them to the project's entry: at the top level of the file they fail S01 in this version too.
+
+The release check stops nothing by itself. For a project with `full_run: true` the `flow` skill tells a session to release only when it exits 0; for your own release step, make it wait for that exit status.
+
+The gate template is the one of 0.18.0 except its pin lines.
+
 ## 0.29.0
 
 New:
