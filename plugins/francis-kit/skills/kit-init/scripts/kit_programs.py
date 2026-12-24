@@ -6,6 +6,7 @@ committed in a project would run where a kit script runs in it. The kit's script
 up git, node and npx here; `taskkill` is started from System32.
 """
 import os
+import subprocess
 from pathlib import Path
 
 _GIT = {}
@@ -45,3 +46,18 @@ def git():
     if _GIT[key] is None:
         raise FileNotFoundError('git is not on the PATH')
     return _GIT[key]
+
+
+def sh():
+    """The full path of the shell an entry of the manifest runs in, or FileNotFoundError. Windows has none of its
+    own: it is the one git was installed with, whose `bin/sh.exe` also puts git's tools on the PATH."""
+    if os.name == 'nt':
+        said = subprocess.run([git(), '--exec-path'], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              encoding='utf-8').stdout
+        for folder in Path(said.strip()).parents:
+            if (folder / 'bin' / 'sh.exe').is_file():
+                return str(folder / 'bin' / 'sh.exe')
+    found = find_program('sh', ['.exe'])
+    if found is None:
+        raise FileNotFoundError('sh is not on the PATH')
+    return found

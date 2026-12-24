@@ -81,6 +81,20 @@ Rules for a requirement:
 - A test could fail it. "Fast", "friendly", "secure" are not requirements; a time, a message, a refusal are. A success criterion is an observation unless the user gave the number.
 - A visible rule is a requirement, not a line of the plan. It is one of six, where a person who uses the product meets it: the order of a list, what decides a tie in it, what a list or a total leaves out, a default, a limit, a rounding. Nothing else is one: not a label, a colour, a wait or a retry.
 - Permission and money are stated, never implied: who may, who may not, which amount, which rounding.
+- A risky rule carries worked examples, in each spec that adds or changes it. A risky rule is a requirement about money, about permission, about a state that cannot be undone, or about a limit that refuses a person something or costs money; another limit, such as the number of rows on a page, is not one. A worked example is one case of it with concrete values: what is given, and what comes out. It carries two at the boundary (the last value before the outcome changes, and the first value after it) and one refusal (a case the rule turns down), each where the rule has it; one more past the boundary where the outcome grows with the value; one ordinary case where it has neither; more only when the owner asks.
+- A worked example is one case in a plain sentence, on an indented line of its own under its requirement with no blank line between, what is given first and the result last. S20 (the spec history) and the commit guard read a requirement's text in this form only: in a table, in a section of its own or after a blank line, an approved amount changes and nothing reports it.
+- The values of an example come from the requirement's text or from the owner, never from what the code gives. A value neither has given is asked like any other number.
+
+Worked examples, with invented values; the first rule has a boundary and no refusal, the second a refusal and no boundary:
+
+```
+- **FR-003**: The system MUST charge 5,000 for each day late after day 2.
+  - Example, at the boundary: 2 days late, fee 0.
+  - Example, at the boundary: 3 days late, fee 5,000.
+  - Example, past the boundary: 4 days late, fee 10,000.
+- **FR-004**: The system MUST let only a librarian waive a late fee.
+  - Example, refused: a member waives their own fee of 5,000, the waiver is refused and the fee stays 5,000.
+```
 
 ## Check
 
@@ -99,7 +113,7 @@ Report: the lane, the questions still open, the lint output, the reviewer's find
 
 Commit the Draft in a commit of its own, and do not amend or squash it into the commit of the approval before the push, so the history shows the Draft before the approval. Where you may not commit, rule 13 of `flow` applies.
 
-When the lint is clean, no question is open and the Draft is committed, ask for the approval in one question of its own, for example: "Approve 007-late-fees, 6 requirements, no open question?" Only a yes to that question lets you write `**Status**: Approved`, with a line under Decisions that says who approved and on which date. Anything else leaves it at `Draft`.
+When the lint is clean, no question is open and the Draft is committed, ask for the approval in one question of its own, for example: "Approve 007-late-fees, 6 requirements, no open question?" The question also shows each risky rule you marked with all its worked examples, word for word, or says that there is none: the owner confirms the marks and the values with the approval. Only a yes to that question lets you write `**Status**: Approved`, with a line under Decisions that says who approved and on which date. Anything else leaves it at `Draft`.
 
 ## Reviewing a spec someone else wrote
 
@@ -108,7 +122,7 @@ Run the lint, then answer with file and line:
 1. Which requirement can no test fail?
 2. Which two statements contradict each other: a requirement against another, against the living spec, against "Out of scope" or against what `## Modified` declares?
 3. Which unhappy path has no requirement: no permission, bad input, done twice, two at once?
-4. Which number is missing or was invented, and which visible rule has no requirement?
+4. Which number is missing or was invented, and which visible rule has no requirement? Which risky rule has no worked example, and which example does not follow from the text of its requirement?
 5. What is in the spec that the stated problem does not need?
 6. Is the lane right: would an open question, once answered, make this two capabilities or more than 12 requirements?
 

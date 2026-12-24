@@ -266,6 +266,15 @@ def test_sc009_an_indented_line_below_a_requirement_is_its_text(f):
                                 f'013/FR-001 ({c})']
 
 
+def test_a_changed_example_of_an_approved_spec_is_named(f):
+    """054/FR-002, 054/SC-007: true before this feature too; the form of an example relies on it."""
+    late = '  - Example, at the boundary: 3 days late, fee {}.\n'
+    put(f, {E: spec(below=late.format('5,000'))})
+    put(f, {E: spec('Approved', below=late.format('5,000'), decisions=[DATED])})
+    c = put(f, {E: spec('Approved', below=late.format('6,000'), decisions=[DATED])})
+    assert named(doctor(f)) == [f'GAP  S20 approved requirement changed with no dated line under Decisions: 013/FR-001 ({c})']
+
+
 @pytest.mark.parametrize('change', [{'why': 'A count is kept, and shown.'},
                                     {'added': ['- FR-001', '- SC-001', '- FR-001']}])
 def test_sc009_a_line_of_why_or_of_added_is_no_requirement(f, change):

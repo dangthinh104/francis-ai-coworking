@@ -13,9 +13,9 @@ One loop and one layout for every project. The layout and conventions are in `${
 | 1 | Map | `project-mapper` agent | The Verify commands of `map-project` are green; S12 and S13 removed from `deviations` |
 | 2 | Specify | A person, or `spec-writer` when asked to draft (`write-spec`); then `spec-reviewer` in a clean context | `spec_lint.py` has no error, `spec.md` has no open question, and a person set `**Status**: Approved` |
 | 3 | Plan | Spec Kit plan, tasks, analyze | `plan.md` and `tasks.md` exist, `plan.md` holds no visible rule (`write-spec`) without a requirement, analyze is clean |
-| 4 | Build | Spec Kit implement | No `- [ ]` left in `tasks.md`; `test` and `lint` output pasted; the building session sets `Built` |
+| 4 | Build | Spec Kit implement | No `- [ ]` left in `tasks.md`; `test` and `lint` output pasted, and that of the break check (`code-shape`) for each risky rule with worked examples, and for each changed requirement the two runs of its test or the reason it needs none (`code-shape`); the building session sets `Built` |
 | 5 | Review | Fresh session or subagent | "3 places most likely wrong" and the review questions of `code-shape` answered, findings resolved; for an interface, the captures of `design-direction` shown to the user |
-| 6 | Release | The project's release process | Merged to `release.pr_target`, deployed; whoever merges sets `Released` |
+| 6 | Release | The project's release process. A project with `full_run: true` asks the release check (`release_check.py`, `${CLAUDE_SKILL_DIR}/../../references/full-run.md`) about the commit before the release, and releases only on exit 0. Where merging deploys, it asks about the head of the branch after the target is merged into it. From the start of that full run to the release nothing else is merged into the target but a hotfix, which goes first and after which the full run starts again. For a project without `full_run: true` nothing changes | Merged to `release.pr_target`, deployed; whoever merges sets `Released` |
 | 7 | Close | `feature-closer` agent | `specs/_living/` updated, ticket closed; status `Closed` |
 | 8 | Clean | `repo-janitor` agent, scoped to the feature's files | Tier 1 fixed, tier 2 decided |
 | 9 | Re-map | Verify of `map-project`, then `project-mapper` if red | Green. Back to stage 2 |
@@ -36,6 +36,10 @@ A fix shows its lane instead of a feature: `step-4-build Â· fix for 005/FR-003 Â
 
 Spec Kit commands are named `/speckit.specify`, `/specify` or `speckit-specify` depending on the installed version; use the ones the project has.
 
+## A hotfix
+
+Where a system in use is broken, or money, data or access is at risk now, read `${CLAUDE_SKILL_DIR}/../../references/hotfix.md` first. A hotfix follows that page and does not wait for the release check.
+
 ## Which lane
 
 Before stage 2, decide the lane from `STANDARD.md` ("Three lanes"). Say which one and why in one line.
@@ -52,8 +56,8 @@ When unsure between Fix and Spec, it is Spec: ask what requirement says the curr
 2. Done means real output pasted. A description of a passing test is not a result.
 3. The session that wrote something does not review, close or clean it. Stages 1, 5, 7 and 8 run in a clean context.
 4. A correction from the user becomes one rule line in the skill that owns the domain (`.claude/skills/<domain>/`). A rule that holds for every project is proposed to francis-kit instead.
-5. Nothing is built from a `Draft`. The approval is a person's. A session writes `Approved` only as that person's hand: it puts one question to them that names the feature, how many requirements it has and that no open question is left, and writes the line when the answer to that question is yes. A go-ahead given before the question, or to something else ("ok, continue"), is not that answer. It then adds under Decisions who approved and on which date. A subagent never writes `Approved`. A changed requirement of a feature that is `Approved`, `Built` or `Released` follows convention 1 of `STANDARD.md`. An added one follows it too. Work in the Fix lane has no spec of its own: it is built from the requirement it restores.
-6. The branch rule of `STANDARD.md`: never commit on, or push to, a branch in `release.deploy_branches`; pull requests go to `release.pr_target`; where that target deploys, say in the pull request that merging is releasing and leave the merge to the owner.
+5. Nothing is built from a `Draft`. The approval is a person's. A session writes `Approved` only as that person's hand: it puts one question to them that names the feature, how many requirements it has and that no open question is left, and writes the line when the answer to that question is yes. The question also shows the risky rules the session marked, each with its worked examples (`write-spec`), or says that there is none. A go-ahead given before the question, or to something else ("ok, continue"), is not that answer. It then adds under Decisions who approved and on which date. A subagent never writes `Approved`. A changed requirement of a feature that is `Approved`, `Built` or `Released` follows convention 1 of `STANDARD.md`. An added one follows it too. Work in the Fix lane has no spec of its own: it is built from the requirement it restores.
+6. The branch rule of `STANDARD.md`: never commit on, or push to, a branch in `release.deploy_branches`; pull requests go to `release.pr_target`; where that target deploys, say in the pull request that merging is releasing and leave the merge to the owner. A hotfix is the exception: where merging into `release.pr_target` deploys, the yes of the owner or the deputy covers that merge too; where `release.pr_target` holds unreleased work, it may reach a deploy branch by a pull request of its own cut from the released code, never by a direct push, merged on the same yes; for a rollback with neither within reach, the merge is made without one.
 7. When `tracker.type` is not `none`, the branch and the pull request carry the feature's ticket id.
 8. Comments follow `comment-discipline` from the first commit. The constitution may add rules; it does not relax these.
 9. Code follows `code-shape`: the simplest thing that meets the spec, in the shape the project already uses.

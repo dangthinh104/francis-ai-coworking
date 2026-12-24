@@ -29,6 +29,9 @@ def description(path):
     ('The spec is right', 'Fix lane'),
     ('A visible rule is right', 'is added'),
     ('A visible rule with no requirement', 'file and line', 'text the requirement would have'),
+    ('gives another rule', 'corrected'),
+    ('does not want it', 'Decisions'),
+    ('never be done',),
     ('A note no longer holds', 'written again'),
     ('A note holds', 'not closed'),
 ])

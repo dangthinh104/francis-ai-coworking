@@ -26,12 +26,14 @@ import json
 import os
 import posixpath
 import re
+import shlex
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_owed  # noqa: E402
 import kit_programs  # noqa: E402
 import kit_schema  # noqa: E402
 import claude_md_audit  # noqa: E402
@@ -55,9 +57,9 @@ MARKETPLACE = 'francis-ai-coworking'
 PLUGIN = 'francis-kit@francis-ai-coworking'
 REPO_RULES = ['S01', 'S14', 'S15']
 # S20 judges only commits not yet merged, each cleared before the merge: no deviation covers it.
-# S21 and S22 are never a gap, so there is nothing for a deviation to cover.
+# S21 to S23 are never a gap, so there is nothing for a deviation to cover.
 DEVIATION_RULES = [f'S{n:02d}' for n in range(2, 14)] + ['S16', 'S17', 'S18', 'S19']
-PROJECT_RULES = DEVIATION_RULES + ['S20', 'S21', 'S22']
+PROJECT_RULES = DEVIATION_RULES + ['S20', 'S21', 'S22', 'S23']
 # What each rule is about, in a few words: an id alone tells a reader nothing.
 ABOUT = {
     'S01': 'the manifest', 'S02': 'CLAUDE.md', 'S03': 'the constitution', 'S04': 'only features under specs/',
@@ -67,12 +69,12 @@ ABOUT = {
     'S14': 'the gate','S15': 'the plugin is enabled', 'S16': 'voice and design direction',
     'S17': 'a dependency audit', 'S18': 'CLAUDE.md names nothing that is gone',
     'S19': 'tests run on pull requests', 'S20': 'the spec history', 'S21': 'the business document',
-    'S22': 'the schema file',
+    'S22': 'the schema file', 'S23': 'what is owed',
 }
 NAMED_RULES = {'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S11', 'S18', 'S19'}   # a deviation must name what it covers
 NAMES_KEY = {'S18': 'names', 'S19': 'names'}       # what is named is not always a feature
 PROJECT_KEYS = {'name', 'root', 'setup', 'test', 'lint', 'ci_only', 'tracker', 'release', 'deviations', 'interface', 'audit',
-                'schema', 'rating'}
+                'schema', 'rating', 'full_run', 'hotfix_deputy'}
 COMMON = Path(__file__).resolve().parent.parent / 'templates' / 'common'
 BUSINESS_CHECK = Path(__file__).resolve().parents[2] / 'business-doc' / 'scripts' / 'business_check.py'
 SCHEMA_COMMAND = Path(__file__).resolve().parents[2] / 'map-project' / 'scripts' / 'schema_file.py'
@@ -98,6 +100,8 @@ LINT_DEBT_RULES = ('S04', 'S05', 'S06', 'S07', 'S09')     # debt on these keeps 
 LIMIT = 5
 MAX_CHARS = 200_000
 ASSIGNMENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*=')
+PYTHON = re.compile(r'python(?:3(?:\.\d+)?)?')
+FULL_RUN = '/kit-init/scripts/full_run.py'
 # A command that starts with one of these is not read by S19: what it does to the lines after it is not known.
 NOT_PLAIN = frozenset('if then else elif fi for while until do done case esac function select time coproc ! [[ eval '
                       'exec source . trap exit return set shopt alias unset pushd popd builtin command'.split())
@@ -327,10 +331,10 @@ class Skipped:
 
 
 class Stale:
-    """The findings of S21 or S22: printed, counted as a note, and never a gap."""
+    """The findings of S21, S22 or S23: printed, counted as a note, and never a gap."""
 
-    def __init__(self, findings, command):
-        self.findings, self.command = findings, command
+    def __init__(self, findings, command=None, word='STALE'):
+        self.findings, self.command, self.word = findings, command, word
 
 
 class Gap:
@@ -499,6 +503,10 @@ def check_manifest(data, problem, repo):
             gaps.append(f'{label}: name must be a non-empty string')
         if not isinstance(p.get('interface'), bool):
             gaps.append(f'{label}: interface must be true or false (true when people use the project through screens)')
+        if not isinstance(p.get('full_run', False), bool):
+            gaps.append(f'{label}: full_run must be true or false')
+        if 'hotfix_deputy' in p and not (isinstance(p['hotfix_deputy'], str) and p['hotfix_deputy'].strip()):
+            gaps.append(f'{label}: hotfix_deputy must be the name of one person')
         root = p.get('root')
         if not isinstance(root, str) or not root:
             gaps.append(f'{label}: root must be a path from the git root')
@@ -1018,6 +1026,15 @@ def judge_schema(root, project, repo):
     return Stale(found, command) if found else []
 
 
+def judge_owed(root, several):
+    """S23: the list of what is owed (056/FR-006), or None where the project has none."""
+    text = kit_spec.read(root / kit_owed.FILE)
+    if text is None:
+        return None
+    shown = kit_owed.shown(kit_owed.lines_of(text), several, datetime.date.today())
+    return Stale(shown, word='OWED ') if shown else []
+
+
 _NOTED = set()
 NO_HISTORY = type("NoHistory", (list,), {})()   # the verdict of S18 where git cannot say what it once held
 
@@ -1241,8 +1258,11 @@ def read_workflows(repo):
                         commands, unread = [], 'its `working-directory` is not a path written out'
                     else:
                         commands, unread = plain_commands(step['run'], here)
+                    # What the run command of 053 is looked for in: it needs no directory that is written out.
+                    anywhere = plain_commands(step['run'], '.')[0] if here is None and not unread.startswith('its `shell`') \
+                        else commands
                     steps.append({'job': f'{name} step {n}', 'lost': _thrown_away(step) or lost,
-                                  'commands': commands, 'unread': unread})
+                                  'commands': commands, 'anywhere': anywhere, 'unread': unread})
         # PyYAML reads the bare key `on` as the boolean true.
         on = data['on'] if 'on' in data else data.get(True)
         out.append({'name': path.name, 'problem': None, 'on': on, 'steps': steps, 'unjudged': unjudged,
@@ -1325,10 +1345,15 @@ def step_runs(step, wanted, here):
     entry names from the project root `here`, and keeps its result (004/FR-002, FR-004 to
     FR-006, 014): on a plain line, as its last command. Otherwise how it holds the entry
     without counting, one phrase per way, or [] when it does not hold it where it was read."""
-    commands, k, why = step['commands'], len(wanted), []
+    commands, k = step['commands'], len(wanted)
     entry, named = _named(wanted[0][0], here) if k == 1 else (None, here)
-    for i in range(len(commands) - k + 1 if k else 0):
-        found = _held(commands, i, wanted, entry)
+    return _counted(step, [_held(commands, i, wanted, entry) for i in range(len(commands) - k + 1 if k else 0)], named)
+
+
+def _counted(step, founds, named):
+    """What `step_runs` says, from each place the step holds the command: (cut, directory), or None for no place."""
+    why = []
+    for found in founds:
         if found is None:
             continue
         sign, where = found
@@ -1343,6 +1368,26 @@ def step_runs(step, wanted, here):
         if how not in why:
             why.append(how)
     return why
+
+
+def _is_full_run(words, name):
+    """True when a command is the run command of 053 for the project: `python3 <path>/full_run.py --project <name>`,
+    with no option but its own."""
+    try:
+        words = [shlex.split(w)[0] for w in _without_assignments(words)]
+    except (ValueError, IndexError):
+        return False
+    if len(words) < 2 or not PYTHON.fullmatch(words[0]) or not words[1].replace('\\', '/').endswith(FULL_RUN):
+        return False
+    given = [w for w in words[2:] if w != '--again']
+    options = dict(zip(given[::2], given[1::2]))
+    return len(given) % 2 == 0 and set(options) <= {'--project', '--repo'} and options.get('--project') == name
+
+
+def full_run_counts(step, name):
+    """As `step_runs`, for the run command: it runs each entry from the project's root by itself, so the
+    directory of the step is not asked (004/FR-002 as 053 has it)."""
+    return _counted(step, [(cut, None) if _is_full_run(words, name) else None for words, cut, _ in step['anywhere']], None)
 
 
 def judge_ci(project, here, workflows):
@@ -1379,6 +1424,14 @@ def judge_ci(project, here, workflows):
             unjudged.append(f"{w['name']} job {job['job']} not judged (it calls {job['uses']}{', ' + why if why else ''})")
             unjudged_in.append(w['name'])
     missing, near, holding = [], [], set()
+    for w, via in readings if project.get('full_run') is True else []:
+        for step in w['steps']:
+            found = full_run_counts(step, project.get('name'))
+            if found is True:
+                return []
+            if found:
+                holding.add(id(step))
+            near += [f"{w['name']}{via} job {step['job']} has the run command of `full_run` {how}" for how in found]
     for entry, written in entries.items():
         wanted, held, holds = shell_commands(written), [], set()
         for w, via in readings:
@@ -1451,6 +1504,9 @@ def check_project(root, project, repo, others=(), workflows=None):
     gaps['S20'] = judge_history(root, project)
     gaps['S21'] = judge_business(root)
     gaps['S22'] = judge_schema(root, project, repo)
+    gaps['S23'] = judge_owed(root, len(others) > 1)
+    if gaps['S23'] is None:
+        del gaps['S23']             # no list, no line of output (056/SC-005)
     return gaps
 
 
@@ -1676,10 +1732,11 @@ def report(rules, gaps, listed, totals):
         found = gaps.get(rule)
         entry = listed.get(rule)
         if isinstance(found, Stale):
-            said(f'  STALE {rule} ({ABOUT[rule]}): {len(found.findings)} finding(s), which never count as a gap')
+            said(f'  {found.word} {rule} ({ABOUT[rule]}): {len(found.findings)} finding(s), which never count as a gap')
             for line in found.findings:
                 print(f'         {line}')
-            print(f'         run: {found.command}')
+            if found.command:
+                print(f'         run: {found.command}')
         elif found is NO_HISTORY:       # a debt entry stays: where the history is whole, it is judged
             print(f'  SKIP {rule} ({ABOUT[rule]}): git cannot be asked here (see the note)')
             totals['SKIP'] += 1
@@ -1872,7 +1929,8 @@ def _main(argv=None):
                       f'({seen}). If so, set it to true: S16 then applies')
         listed, _ = check_deviations(project.get('deviations'), DEVIATION_RULES, '')
         others = [r for r in map(root_of, projects) if r]
-        report(PROJECT_RULES, check_project(root, project, repo, others, workflows), listed, totals)
+        judged = check_project(root, project, repo, others, workflows)
+        report([r for r in PROJECT_RULES if r in judged], judged, listed, totals)
     counted = '' if NOTES == 0 else ', 1 note' if NOTES == 1 else f', {NOTES} notes'
     print(f"summary: {totals['PASS']} pass, {totals['GAP']} gap, {totals['DEBT']} debt, "
           f"{totals['SKIP']} skipped{counted}")
