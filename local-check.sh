@@ -2,6 +2,7 @@
 # What .github/workflows/tests.yml runs, on this machine: the suite with the Python found here,
 # then on Linux with Python 3.9 and 3.12 in containers, each on a fresh clone of the commit checked out.
 # Not covered: Windows with Python 3.9 and 3.12 unless that is the Python found here.
+# The suite runs in parts at the same time (tests/run_parallel.py); TEST_JOBS=N sets how many.
 # Needs git, python and Docker. Usage: sh local-check.sh, from the root of the repository.
 set -eu
 
@@ -26,9 +27,11 @@ status=0
   $python -m venv "$room/venv"
   if [ -x "$room/venv/bin/python" ]; then inner="$room/venv/bin/python"; else inner="$room/venv/Scripts/python.exe"; fi
   "$inner" -m pip install -q -r requirements-dev.txt
-  "$inner" -m pytest tests -q -p no:cacheprovider
+  record=""      # what each test file uses, for tools/affected.py; only where that is there and Python can follow it
+  [ -f tools/affected.py ] && "$inner" -c "import sys; sys.exit(sys.version_info < (3, 12))" && record="--record"
+  "$inner" tests/run_parallel.py $record
 } > "$room/log" 2>&1 || status=$?
-tail -n 3 "$room/log"
+if [ "$status" -eq 0 ]; then tail -n 3 "$room/log"; else tail -n 80 "$room/log"; fi
 rm -rf "$room"
 [ "$status" -eq 0 ] || failed="$failed here"
 
@@ -47,8 +50,8 @@ for version in 3.9 3.12; do
     pip install -q --root-user-action=ignore -r requirements-dev.txt
     $audit
     status=0
-    python -m pytest tests -q -p no:cacheprovider > /tmp/suite.log 2>&1 || status=\$?
-    tail -n 3 /tmp/suite.log
+    python tests/run_parallel.py > /tmp/suite.log 2>&1 || status=\$?
+    if [ \$status -eq 0 ]; then tail -n 3 /tmp/suite.log; else tail -n 80 /tmp/suite.log; fi
     exit \$status
   " || failed="$failed linux-$version"
 done

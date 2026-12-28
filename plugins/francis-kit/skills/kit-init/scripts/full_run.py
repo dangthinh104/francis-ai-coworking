@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Run every test entry of a project whose manifest has `full_run: true`, and record it on the tree (053).
+"""Run every test entry of a project, and record it on the tree (053). The release check asks about a project with
+`full_run: true`; the record of any other serves the report of change_report.py (058).
 
     full_run.py [--repo DIR] --project NAME [--again]
 
@@ -129,9 +130,9 @@ def full_run(folder, name, again):
     if shown:
         return no_record('nothing was started, since git shows changes the commit does not hold:', shown)
     commit, tree = kit_records.commit_and_tree(repo, 'HEAD')
-    project = next((p for p in kit_records.projects_on(repo, commit) if p.get('name') == name), None)
+    project = next((p for p in kit_records.projects_at(repo, commit) if p.get('name') == name), None)
     if project is None:
-        raise kit_records.Failed(f'the manifest of {commit} has no project {name!r} with `full_run: true`')
+        raise kit_records.Failed(f'the manifest of {commit} has no project {name!r}')
     entries, root = project.get('test'), repo / str(project.get('root'))
     if not (isinstance(entries, list) and entries and all(isinstance(e, str) and e.strip() for e in entries)
             and root.is_dir()):

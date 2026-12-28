@@ -478,9 +478,22 @@ def test_sc014_each_project_of_a_monorepo_has_its_own_line(tmp_path):
 
 @pytest.mark.private
 def test_sc015_the_gate_templates_and_check_names_do_not_change():
-    """030/SC-015."""
-    assert git(REPO, 'diff', '7092604', '--', 'plugins/francis-kit/skills/kit-init/templates/common/kit-gate.yml',
-               'plugins/francis-kit/skills/kit-init/templates/common/pre-push') == ''
+    """030/SC-015; of the hook all but the lines 059 put in, which print a report and refuse nothing."""
+    common = 'plugins/francis-kit/skills/kit-init/templates/common'
+    assert git(REPO, 'diff', '7092604', '--', f'{common}/kit-gate.yml') == ''
+    hook = (REPO / common / 'pre-push').read_text(encoding='utf-8')
+    start = hook.index('# What the change reaches, for the reader alone')
+    hook = hook[:start] + hook[hook.index('refuse "$status"\n', start):]
+    for new, old in (('pushed=\nbranch=\n', 'pushed=\n'),
+                     ("""      '' | *[!0]*)
+        pushed="$pushed $remote $sha"
+        case $remote in refs/heads/*) branch=yes ;; esac
+        ;;
+""", """      '' | *[!0]*) pushed="$pushed $remote $sha" ;;
+""")):
+        assert hook.count(new) == 1
+        hook = hook.replace(new, old)
+    assert hook.strip() == git(REPO, 'show', f'7092604:{common}/pre-push').strip()
     sys.path.insert(0, str(SCRIPTS))
     import kit_gate
     assert kit_gate.NAMES == ('doctor', 'roots', 'map', 'citations', 'lint', 'refs', 'index')

@@ -35,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit_owed  # noqa: E402
 import kit_programs  # noqa: E402
+import kit_reads  # noqa: E402
 import kit_schema  # noqa: E402
 import claude_md_audit  # noqa: E402
 import kit_spec  # noqa: E402
@@ -74,7 +75,7 @@ ABOUT = {
 NAMED_RULES = {'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S11', 'S18', 'S19'}   # a deviation must name what it covers
 NAMES_KEY = {'S18': 'names', 'S19': 'names'}       # what is named is not always a feature
 PROJECT_KEYS = {'name', 'root', 'setup', 'test', 'lint', 'ci_only', 'tracker', 'release', 'deviations', 'interface', 'audit',
-                'schema', 'rating', 'full_run', 'hotfix_deputy'}
+                'schema', 'rating', 'full_run', 'hotfix_deputy', 'reads', 'read_by_none'}
 COMMON = Path(__file__).resolve().parent.parent / 'templates' / 'common'
 BUSINESS_CHECK = Path(__file__).resolve().parents[2] / 'business-doc' / 'scripts' / 'business_check.py'
 SCHEMA_COMMAND = Path(__file__).resolve().parents[2] / 'map-project' / 'scripts' / 'schema_file.py'
@@ -467,6 +468,14 @@ def repo_deviation_rules(data, repo):
     return ['S14', 'S15'] + (['S02', 'S18'] if root_file_judged(data, repo) else [])
 
 
+def tracked_paths(repo):
+    """The files git tracks and the directories above them, or None where git cannot say."""
+    out = claude_md_audit.git(repo, 'ls-files', '-z')
+    if out is None or out.returncode != 0:
+        return None
+    return kit_reads.with_folders(n for n in out.stdout.split('\0') if n)
+
+
 def check_manifest(data, problem, repo):
     """S01 for the whole file."""
     if problem:
@@ -548,6 +557,8 @@ def check_manifest(data, problem, repo):
                 except re.error as exc:
                     gaps.append(f'{label}: tracker.id_pattern is not a valid regex: {exc}')
 
+        if 'reads' in p or 'read_by_none' in p:
+            gaps += [f'{label}: {m}' for m in kit_reads.problems(p, tracked_paths(repo))]
         if 'schema' in p:
             gaps += [f'{label}: {m}' for m in kit_schema.problems(p['schema'])]
         if 'rating' in p:

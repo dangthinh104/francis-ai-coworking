@@ -1,4 +1,5 @@
 """Specs 043 and 044 on real Docker: skipped, with the reason, where it cannot run a Linux container."""
+import contextlib
 import json
 import os
 import re
@@ -77,10 +78,47 @@ def command(repo):
                           encoding='utf-8', timeout=900)
 
 
-def there():
-    """What docker and the temporary directory hold."""
-    made = tuple(sorted(docker(*a).stdout.split()) for a in (('ps', '-aq'), ('volume', 'ls', '-q'), ('network', 'ls', '-q')))
-    return made, sorted(p.name for p in Path(tempfile.gettempdir()).glob('francis-kit-schema-*'))
+LABEL = 'francis-kit.schema'
+
+
+def there(*volumes):
+    """The containers of the kit, the volumes and the kit's temporary directories. Other programs of this machine make
+    containers at any time: theirs do not carry the label. The kit makes no network
+    and touches no volume by its name, which test_schema_file.py checks."""
+    found = {f'directory {p.name}' for p in Path(tempfile.gettempdir()).glob('francis-kit-schema-*')}
+    for kind, args in (('container', ('ps', '-aq', '--filter', f'label={LABEL}')), ('volume', ('volume', 'ls', '-q', *volumes))):
+        done = docker(*args)
+        assert done.returncode == 0, done.stderr
+        found |= {f'{kind} {name}' for name in done.stdout.split()}
+    return found
+
+
+def left(before):
+    """What was not there `before` and may be the kit's. A volume carries no label, so one that no container uses counts:
+    also one that another program made since and left behind. What goes by itself within two seconds does not."""
+    found = there('--filter', 'dangling=true') - before
+    if found:
+        time.sleep(2)
+        found &= there('--filter', 'dangling=true')
+    return sorted(found)
+
+
+@contextlib.contextmanager
+def a_container(*args):
+    """(its id, its volume) of a container that is made and never started."""
+    made = docker('create', *args, IMAGE)
+    assert made.returncode == 0, made.stderr
+    name = made.stdout.split()[-1]
+    volume = docker('inspect', '-f', '{{(index .Mounts 0).Name}}', name).stdout.strip()
+    try:
+        yield name, volume
+    finally:
+        docker('rm', '-f', '-v', name)
+        docker('volume', 'rm', '-f', volume)
+
+
+def is_there(container, volume):
+    return docker('inspect', container).returncode == 0 and docker('volume', 'inspect', volume).returncode == 0
 
 
 def built(repo):
@@ -135,7 +173,7 @@ def test_fr004_a_schema_whose_name_holds_a_dot_is_not_one_asked_for(tmp_path):
     commit(repo)
     done = command(repo)
     assert done.returncode == 1 and 'App.x.t is also "App.x"."t"' in done.stderr, done.stdout + done.stderr
-    assert there() == before
+    assert left(before) == []
 
 
 def test_sc003_migrate_reaches_the_database_and_nothing_else(tmp_path):
@@ -184,12 +222,24 @@ def test_sc004_same_bytes_and_a_clean_tree(tmp_path):
     assert 'is current' in again.stdout and git(repo, 'status', '--porcelain') == '', again.stdout
 
 
+def test_what_the_kit_leaves_is_told_from_what_others_make():
+    before = there()
+    with a_container() as others, a_container('--label', f'{LABEL}={int(time.time())}') as (container, volume):
+        assert left(before) == [f'container {container[:12]}']
+        docker('rm', '-f', container)       # without -v
+        assert left(before) == [f'volume {volume}'] and is_there(*others)
+    assert left(before) == [] and not is_there(*others)
+
+
 def test_sc007_nothing_is_left(tmp_path):
+    """043/FR-009: nor is what another program made taken away."""
     good, bad = scratch(tmp_path), scratch(tmp_path, 'exit 7', name='bad')
     command(good)           # fetches the images
     before = there()
-    assert command(good).returncode == 0 and there() == before
-    assert command(bad).returncode == 1 and there() == before
+    with a_container() as others:
+        assert command(good).returncode == 0 and left(before) == []
+        assert command(bad).returncode == 1 and left(before) == []
+        assert is_there(*others)
 
 
 def test_sc007_a_killed_run_is_cleaned_by_the_next_one_past_the_limit(tmp_path):
@@ -199,18 +249,19 @@ def test_sc007_a_killed_run_is_cleaned_by_the_next_one_past_the_limit(tmp_path):
     process = subprocess.Popen([sys.executable, str(COMMAND), '--repo', str(slow)], stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL)
     for _ in range(120):
-        if docker('ps', '-q', '--filter', 'label=francis-kit.schema', '--format', '{{.Command}}').stdout.count('\n') >= 2:
+        if docker('ps', '-q', '--filter', f'label={LABEL}', '--format', '{{.Command}}').stdout.count('\n') >= 2:
             break
         time.sleep(0.5)
     process.kill()
     process.wait()
-    assert there() != before
+    assert left(before) != []
     # A limit of one second makes the killed run an old one at once.
-    time.sleep(2)
     clean = (f'import sys; sys.path.insert(0, {str(COMMAND.parent)!r}); import schema_file as s; s.LIMIT = 1; '
              's.remove_killed(s.Run(s.kit_programs.find_program("docker")))')
-    assert subprocess.run([sys.executable, '-c', clean]).returncode == 0
-    assert there() == before
+    with a_container() as others:
+        time.sleep(2)
+        assert subprocess.run([sys.executable, '-c', clean]).returncode == 0
+        assert left(before) == [] and is_there(*others)
 
 
 def test_sc006_a_database_that_is_not_postgresql(tmp_path):
@@ -328,7 +379,7 @@ def test_044_sc003_same_bytes_failures_and_nothing_left(tmp_path, engine):
     first, before = (repo / FILE).read_bytes(), there()
     (repo / FILE).unlink()
     built(repo)
-    assert (repo / FILE).read_bytes() == first and there() == before
+    assert (repo / FILE).read_bytes() == first and left(before) == []
     wrong = [f'{ON[engine][2]}; exit 3', 'true']
     if engine == 'sqlite':
         wrong += [RUN_SQLITE.replace("os.environ['SQLITE_DATABASE']", "'database.sqlite'"), 'rm "$SQLITE_DATABASE"']
@@ -339,7 +390,7 @@ def test_044_sc003_same_bytes_failures_and_nothing_left(tmp_path, engine):
         done = command(bad)
         assert done.returncode == 1 and (bad / FILE).read_bytes() == first, (migrate, done.stdout + done.stderr)
         assert ('exit 3' if number == 0 else 'left no table') in done.stderr, done.stderr
-    assert there() == before
+    assert left(before) == []
 
 
 @pytest.mark.parametrize('engine, image, named', [

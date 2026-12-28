@@ -1,6 +1,7 @@
 """The records of full runs (053): git notes on the tree, on a ref of the kit's own, shared through `origin`.
 
-Shared by the run command (full_run.py) and the release check (release_check.py). A note holds one record a
+Shared by the run command (full_run.py), the release check (release_check.py) and the report on a change
+(change_report.py). A note holds one record a
 line, as JSON. The ref only grows: it is merged line by line and pushed without force.
 """
 import contextlib
@@ -49,7 +50,7 @@ def run_git(repo, *args, given=None, env=None, together=False):
             return subprocess.CompletedProcess(args, code, said.read(), b'')
     return subprocess.run([kit_programs.git(), *args], cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           env={**os.environ, **env} if env else None,
-                          **({'stdin': subprocess.DEVNULL} if given is None else {'input': given.encode('utf-8')}))
+                          **({'stdin': subprocess.DEVNULL} if given is None else {'input': given.encode('utf-8', 'surrogateescape')}))
 
 
 def why(done):
@@ -83,9 +84,9 @@ def commit_and_tree(repo, name):
     return commit, git(repo, 'rev-parse', '--verify', commit + '^{tree}').strip()
 
 
-def projects_on(repo, commit):
-    """The projects with `full_run: true` in the manifest the commit holds, or Failed. A record names its project,
-    so two of one name would share it."""
+def projects_at(repo, commit):
+    """The projects in the manifest the commit holds, or Failed. A record names its project, so two of one name
+    would share it."""
     data, problem = kit_schema.manifest_at(repo, commit)
     if problem:
         raise Failed(problem)
@@ -93,7 +94,12 @@ def projects_on(repo, commit):
     twice = next((n for n in names if names.count(n) > 1), None)
     if twice is not None:
         raise Failed(f'the manifest has two projects named {twice!r}, which S01 (the manifest) reports')
-    return [p for p in kit_schema.projects_of(data) if p.get('full_run') is True]
+    return kit_schema.projects_of(data)
+
+
+def projects_on(repo, commit):
+    """Those with `full_run: true`, which the release check asks about."""
+    return [p for p in projects_at(repo, commit) if p.get('full_run') is True]
 
 
 def tip(repo, ref):
@@ -130,7 +136,12 @@ def fetch(repo, folder):
     """Fetch the records of the remote into `folder` and give their ref there, which the remote may not have yet.
     A pattern fetches nothing without failing; the empty `--refmap` keeps a person's own refspec from writing
     the remote's ref over the local one."""
-    command = [kit_programs.git(), 'fetch', '-q', '--no-tags', '--no-recurse-submodules', '--refmap=', 'origin',
+    version = re.search(r'(\d+)\.(\d+)', git(repo, 'version'))
+    # FETCH_HEAD stays the person's, no housekeeping starts, and a partial clone gets the records whole. An older git
+    # does not know the options.
+    apart = ['--no-write-fetch-head', '--no-filter'] if tuple(map(int, version.groups())) >= (2, 29) else []
+    command = [kit_programs.git(), '-c', 'maintenance.auto=false', '-c', 'gc.auto=0', 'fetch', '-q', '--no-tags',
+               *apart, '--no-recurse-submodules', '--refmap=', 'origin',
                f'{FOLDER}/*:{folder}/*']
     with tempfile.TemporaryFile() as said:      # a pipe would wait for what git started, after git was stopped
         process = subprocess.Popen(command, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=said)
@@ -252,6 +263,33 @@ def records_of(repo, ref, tree):
             except (ValueError, RecursionError):
                 bad += 1
     return sorted(found, key=lambda r: r['time'], reverse=True), bad
+
+
+def every_record(repo, ref):
+    """{tree: its records} of the whole ref, or Failed. A line that is no record is left out, and so is a note this
+    clone does not hold."""
+    if tip(repo, ref) is None:
+        return {}
+    notes = [line.split() for line in git(repo, 'notes', f'--ref={ref}', 'list').splitlines()]
+    for env in None, {'GIT_NO_LAZY_FETCH': '1'}:        # a note that cannot be fetched does not cost the others
+        done = run_git(repo, 'cat-file', '--batch', given=''.join(f'{blob}\n' for blob, _ in notes), env=env)
+        if done.returncode == 0:
+            break
+    else:
+        raise Failed(why(done))
+    found, at = {}, 0
+    for _, tree in notes:
+        end = done.stdout.index(b'\n', at)
+        if done.stdout[at:end].endswith(b' missing'):
+            at = end + 1
+            continue
+        size = int(done.stdout[at:end].split()[2])
+        for line in done.stdout[end + 1:end + 1 + size].decode('utf-8', 'surrogateescape').split('\n'):
+            if line.strip():
+                with contextlib.suppress(ValueError, RecursionError):
+                    found.setdefault(tree, []).append(parsed(line, tree))
+        at = end + size + 2
+    return found
 
 
 def passed(record):

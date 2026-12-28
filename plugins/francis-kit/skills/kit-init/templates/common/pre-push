@@ -14,12 +14,16 @@ by_git=
 # One line per ref pushed: <ref> <sha> <remote ref> <remote sha>; a sha of zeros deletes the remote ref.
 sent=
 pushed=
+branch=
 if [ ! -t 0 ]; then
   while read -r ref sha remote remote_sha || [ -n "$ref" ]; do
     [ -n "$ref" ] || continue
     sent=yes
     case $sha in
-      '' | *[!0]*) pushed="$pushed $remote $sha" ;;
+      '' | *[!0]*)
+        pushed="$pushed $remote $sha"
+        case $remote in refs/heads/*) branch=yes ;; esac
+        ;;
     esac
   done
 fi
@@ -128,5 +132,9 @@ else
     shift 2
   done
   [ -n "$among" ] || printf '%s\n' 'kit-gate: the commit judged is not among the commits pushed'
+fi
+# What the change reaches, for the reader alone: it refuses nothing, and it ends by itself after 10 seconds.
+if [ -n "$branch" ] && [ "$status" = 0 ]; then
+  "$python" "$kit/plugins/francis-kit/skills/kit-init/scripts/change_report.py" --repo . --at-a-push </dev/null >&2
 fi
 refuse "$status"
