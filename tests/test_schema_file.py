@@ -119,6 +119,13 @@ def s22(repo):
     return [l.strip() for l in doctor(repo).stdout.splitlines() if l.split()[1:2] == ['S22']]
 
 
+def labelled(made):
+    """043/FR-009: every container carries the time and the id of one run, by which it is found again."""
+    given = [[c[i + 1] for i, a in enumerate(c) if a == '--label'] for c in made]
+    assert all([part.split('=')[0] for part in g] == ['francis-kit.schema', 'francis-kit.schema.run'] for g in given), given
+    assert len({tuple(g) for g in given}) == 1, given
+
+
 def copied(fake):
     with tarfile.open(fake.state / 'copied.tar') as tar:
         return {m.name: (tar.extractfile(m).read() if m.isfile() else m.linkname) for m in tar.getmembers()}
@@ -178,6 +185,8 @@ def test_fr003_no_container_has_a_network_of_its_own(repo, fake):
     assert len(made) == 4
     networks = [c[c.index('--network') + 1] for c in made]
     assert networks[:2] == ['none', 'none'] and all(n.startswith('container:') for n in networks[2:])
+    labelled(made)
+    assert not fake.calls('network') and not fake.calls('volume')
     assert not any(a in ('-p', '-P', '--publish', '--add-host', '-v', '--mount') for c in made for a in c[:c.index('sh')
                    if 'sh' in c else len(c)])
 
@@ -561,6 +570,8 @@ def test_044_migrate_sees_the_variables_of_the_engine(repo, fake, engine):
     made = fake.calls('run') + fake.calls('create')
     networks = [c[c.index('--network') + 1] for c in made]
     assert all(n == 'none' or n.startswith('container:') for n in networks)
+    labelled(made)
+    assert not fake.calls('network') and not fake.calls('volume')
     if engine == 'sqlite':
         assert len(made) == 2 and set(networks) == {'none'}
         assert create[create.index('-v') + 1].startswith('/') and ':' not in create[create.index('-v') + 1]

@@ -80,7 +80,7 @@ def link(path, target):
 def pytest_sessionfinish(session, exitstatus):
     """A run that skipped more than it ran proved little: it must not read as green."""
     reporter = session.config.pluginmanager.get_plugin('terminalreporter')
-    if reporter is None or exitstatus != 0:
+    if reporter is None or exitstatus != 0 or getattr(session.config, 'kit_part', False):     # run_parallel.py adds up
         return
     skipped, passed = len(reporter.stats.get('skipped', [])), len(reporter.stats.get('passed', []))
     if skipped > passed and skipped + passed > 20:      # a hand-picked `-k` of one skipped test is not a run

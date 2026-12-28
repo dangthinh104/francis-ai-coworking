@@ -298,8 +298,11 @@ def test_sc007_two_projects_and_one_without_a_record(tmp_path):
     assert run(repo, name='desk')[0] == 0
     code, out = check(repo)
     assert code == 0 and 'desk: passed' in out
-    code, out = run(repo, name='old')
-    assert code == 2 and 'full_run' in out and ran(repo) == 2
+    assert run(repo, name='old')[0] == 0 and ran(repo) == 3          # recorded (058), and not asked about
+    code, out = check(repo)
+    assert code == 0 and 'old' not in out
+    code, out = run(repo, name='none')
+    assert code == 2 and "no project 'none'" in out and ran(repo) == 3
 
 
 def test_no_project_is_on(tmp_path):
@@ -506,8 +509,9 @@ def test_a_remote_that_does_not_answer_could_not_be_read(fixture, monkeypatch):
     assert time.monotonic() - began < 15
 
 
-def test_a_push_refused_while_another_one_holds_the_ref_is_tried_again(fixture, tmp_path):
+def test_a_push_refused_while_another_one_holds_the_ref_is_tried_again(fixture, tmp_path, monkeypatch):
     """053/FR-004: the other writer is not first yet, so the records of the remote still look the same."""
+    monkeypatch.setattr(kit_records.random, 'random', lambda: 0.7)      # eight short pauses are over before the 3 seconds are
     remote, held = tmp_path / 'remote.git', tmp_path / 'held.txt'
     hook = remote / 'hooks' / 'reference-transaction'
     hook.parent.mkdir(exist_ok=True)

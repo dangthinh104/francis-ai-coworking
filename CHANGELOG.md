@@ -4,6 +4,23 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.31.0
+
+New:
+- **A report on a change.** `change_report.py` says for each `test` entry of a project whether it already passed on this content (`passed`), whether the change reaches it (`not reached` where it does not), or whether it is to run (`to run`), and which features the change reaches. It works in any language: it reads git, the manifest and the records of `full_run.py`, and starts no test. `passed` comes only from such a record, never from an ordinary test run. Run by hand it first fetches the records from `origin`; `--offline` leaves that out. It is a report and no reason to leave a test out: every entry still runs where it ran before. The page is `references/full-run.md`, "The report on a change".
+  - What an entry reads stands in a new key of the project, `reads`, which lists paths for each `test` entry. Start with this key alone. A file that no item names counts for every entry, which costs a run and makes no answer wrong. An item has to list every path its entry reads: one that is missing there and stands in another item makes the answer wrong.
+  - A second key, `read_by_none`, holds the paths no entry reads. Once a test begins to read one of them, the answer for its entry can be wrong, so put a path there only after a search of the tests. Beside `passed` and `not reached` the report names the first five files it left out because of each key, and gives the number of the others; its short form gives the numbers only.
+- **The `pre-push` hook prints the short form of that report** on a push of a branch that the gate lets through, in a repository where a project has one of the two keys. It speaks of the files checked out, not of the commits pushed: on a push of another branch than the one checked out, it does not describe that push. The hook refuses nothing because of it. This report asks no remote, and is stopped after 10 seconds. A pass stands there with its time and its system.
+
+Changed:
+- **`full_run.py` runs for every project**, also one without `full_run: true`, which it refused before. It records the run and shares the record through `origin` in the same way. `release_check.py` still asks only about a project with `full_run: true`, and S19 counts a CI step that runs `full_run.py` only there: in any other project keep the plain test step.
+
+No gate turns red when you move. The keys `reads` and `read_by_none` are unknown to an older kit, whose gate fails on them (S01). Write your gate again from this version first, then add them to the project's entry.
+
+Once a project has the keys, S01 also fails when git no longer tracks a path in them, or when a `test` entry is reworded and its item is not. Change the key in the same commit.
+
+The workflow template is the one of 0.18.0 except its pin lines. The `pre-push` template has changed: a project whose gate is the hook gets the report only after it writes its gate again.
+
 ## 0.30.1
 
 There is no 0.30.0 here: a review of it found faults in the new scripts, which this version does not have.
