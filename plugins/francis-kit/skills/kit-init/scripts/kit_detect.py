@@ -583,11 +583,14 @@ def main(argv=None):
     pushes = push_workflows(repo, warnings)
     found = workflows(repo, {p['workflow']: p for p in pushes})
     managers = hook_manager(repo)
+    found_commands = commands(root)
+    if not found_commands['test'] and git(root, 'ls-files', '--', '.'):
+        warnings.append(f'no command of tests was found under the project root `{args.project_root}`: ask for it by name')
     readings = {
         'name': root.name,
         'profile': detect_profile(root),
         'sub_projects': sub_projects(root),
-        'commands': commands(root),
+        'commands': found_commands,
         'default_branch': default_branch,
         'push_workflows': pushes,
         'runners': runners(repo, warnings),

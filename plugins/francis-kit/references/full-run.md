@@ -17,15 +17,16 @@ It runs every `test` entry of the project with `sh` from the project's root, tho
 The record is a git note on the tree of `HEAD`, on the ref `refs/notes/francis-kit/full-run`. Two commits with the same content have the same tree, so a record made on a branch holds for its merge into a target that had not moved. It holds the project, the tree, the commit, each entry with its exit status and the version of its program, the duration, the system, the time, the writer and the address of the CI run.
 
 - Commit first. A changed file, or an untracked one that is not ignored, stops the run before the first entry. One that appears during the run, a `HEAD` that moved and a run that was stopped leave no record.
+- A manifest in which S01 reports a gap, also in another project, starts no entry: an entry it names may exit 0 when its tests fail. The folder of each project has to be there, so a sparse checkout that leaves one out is such a gap.
 - Where the tree has a record that passed, the command names it and runs nothing. `--again` runs it all the same.
-- The record is shared through `origin`, and the records of others are kept. Where that fails the command says so and exits 1; run it again to share the record, nothing is run a second time where it passed. The push runs the project's `pre-push` hook as any push does, and a hook that refuses it leaves the record unshared, with all that git and the hook said shown; a push the remote refused without naming a hook or a rule is tried again, up to eight times, and the hook runs each time; the run command does nothing when that hook calls it. Without a remote `origin` the record stays in the repository.
+- The record is shared through `origin`, and the records of others are kept. Where that fails the command says so and exits 1; run it again without `--again` to share the record, nothing is run a second time where it passed. The push runs the project's `pre-push` hook as any push does, and a hook that refuses it leaves the record unshared, with all that git and the hook said shown; a push the remote refused without naming a hook or a rule is tried again, up to eight times, and the hook runs each time; the run command does nothing when that hook calls it with the environment the hook was given. Without a remote `origin` the record stays in the repository.
 - The version reads `not read` where the program gives none, and where it is a script git tracks in the project, which might run the tests when asked.
 - What git does not show, the run cannot see: a file marked `skip-worktree` or `assume-unchanged`, an ignored file, a submodule that was never checked out. Where the root of a project is itself a submodule, the release check does not see its `docs/OWED.md`.
 - An entry that leaves a program running in the background is recorded when the entry itself ends. A run that is stopped may leave the program of its entry running.
 
 ## The release check
 
-It fetches the records from `origin` and says for each project that is on `passed`, `failed`, `no record` or `could not read`, with the records below it. The same tree with a record that failed and one that passed is `passed`, and the failed one is shown too. It exits 0 only when at least one project is on and each that is on is `passed`, and no open line of `proof`, or text that is not in the form of the list, under `## Closed` too, stands in the project's `docs/OWED.md` as the commit holds it (`STANDARD.md`, "What is owed"). It names each such line.
+It fetches the records from `origin` and says for each project that is on `passed`, `failed`, `no record` or `could not read`, with the records below it. The same tree with a record that failed and one that passed is `passed`, and the failed one is shown too. It exits 0 only when at least one project is on and each that is on is `passed`, and no open line of `proof`, no closed one without its part `closed`, and no text that is not in the form of the list, under `## Closed` too, stands in the project's `docs/OWED.md` as the commit holds it (`STANDARD.md`, "What is owed"). It names each such line.
 
 Ask it about the commit before the release (`flow`, stage 6). A remote that does not answer within two minutes gives `could not read`. The check stops nothing by itself: the project decides what waits for its exit status.
 
@@ -84,8 +85,11 @@ steps:
       # repository, ref and, where it has one, token: as the step of kit-gate.yml that checks out the kit
       path: kit
   # Python with PyYAML, and what the project's tests need
-  - run: python3 ../kit/plugins/francis-kit/skills/kit-init/scripts/full_run.py --project <name>
+  - run: python3 ../kit/plugins/francis-kit/skills/kit-init/scripts/full_run.py --project <name> --again
     working-directory: project
 ```
 
-Such a step, on pull requests to `release.pr_target`, also counts on S19 (tests run on pull requests) for every entry of the project. The rule reads it as `python3` or `python`, the path, `--project <name>` and nothing else but `--repo <directory>` and `--again`.
+Such a step, on pull requests to `release.pr_target`, also counts on S19 (tests run on pull requests) for every entry of the project. The rule reads it as `python3` or `python`, the path, `--project <name>`, `--again` and nothing else but `--repo <directory>`.
+
+- Without `--again` a step that finds a record that passed starts no test, and whoever can push can have written that record. So S19 does not count a step without it.
+- Where a run in CI fails on a tree that also has a record that passed, the release check still answers `passed`, and shows the failure below it only where that run could share its record. Look at a red run in CI before the release.

@@ -36,6 +36,7 @@ class Line:
         if self.kind is None:
             return ['the form of a line or a part (STANDARD.md, "What is owed")']
         needed = ['why', 'who', 'written', 'closes'] + ['project'] * several + ['due'] * (self.kind == 'work')
+        needed += ['closed'] * self.closed
         return (['what is owed'] if not self.owed.strip() else []) \
             + [n for n in needed if not (self.day(n) if n in ('written', 'due') else self.fields.get(n, '').strip())]
 
@@ -43,8 +44,9 @@ class Line:
         return not self.closed and self.day('due') is not None and self.day('due') < today
 
     def holds(self):
-        """True where the line holds an ordinary release back (056, under Modified)."""
-        return self.kind is None or (self.kind == 'proof' and not self.closed)
+        """True where the line holds an ordinary release back (053/FR-009): `closes` was written when the line was
+        opened, so a closed proof says under `closed` what closed it."""
+        return self.kind is None or (self.kind == 'proof' and not (self.closed and self.fields.get('closed', '').strip()))
 
     def named(self, file=FILE):
         return f"{file}:{self.at} {self.kind + ': ' if self.kind else ''}{self.owed}"

@@ -18,7 +18,8 @@ line is a tic.
 
 A heuristic for ranking files and comparing before with after. It cannot tell
 whether a sentence sounds natural; a person who speaks the language reads a
-sample. A file it could not parse is reported, not skipped silently.
+sample. A file it could not parse is reported, not skipped silently, and so is the number of
+files with another ending.
 Exit 0; 1 with --strict when anything is flagged; 2 when no string was found.
 """
 import argparse
@@ -26,6 +27,7 @@ import json
 import re
 import sys
 import unicodedata
+from collections import Counter
 from pathlib import Path
 
 STOCK = [
@@ -124,13 +126,16 @@ def flags(key: str, value: str, display=()):
 
 
 def collect(paths):
-    files = []
+    """(the files it reads, how many it does not, by ending)."""
+    files, unread, seen = [], Counter(), set()
     for p in paths:
-        if p.is_dir():
-            files += sorted(f for f in p.rglob('*') if f.suffix in EXT and f.is_file())
-        elif p.is_file() and p.suffix in EXT:
-            files.append(p)
-    return files
+        for f in sorted(p.rglob('*')) if p.is_dir() else [p]:
+            if f.is_file() and f.suffix in EXT:
+                files.append(f)
+            elif f.is_file() and f.resolve() not in seen:
+                seen.add(f.resolve())
+                unread[f.suffix or 'without an ending'] += 1
+    return files, unread
 
 
 def main(argv=None):
@@ -142,7 +147,7 @@ def main(argv=None):
                          'tone rules are not applied; repeatable')
     args = ap.parse_args(argv)
     total = flagged = tics = 0
-    files = collect(args.paths)
+    files, unread = collect(args.paths)
     for f in files:
         pairs = strings(f)
         if pairs is None:
@@ -158,6 +163,8 @@ def main(argv=None):
                 print(f'  {",".join(found):<15} {key}: {value[:90]}')
             if len(rows) > 25:
                 print(f'  ... and {len(rows) - 25} more')
+    if unread:
+        print('not read: ' + ', '.join(f'{n} {ending}' for ending, n in sorted(unread.items(), key=lambda u: (-u[1], u[0]))))
     if not total:
         print('no string found')
         return 2

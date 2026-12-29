@@ -7,7 +7,8 @@ The records are fetched from `origin`, or read in this repository where there is
 `full_run: true` in the manifest of COMMIT one line gives `passed`, `failed`, `no record` or `could not read`,
 and the lines below it show the records of the same content (full_run.py writes them).
 
-An open line of `proof` in the project's `docs/OWED.md`, as COMMIT holds it, or a text that is not in the form of the
+An open line of `proof` in the project's `docs/OWED.md`, as COMMIT holds it, a closed one that does not say under
+`closed` what closed it, or a text that is not in the form of the
 list holds the release (056) and is named.
 
 Exit status: 0 at least one project is on, each that is on is `passed` and no line holds the release; 1 otherwise; 2 when the commit or its
@@ -74,7 +75,8 @@ def check(folder, name):
             print('\n'.join(kit_records.described(record)))
         for name, line in holding(repo, commit, project):
             held = True
-            print(f'  holds the release: {line.named(name)}' + ('' if line.kind else '; lacks ' + ', '.join(line.lacks(False))))
+            lacks = ['closed'] if line.kind and line.closed else [] if line.kind else line.lacks(False)
+            print(f'  holds the release: {line.named(name)}' + (f"; lacks {', '.join(lacks)}" if lacks else ''))
     return 0 if all(words == 'passed' for words in said) and not held else 1
 
 

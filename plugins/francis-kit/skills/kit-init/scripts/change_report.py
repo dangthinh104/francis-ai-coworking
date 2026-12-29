@@ -452,8 +452,7 @@ def report(folder, base=None, offline=False, short=False):
         for name, change in changes.items():
             lines += feature_lines(repo, now, change, list(dict.fromkeys(r for r, b in zip(roots, bases) if b == name)),
                                    list(dict.fromkeys(roots)), against[name], short)
-    if not short:
-        lines.append('This only reports: it is no reason to leave a test out.')
+    lines.append('This only reports: it is no reason to leave a test out.')
     print('\n'.join(lines))
 
 
