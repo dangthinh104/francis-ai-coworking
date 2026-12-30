@@ -178,7 +178,10 @@ def run(jobs, files, record):
                         print(f'== {name}, tests {first + 1} to {last}: exit {code}\n'
                               + log.read_text(encoding='utf-8', errors='replace')[-6000:], flush=True)
                 remove(base)
-                remove(Path(str(out) + '.tmp'))
+                # The bash of git on Windows takes /tmp from the first of its processes alive, which can belong to another part:
+                # with that folder gone every later one prints a warning. It goes with `room` at the end.
+                if os.name != 'nt':
+                    remove(Path(str(out) + '.tmp'))
 
         threads = [threading.Thread(target=work, args=(i,)) for i in range(jobs)]
         for thread in threads:
