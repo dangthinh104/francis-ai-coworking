@@ -64,10 +64,14 @@ def run_part(out, first, last, args):
 
 
 def remove(folder):
-    def again(function, path, _):       # git writes its objects read-only, which Windows does not delete
+    def again(function, path, _):
         try:
-            os.chmod(path, stat.S_IWRITE)
-            function(path)
+            if function in (os.unlink, os.remove, os.rmdir):    # git writes its objects read-only, which Windows does not delete
+                os.chmod(path, stat.S_IWRITE)
+                function(path)
+            elif os.path.isdir(path) and not os.path.islink(path):      # a folder a test left closed
+                os.chmod(path, stat.S_IRWXU)
+                shutil.rmtree(path, ignore_errors=True)
         except OSError:
             pass
     shutil.rmtree(folder, onerror=again)
