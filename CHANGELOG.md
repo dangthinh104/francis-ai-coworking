@@ -4,6 +4,36 @@ What changes for a project that uses the kit, newest first. Each version says wh
 
 A project moves to a version by writing its gate again with that version's scaffold: `kit_scaffold.py --repo . --gate`. Until it does, the doctor reports S14 as a gap. Tags in this repository never move: a fix is a new version.
 
+## 0.32.0
+
+New:
+- **`spec_refs.py` says what it did not read.** `--report` and `--check` name the first five tracked files, other than Markdown and the specs, that cite a requirement and were not read, and give their number. This stops nothing. The script also reads 18 endings more: `.mjs`, `.cjs`, `.mts`, `.cts`, `.kts`, `.xml`, `.svelte`, `.swift`, `.dart`, `.scala`, `.ps1`, `.gradle`, `.tf`, `.c`, `.h`, `.cpp`, `.css` and `.scss`. `--fix` rewrites nothing in them.
+- **A project adds its own files** by a new key of its entry in `.claude/kit.yml`, `scan`. `code_also` lists patterns of files the script is to read, `tests_also` patterns of files it is to take for tests, for example `app/src/androidTest/**`.
+- **"A finding that looks wrong"**, a section of `STANDARD.md`: when to correct the project, when the key, and what to do where the script itself is wrong. Its copy is not edited.
+- `copy_audit.py` says how many files it did not read, by ending, and `kit_detect.py` warns where it finds no command of tests.
+
+Changed:
+- In a project with `full_run: true`, S19 counts a CI step that runs `full_run.py` only with `--again`. Without it the step starts no test where a record passed, and such a record can be written by hand.
+- `full_run.py` starts nothing where S01 reports a gap in the manifest, and exits 2. Without `--again` a content that already has a record that passed is still answered from that record first.
+- `spec_refs.py` reads `.claude/kit.yml` where there is one, so it needs PyYAML there, and exits 2 where the file cannot be read.
+- A closed line of `proof` in `docs/OWED.md` holds the release until its new part `closed` says what closed it. The doctor names every closed line without that part, as a note.
+- The report at a push ends by saying that it is no reason to leave a test out.
+
+Fixed:
+- A record without the address of a CI run no longer stops the release check with an error nobody can read.
+- With `FRANCIS_KIT_SHARING` set by hand `full_run.py` exits with an error and no longer with 0.
+- The report on a change reads the records a partial clone holds with git 2.39 too.
+
+What can turn a gate red when you move:
+- **Files read for the first time.** They can raise `contested`, `undefined` or `ignored_files` above your baseline, or show a `dead` citation. Correct the citations, or record the rise with `spec_refs.py --write-baseline --allow-rise` and say why in the pull request. A `dead` citation is always corrected.
+- **S19, with `full_run: true` only.** Add `--again` to the CI step.
+- **The release check, with `full_run: true` only.** Add the part `closed` to each line of `proof` that already stands under `## Closed` in `docs/OWED.md`.
+- **A CI step that runs `full_run.py`.** It fails where S01 reports a gap in any project of the manifest. A sparse checkout that leaves out the folder of a project is such a gap: check out all of them.
+
+The gate templates are those of 0.31.0 except their pin lines.
+
+An older kit reports `scan` as an unknown key (S01). Write your gate again from this version first, then add the key.
+
 ## 0.31.0
 
 New:

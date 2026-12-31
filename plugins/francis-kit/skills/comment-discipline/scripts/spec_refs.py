@@ -28,6 +28,10 @@ feature declares every id on the line, and the file is plain UTF-8 and not a sym
 the citation text and nothing else. `FR-063-003` is rewritten only with --dashed,
 because the same shape can be a range.
 
+What it reads: tracked files whose ending is in SOURCE_EXT, outside the folders of SKIP_PARTS, and what the project
+adds by the key `scan` of .claude/kit.yml (`code_also`, `tests_also`). --fix rewrites only files of the endings in
+FIXABLE_EXT. --report and --check name the files that cite a requirement and were not read.
+
 Exit 0 clean or no worse than the baseline; 1 under --check when worse or any
 `dead`; 2 nothing could be judged.
 """
@@ -46,6 +50,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit-init' / 'scripts'))
 import kit_programs  # noqa: E402
+import kit_scan  # noqa: E402
 import kit_spec  # noqa: E402
 
 ID = kit_spec.ID
@@ -63,13 +68,19 @@ HEREDOC = re.compile(r'<<<[ \t]*[\'"]?(\w+)[\'"]?')
 # Shell and Ruby: `<<EOF`, `<<-EOF`, `<<~EOF`, `<<'EOF'`. `<<<` there is a here-string, one line.
 SH_HEREDOC = re.compile(r'(?<!<)<<[-~]?[ \t]*[\'"]?([A-Za-z_]\w*)[\'"]?')
 
-SOURCE_EXT = {'.py', '.php', '.go', '.ts', '.tsx', '.js', '.jsx', '.vue', '.rb', '.java', '.kt',
-              '.cs', '.rs', '.sh', '.sql', '.yml', '.yaml'}
+# The endings whose comments --fix can tell from their text.
+FIXABLE_EXT = {'.py', '.php', '.go', '.ts', '.tsx', '.js', '.jsx', '.vue', '.rb', '.java', '.kt',
+               '.cs', '.rs', '.sh', '.sql', '.yml', '.yaml'}
+SOURCE_EXT = FIXABLE_EXT | {'.mjs', '.cjs', '.mts', '.cts', '.kts', '.xml', '.svelte', '.swift', '.dart', '.scala', '.ps1',
+                            '.gradle', '.tf', '.c', '.h', '.cpp', '.css', '.scss'}
 HASH_EXT = {'.sh', '.yml', '.yaml', '.php', '.rb'}
 SKIP_PARTS = {'node_modules', 'vendor', '.git', 'specs', '.specify', 'docs', 'dist', 'build'}
 TEST_PATH = re.compile(r'(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]*$|[._-](test|spec)\.[a-z]+$|Test\.php$', re.I)
 PRAGMA = 'spec-refs: ignore'
 PRAGMA_WINDOW = 40
+OWN_SPECS = ('specs', '.specify')       # the specs themselves, whatever the key says
+SHOWN_UNREAD = 5
+WRONG = 'If a finding looks wrong: STANDARD.md of the kit, "A finding that looks wrong"'
 COUNTED = ('contested', 'undefined', 'ignored_files')
 RESOLVED = ('ok', 'legacy', 'unique')
 
@@ -114,16 +125,87 @@ def tracked(repo: Path, root: Path):
         yield repo / name
 
 
-def wanted(path: Path, root: Path):
+def by_the_lists(rel: Path, endings):
+    return rel.suffix.lower() in endings and not SKIP_PARTS & set(rel.parts[:-1])
+
+
+def wanted(path: Path, root: Path, also=frozenset()):
+    """The path from the root of a file that is read, or None. `also`: the files the project's key adds."""
     try:
         rel = path.relative_to(root)
     except ValueError:
         return None
-    if path.suffix.lower() not in SOURCE_EXT or SKIP_PARTS & set(rel.parts[:-1]):
+    if not by_the_lists(rel, SOURCE_EXT) and (rel.as_posix() not in also or rel.parts[0] in OWN_SPECS):
         return None
     if path.is_symlink() or not path.is_file():
         return None
     return rel.as_posix()
+
+
+def from_the_top(repo: Path, root: Path):
+    """(the git root, the way from there to `root`), or (None, '') where git has none or `root` is not below it.
+    What is asked of git below runs at that root: a hook may have GIT_DIR set, and git then takes the folder it runs
+    in for the top."""
+    out = subprocess.run([kit_programs.git(), '-C', str(repo), 'rev-parse', '--show-toplevel'],
+                         capture_output=True, text=True, encoding='utf-8', errors='replace')
+    top = Path(out.stdout.rstrip('\n')).resolve()
+    if out.returncode or not root.is_relative_to(top):
+        return None, ''
+    return top, '' if root == top else root.relative_to(top).as_posix() + '/'
+
+
+def added(repo: Path, root: Path, others=False):
+    """({list of the key: the files it adds, from the root}, the patterns that match no tracked file) (062/FR-002).
+    `others`: also files git does not track yet."""
+    files, idle = {name: set() for name in kit_scan.LISTS}, []
+    top, way = from_the_top(repo, root)
+    if top is None:
+        return files, idle
+    lists, why = kit_scan.of(top, root)
+    if why:
+        raise Unusable(f'the key `scan` cannot be read: {why}')
+    literal = re.sub(r'[*?\[]', r'[\g<0>]', way.replace('\\', '\\\\'))
+    for name in kit_scan.LISTS:
+        for pattern in lists.get(name, []):
+            out = subprocess.run([kit_programs.git(), '-C', str(top), 'ls-files', '-z', '--cached',
+                                  *(['--others', '--exclude-standard'] if others else []), '--', f':(glob){literal}{pattern}'],
+                                 capture_output=True, text=True, encoding='utf-8', errors='replace')
+            if out.returncode:
+                raise Unusable(f'the key `scan` cannot be read: git does not take the pattern {pattern!r}')
+            hit = {n[len(way):] for n in out.stdout.split('\0') if n}
+            files[name] |= hit
+            if not hit:
+                idle.append(pattern)
+    return files, idle
+
+
+def say_idle(patterns):
+    for pattern in patterns:
+        print(f'NOTE `scan` in .claude/kit.yml: git tracks no file at {pattern!r}')
+
+
+def unread(repo: Path, root: Path, features, also):
+    """The tracked files that cite a requirement and are not read (062/FR-004), those with a NUL byte passed over."""
+    top, way = from_the_top(repo, root)
+    if top is None:
+        return []
+    out = subprocess.run([kit_programs.git(), '-C', str(top), 'grep', '-lz', '--no-color', '--no-recurse-submodules',
+                          '-e', 'FR-', '-e', 'SC-', '--', f':(literal){way}' if way else '.'],
+                         capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if out.returncode > 1:
+        raise Unusable(f'git cannot search the files: {out.stderr.strip()}')
+    found = []
+    for name in sorted(n[len(way):] for n in out.stdout.split('\0') if n):
+        rel = Path(name)
+        if rel.suffix.lower() in ('.md', '.markdown') or rel.parts[0] in OWN_SPECS or rel.parts[:2] == ('docs', 'business') \
+                or (root / rel).is_symlink() or not (root / rel).is_file() or wanted(root / rel, root, also):
+            continue
+        data = (root / rel).read_bytes()
+        lines = LINES.findall(data.decode('utf-8', errors='replace'))
+        if b'\0' not in data and not any(PRAGMA in l for l in lines[:PRAGMA_WINDOW]) \
+                and any(judge_line(l, features, {}) for l in lines if 'FR-' in l or 'SC-' in l):
+            found.append(' '.join(name.splitlines()))
+    return found
 
 
 def python_comment_spans(text: str):
@@ -289,14 +371,15 @@ def fixable(line: str, judged, dashed: bool):
     return edits if len(owners) == 1 else []
 
 
-def scan(repo: Path, root: Path, features, paths, dashed=False):
+def scan(repo: Path, root: Path, features, paths, dashed=False, code_also=frozenset(), tests_also=frozenset()):
+    """(citations, edits of --fix, the requirements a test cites, those a test cites only by `tests_also`, opted-out files)."""
     owners_of = defaultdict(set)
     for number, ids in features.items():
         for ident in ids:
             owners_of[ident].add(number)
-    found, edits, tested, ignored, done = [], {}, set(), 0, set()
+    found, edits, by_lists, by_key, ignored, done = [], {}, set(), set(), 0, set()
     for path in paths:
-        rel = wanted(path, root)
+        rel = wanted(path, root, code_also | tests_also)
         if rel is None:
             continue
         real = path.resolve()     # after `wanted`: Python 3.9 on Windows raises on a link it cannot follow
@@ -312,7 +395,8 @@ def scan(repo: Path, root: Path, features, paths, dashed=False):
         if any(PRAGMA in l for l in lines[:PRAGMA_WINDOW]):
             ignored += 1
             continue
-        is_test = bool(TEST_PATH.search(rel))
+        tested = by_lists if TEST_PATH.search(rel) else by_key if rel in tests_also else None
+        editable = editable and by_the_lists(Path(rel), FIXABLE_EXT)
         ctx = False
         for i, line in enumerate(lines):
             if 'FR-' not in line and 'SC-' not in line:
@@ -320,7 +404,7 @@ def scan(repo: Path, root: Path, features, paths, dashed=False):
             judged = judge_line(line, features, owners_of)
             for verdict, shown, span, new in judged:
                 found.append((verdict, rel, i + 1, shown))
-                if is_test and verdict in RESOLVED:
+                if tested is not None and verdict in RESOLVED:
                     target = new or shown
                     if '/' in target:
                         tested.add(tuple(target.split('/', 1)))
@@ -335,7 +419,7 @@ def scan(repo: Path, root: Path, features, paths, dashed=False):
                 ctx = python_comment_spans(text) if path.suffix.lower() == '.py' else comment_lines(path, lines)
             if all(in_comment(path, i + 1, span, ctx) for span, _ in todo):
                 edits.setdefault(path, []).extend((i, span, new) for span, new in todo)
-    return found, edits, tested, ignored
+    return found, edits, by_lists | by_key, by_key - by_lists, ignored
 
 
 def apply(edits, dry_run, repo=None):
@@ -412,18 +496,26 @@ def _main(argv=None):
 
     if args.touched:
         paths = [(Path.cwd() / f).resolve() for f in args.touched]
-        found, *_ = scan(repo, root, features, paths)
+        try:
+            also, idle = added(repo, root, others=True)
+        except (Unusable, OSError, RuntimeError) as e:      # no git on the PATH; a `root` that is a loop of links
+            print(e)
+            also, idle = {}, []
+        say_idle(idle)
+        found, *_ = scan(repo, root, features, paths, **also)
         for verdict in ('dead', 'contested', 'undefined'):
             print_group(found, verdict)
         return 0
 
-    found, edits, tested, ignored = scan(repo, root, features, tracked(repo, root), args.dashed)
+    also, idle = added(repo, root)
+    found, edits, tested, by_key, ignored = scan(repo, root, features, tracked(repo, root), args.dashed, **also)
     counts = Counter(v for v, *_ in found)
     counts['ignored_files'] = ignored
 
     if args.fix:
         n = apply(edits, args.dry_run, repo)
         print(f'{"would rewrite" if args.dry_run else "rewrote"} {n} citation(s) in {len(edits)} file(s) to NNN/ID')
+        say_idle(idle)
         return 0
 
     declared = sum(len(ids) for ids in features.values())
@@ -431,6 +523,7 @@ def _main(argv=None):
     summary = ' '.join(f'{k}={counts.get(k, 0)}' for k in ('ok', 'legacy', 'unique', 'contested', 'undefined', 'dead'))
     print(f'{len(found)} citation(s) against {declared} requirement(s) in {len(features)} feature(s): '
           f'{summary} ignored_files={ignored}')
+    say_idle(idle)
 
     base_path = specs_dir(root) / '.kit-refs-baseline.json'
     try:
@@ -461,6 +554,16 @@ def _main(argv=None):
         if len(untested) > 40:
             print(f'  ... and {len(untested) - 40} more')
 
+    if by_key:
+        print(f'NOTE {len(by_key)} requirement(s) count as cited by a test only because of `tests_also`')
+    passed_over = unread(repo, root, features, also['code_also'] | also['tests_also'])
+    if passed_over:
+        print(f'NOTE {len(passed_over)} tracked file(s) that cite a requirement were not read; `scan` in .claude/kit.yml adds files')
+        for name in passed_over[:SHOWN_UNREAD]:
+            print(f'  not read  {name}')
+        if len(passed_over) > SHOWN_UNREAD:
+            print(f'  ... and {len(passed_over) - SHOWN_UNREAD} more')
+
     failed = False
     if counts.get('dead'):
         failed = True
@@ -478,6 +581,8 @@ def _main(argv=None):
             print(f'NOTE {key}: {now} now, baseline {baseline[key]}; run --write-baseline to keep the gain')
     if args.check:
         print(f'WARN {len(untested)} requirement(s) cited by no test file')
+    if failed or untested or (args.report and any(counts.get(k) for k in ('contested', 'undefined', 'legacy'))):
+        print(WRONG)
     return 1 if failed and args.check else 0
 
 

@@ -49,7 +49,7 @@ The hotfix line is a line of kind `run` (`STANDARD.md`, "What is owed") with thr
 1. Check the repaired behaviour on the released system.
 2. After a fix, see that it and its line are also on `release.pr_target`, so that the next release does not lose them.
 3. After a rollback or a switch turned off, add at once a line of kind `proof` to the list for a faulty change that is still on `release.pr_target`, closed when it is taken out or fixed there.
-4. After a fix, make the full run on the released code: with the run command (`references/full-run.md`) where the project has `full_run: true`, otherwise by running each `test` entry and pasting the result. Once it passed, move the hotfix line under `## Closed` in the next change; it is never deleted.
+4. After a fix, make the full run on the released code: with the run command (`references/full-run.md`) where the project has `full_run: true`, otherwise by running each `test` entry and pasting the result. Once it passed, move the hotfix line under `## Closed` in the next change, with a part `closed` that names the run; it is never deleted.
 5. Where it fails, tell the owner at once, who chooses to roll back or to fix further, while ordinary releases wait; a further fix that is urgent is a hotfix again.
 
 ## Later

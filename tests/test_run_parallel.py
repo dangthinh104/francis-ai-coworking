@@ -1,5 +1,6 @@
 """The runner of the suite in parts: a test that is lost, run twice or red must never read as a pass."""
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -77,3 +78,26 @@ def test_two_parts_do_not_see_each_others_temporary_files(suite):
         (suite / 'tests' / f'test_{name}.py').write_text(body.format(name), encoding='utf-8')
     code, said = ran(suite)
     assert code == 0, said
+
+
+@pytest.mark.skipif(os.name == 'nt' or os.geteuid() == 0, reason='Windows has no such mode, and root may open everything')
+def test_a_folder_a_test_left_closed_does_not_fail_the_run(suite):
+    (suite / 'tests' / 'test_b.py').write_text(
+        'def test_closed(tmp_path):\n    (tmp_path / "closed").mkdir()\n    (tmp_path / "closed" / "a.txt").write_text("a")\n'
+        '    (tmp_path / "closed").chmod(0)\n', encoding='utf-8')
+    code, said = ran(suite)
+    assert code == 0 and 'passed: 6 passed, 0 failed' in said, said
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='only the bash of git on Windows shares /tmp between processes')
+def test_the_temporary_folder_of_a_part_stays_until_the_run_ends(suite):
+    body = ('import os, pathlib\n\n\ndef test_it():\n    seen = pathlib.Path(__file__).parent / "seen.txt"\n'
+            '    before = seen.read_text(encoding="utf-8").split("|")[:-1] if seen.exists() else []\n'
+            '    seen.write_text("".join(p + "|" for p in [*before, os.environ["TEMP"]]), encoding="utf-8")\n'
+            '    assert all(os.path.isdir(p) for p in before), before\n')
+    for name in 'bc':
+        (suite / 'tests' / f'test_{name}.py').write_text(body, encoding='utf-8')
+    code, said = ran(suite, '--jobs', '1')
+    assert code == 0, said
+    [first, second] = (suite / 'tests' / 'seen.txt').read_text(encoding='utf-8').split('|')[:-1]
+    assert first != second and not os.path.exists(first) and not os.path.exists(second)

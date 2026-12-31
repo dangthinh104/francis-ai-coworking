@@ -49,8 +49,12 @@ for version in 3.9 3.12; do
     git config user.name check
     pip install -q --root-user-action=ignore -r requirements-dev.txt
     $audit
+    # As a user who is not root, as on a hosted runner: root may open everything, and tests of that are skipped for it.
+    useradd -m check
+    chown -R check /work
+    git config --system --add safe.directory '*'
     status=0
-    python tests/run_parallel.py > /tmp/suite.log 2>&1 || status=\$?
+    su check -c 'PATH=/usr/local/bin:/usr/bin:/bin && export PATH && python tests/run_parallel.py' > /tmp/suite.log 2>&1 || status=\$?
     if [ \$status -eq 0 ]; then tail -n 3 /tmp/suite.log; else tail -n 80 /tmp/suite.log; fi
     exit \$status
   " || failed="$failed linux-$version"

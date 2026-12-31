@@ -169,5 +169,6 @@ def test_the_readme_and_the_changelog_say_it():
     assert a_sentence_with(text, 'It refuses nothing')
     assert a_sentence_with(text, 'the time and the system of the pass', 'the time of a failure on the same files',
                            'left out because another entry names them or by `read_by_none`')       # 060/SC-007
+    assert a_sentence_with(text, 'the number of features the change reaches', 'no reason to leave a test out')      # 059/FR-006 as 061 changes the form
     lines = [line for line in read(root / 'CHANGELOG.md').split('\n') if 'the short form of that report' in line]
     assert len(lines) == 1 and 'writes its gate again to get it' in lines[0] and 'whose gate is the workflow does not' in lines[0]

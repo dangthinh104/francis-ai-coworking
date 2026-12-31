@@ -411,7 +411,7 @@ def test_orders_is_row_5_with_no_hook_manager(tmp_path):
     assert out['hook_manager'] == []
     choice = out['gate_choice']
     assert (choice['row'], choice['yes'], choice['no']) == (5, 'hosted', 'hook'), choice
-    assert out['warnings'] == []
+    assert out['warnings'] == ['no command of tests was found under the project root `.`: ask for it by name']     # 062/FR-010
 
 
 def test_members_app_is_row_3_through_its_called_file(tmp_path):

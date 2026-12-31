@@ -824,3 +824,9 @@ def test_the_changelog_says_what_an_older_kit_does():
     lines = [line for line in read(KIT.parents[1] / 'CHANGELOG.md').split('\n') if '`change_report.py`' in line]
     assert len(lines) == 1 and '`reads` and `read_by_none`' in lines[0]
     assert 'an older kit reports the keys as unknown, so write the gate again from this version before adding them' in lines[0]
+
+
+def test_both_forms_end_with_the_sentence_that_no_test_is_left_out(repo):
+    """059/FR-002 as 061 has it"""
+    ends = {report(repo, *form).splitlines()[-1] for form in ([], ['--short'])}
+    assert ends == {'This only reports: it is no reason to leave a test out.'}

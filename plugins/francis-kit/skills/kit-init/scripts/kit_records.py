@@ -14,6 +14,7 @@ import re
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import uuid
 from pathlib import Path
 
@@ -25,7 +26,7 @@ REF = f'{FOLDER}/full-run'
 SCRATCH = 'refs/notes/francis-kit-tmp'
 TRIES = 8
 FETCH_SECONDS = 120
-SHARING = 'FRANCIS_KIT_SHARING'     # set for the hooks of the push that shares a record
+SHARING = 'FRANCIS_KIT_SHARING'     # `<ref>@<git directory, quoted>`: a ref that is there while the push that shares a record goes on
 TEXTS = ('project', 'tree', 'commit', 'system', 'time', 'writer')
 # A push the remote refused where it named no hook and no rule: another push may hold the ref for a moment. The words
 # for that differ from one git to the next, so those of a refusal that stays are looked for. The line is the one of
@@ -100,6 +101,20 @@ def projects_at(repo, commit):
 def projects_on(repo, commit):
     """Those with `full_run: true`, which the release check asks about."""
     return [p for p in projects_at(repo, commit) if p.get('full_run') is True]
+
+
+def is_sharing(repo):
+    """True in a hook of the push that shares a record, also where the hook asks for another repository. A variable that names no such
+    push is Failed: to go on could start a hook that starts this for ever, and to pass would skip the tests. The ref is
+    looked for by its whole name, since `rev-parse` takes other texts for one."""
+    if not os.environ.get(SHARING):
+        return False
+    name, _, folder = os.environ[SHARING].partition('@')
+    folder = urllib.parse.unquote(folder, errors='surrogateescape')
+    if name.startswith(f'{SCRATCH}/') and folder \
+            and run_git(repo, f'--git-dir={folder}', 'show-ref', '--verify', '-q', name).returncode == 0:
+        return True
+    raise Failed(f'{SHARING} is set and no push that shares a record goes on: take it away')
 
 
 def tip(repo, ref):
@@ -212,7 +227,7 @@ def pull(repo):
 def share(repo):
     """Bring the local records to the remote, or Failed. Another writer may be first, or
     hold the ref: a push refused for that, or by the remote for a reason HELD does not know, is tried again after a merge. The project's pre-push hook runs as on any push, and may refuse it."""
-    done = None
+    done, here = None, urllib.parse.quote(git(repo, 'rev-parse', '--absolute-git-dir').rstrip('\n'), safe='', errors='surrogateescape')     # sh on Windows rewrites a path
     for _ in range(TRIES):
         try:
             theirs, ours = pull(repo), tip(repo, REF)
@@ -220,8 +235,11 @@ def share(repo):
             raise Failed(f'{told(done)}\n{exc}') if done else exc
         if ours == theirs:
             return
-        done = run_git(repo, '-c', 'color.transport=false', 'push', '-q', '--porcelain', '--no-follow-tags', '--recurse-submodules=no', 'origin',
-                       f'{ours}:{REF}', env={SHARING: '1', 'LANGUAGE': 'en'}, together=True)     # HELD reads English
+        with scratch(repo) as folder:
+            git(repo, 'update-ref', f'{folder}/sharing', ours)
+            done = run_git(repo, '-c', 'color.transport=false', 'push', '-q', '--porcelain', '--no-follow-tags',
+                           '--recurse-submodules=no', 'origin', f'{ours}:{REF}',
+                           env={SHARING: f'{folder}/sharing@{here}', 'LANGUAGE': 'en'}, together=True)     # HELD reads English
         if done.returncode == 0:
             return
         if not HELD.search(done.stdout.decode('utf-8', 'replace')):
@@ -242,7 +260,7 @@ def parsed(line, tree):
     if not isinstance(record, dict) or not all(isinstance(record.get(k), str) for k in TEXTS) or record['tree'] != tree:
         raise ValueError('not a record of this tree')
     entries = record.get('entries')
-    if not (isinstance(entries, list) and entries and type(record.get('seconds')) is int
+    if not (isinstance(entries, list) and entries and type(record.get('seconds')) is int and 0 <= record['seconds'] < 10 ** 9
             and isinstance(record.get('ci_run'), (str, type(None)))
             and all(isinstance(e, dict) and isinstance(e.get('entry'), str) and isinstance(e.get('version'), str)
                     and type(e.get('exit')) is int for e in entries)):
@@ -271,11 +289,14 @@ def every_record(repo, ref):
     if tip(repo, ref) is None:
         return {}
     notes = [line.split() for line in git(repo, 'notes', f'--ref={ref}', 'list').splitlines()]
-    for env in None, {'GIT_NO_LAZY_FETCH': '1'}:        # a note that cannot be fetched does not cost the others
-        done = run_git(repo, 'cat-file', '--batch', given=''.join(f'{blob}\n' for blob, _ in notes), env=env)
-        if done.returncode == 0:
-            break
-    else:
+    def read():
+        return run_git(repo, 'cat-file', '--batch', given=''.join(f'{blob}\n' for blob, _ in notes))
+    done = read()
+    if done.returncode:         # a note that cannot be fetched does not cost the others: git stops at it
+        here = set(git(repo, 'cat-file', '--batch-all-objects', '--unordered', '--batch-check=%(objectname)').split())
+        notes = [note for note in notes if note[0] in here]
+        done = read()
+    if done.returncode:
         raise Failed(why(done))
     found, at = {}, 0
     for _, tree in notes:
@@ -301,4 +322,4 @@ def described(record):
     lines = [f"  {'passed' if passed(record) else 'failed'}: commit {record['commit']}, {record['time']}, "
              f"took {datetime.timedelta(seconds=record['seconds'])}, on {record['system']}, by {record['writer']}"]
     lines += [f"    exit {e['exit']}: {e['entry']} ({e['version']})" for e in record['entries']]
-    return lines + ([f"    CI run: {record['ci_run']}"] if record['ci_run'] else [])
+    return lines + ([f"    CI run: {record['ci_run']}"] if record.get('ci_run') else [])

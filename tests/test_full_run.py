@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from test_a_fix_quotes import FLOW, KIT, STANDARD, a_sentence_with, between, read
+from test_a_fix_quotes import CHANGELOG, FLOW, KIT, STANDARD, a_sentence_with, between, read
 from test_s19_working_directory import by_project, doctor, gap, passes, project, step, stock
 
 SCRIPTS = KIT / 'skills' / 'kit-init' / 'scripts'
@@ -91,7 +91,7 @@ def environment(repo, do='', **more):
 
 def start(script, repo, *args, do='', **more):
     r = subprocess.run([sys.executable, str(SCRIPTS / script), '--repo', str(repo), *args], capture_output=True,
-                       text=True, encoding='utf-8', env=environment(repo, do, **more))
+                       text=True, encoding='utf-8', env=environment(repo, do, **more), timeout=300)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -383,7 +383,8 @@ def test_a_version_no_program_gives_is_not_read(tmp_path):
 
 # The doctor.
 
-RUN = 'python3 "$KIT/skills/kit-init/scripts/full_run.py" --project stock'
+BARE = 'python3 "$KIT/skills/kit-init/scripts/full_run.py" --project stock'
+RUN = BARE + ' --again'
 
 
 def ci(tmp_path, *steps, on=True, **more):
@@ -413,8 +414,9 @@ def test_sc008_the_run_command_counts_for_every_entry(tmp_path):
 
 
 @pytest.mark.parametrize('steps', [
-    step(RUN, 'go-app'), step(RUN, '${{ env.HERE }}'), step('CI=1 ' + RUN), step('pip install pyyaml && ' + RUN + ' --again'),
-    step('python ../kit/skills/kit-init/scripts/full_run.py --repo . --project "stock"')])
+    step(RUN, 'go-app'), step(RUN, '${{ env.HERE }}'), step('CI=1 ' + RUN), step('pip install pyyaml && ' + RUN),
+    step(BARE.replace('--project', '--again --project')), step(BARE + ' "--again"'), step(BARE + '\n' + RUN),
+    step('python ../kit/skills/kit-init/scripts/full_run.py --repo . --project "stock" --again')])
 def test_where_the_step_runs_is_not_asked(tmp_path, steps):
     """004/FR-002"""
     assert passes(doctor(ci(tmp_path, steps)))
@@ -423,7 +425,7 @@ def test_where_the_step_runs_is_not_asked(tmp_path, steps):
 @pytest.mark.parametrize('steps,said', [
     (step(RUN + ' || true'), 'not judged'), (step(RUN + ' && echo ok'), 'followed by'),
     (step(RUN, **{'continue-on-error': True}), 'under `continue-on-error`'), (step(RUN, **{'if': False}), 'under `if: false`'),
-    (step(RUN, shell='pwsh'), 'not judged'), (step(RUN.replace('stock', 'other')), ''), (step(RUN + ' --help'), ''),
+    (step(RUN, shell='pwsh'), 'not judged'), (step(BARE), 'without `--again`'), (step(RUN.replace('stock', 'other')), ''), (step(RUN + ' --help'), ''),
     (step('echo ' + RUN), ''), (step(RUN.replace('full_run', 'release_check')), '')])
 def test_a_step_that_throws_the_run_away_does_not_count(tmp_path, steps, said):
     """004/FR-002"""
@@ -467,7 +469,82 @@ def test_the_rows_name_the_key_and_the_step():
     rows = between(read(STANDARD), '## Rules', '## ')
     s01, s19 = ([r for r in rows if r.startswith(f'| {name} |')] for name in ('S01', 'S19'))
     assert a_sentence_with(s01, '`full_run`', '`true` or `false`', 'a project without it is off')
-    assert a_sentence_with(s19, '`full_run: true`', 'full_run.py --project <name>', 'counts for every entry of that project')
+    assert a_sentence_with(s19, '`full_run: true`', 'full_run.py --project <name> --again', 'counts for every entry of that project')
+    assert a_sentence_with(s19, 'Without `--again` it does not count')
+
+
+def test_the_page_says_why_a_run_in_ci_is_made_again():
+    """061/FR-002"""
+    text = read(KIT / 'references' / 'full-run.md')
+    part = between(text, '## In CI', '## ')
+    assert any(l.strip().startswith('- run:') and l.endswith('full_run.py --project <name> --again') for l in part)
+    assert a_sentence_with(part, 'Without `--again`', 'starts no test', 'whoever can push can have written that record')
+    assert a_sentence_with(part, 'S19 does not count a step without it')
+    assert a_sentence_with(part, 'still answers `passed`', 'only where that run could share its record')
+    assert a_sentence_with(text.split('\n'), 'no closed one without its part `closed`')
+
+
+@pytest.mark.private
+def test_the_changelog_says_what_turns_red():
+    """061/FR-003"""
+    assert a_sentence_with(between(read(CHANGELOG), '## Unreleased', '## 0.31.0'), 'S19 turns red', 'adding `--again` clears the gap')
+
+
+def by_hand(repo, **changed):
+    """A record nobody ran an entry for, on the tree of HEAD."""
+    head, tree = git(repo, 'rev-parse', 'HEAD', 'HEAD^{tree}').split()
+    record = {'project': 'shop', 'tree': tree, 'commit': head, 'seconds': 1, 'system': 's', 'time': '2026-01-01T00:00:00Z', 'writer': 'w',
+              'ci_run': None, 'entries': [{'entry': e, 'exit': 0, 'version': 'v'} for e in (FIRST, SECOND)], **changed}
+    kit_records.add(repo, {k: v for k, v in record.items() if v != 'absent'})
+    git(repo, 'push', '-q', 'origin', REF)
+
+
+def test_061_sc001_a_record_written_by_hand_does_not_stand_in_for_a_run_made_again(fixture):
+    """061/FR-002"""
+    by_hand(fixture)
+    assert run(fixture, do='fail')[0] == 0 and ran(fixture) == 0
+    code, out = run(fixture, '--again', do='fail')
+    assert code == 1 and ran(fixture) == 1 and f'exit 0: {SECOND}' in out
+
+
+@pytest.mark.parametrize('change,said', [
+    ({'test': [FIRST, 'false || true']}, 'false || true'), ({'later': 1}, 'unknown keys: later'),
+    ({'full_run': False, 'later': 1, 'interface': 'no'}, 'interface must be'), (None, 'desk: full_run must be')])
+def test_061_sc003_a_manifest_with_a_gap_starts_no_entry(tmp_path, change, said):
+    """061/FR-001"""
+    projects = [{**entry_of('shop'), **(change or {})}]
+    repo = repository(tmp_path, projects + ([] if change else [{**entry_of('desk', 'desk'), 'full_run': 'true'}]))
+    code, out = run(repo)
+    assert code == 2 and said in out and 'S01' in out and ('unknown keys: later' in out) == ('later' in (change or {})) and not ran(repo) and not records(repo)
+    by_hand(repo)
+    code, out = run(repo)
+    assert code == 0 and 'nothing is run' in out
+    assert run(repo, '--again')[0] == 2 and not ran(repo)
+
+
+@pytest.mark.parametrize('value', ['1', 'refs/notes/francis-kit-tmp/x/sharing@{git}', 'refs/heads/main@{git}',
+                                   'refs/notes/francis-kit-tmp/x-1-g{head}@{git}', 'refs/notes/francis-kit-tmp/x-1-g{head}'])
+def test_the_variable_of_the_push_set_by_hand_is_an_error(fixture, value):
+    """053/FR-002: git's `rev-parse` takes the last two for a commit."""
+    value = value.format(git=(fixture / '.git').as_posix(), head=git(fixture, 'rev-parse', 'HEAD'))
+    code, out = run(fixture, FRANCIS_KIT_SHARING=value)
+    assert code == 2 and 'FRANCIS_KIT_SHARING is set' in out and ran(fixture) == 0
+
+
+def test_a_record_without_the_address_of_a_ci_run_is_read(fixture):
+    """053/FR-003, 053/FR-007"""
+    by_hand(fixture, ci_run='absent')
+    code, out = check(fixture)
+    assert code == 0 and 'shop: passed' in out
+    assert run(fixture)[0] == 0
+
+
+@pytest.mark.parametrize('seconds', [10 ** 15, -1])
+def test_a_record_with_a_duration_nobody_can_print_is_no_record(fixture, seconds):
+    """053/FR-007"""
+    by_hand(fixture, seconds=seconds)
+    code, out = check(fixture)
+    assert code == 1 and 'shop: could not read' in out
 
 
 @pytest.mark.parametrize('to', ['', '>&2'])
@@ -636,3 +713,12 @@ def test_a_remote_out_of_reach_takes_one_line_of_the_answer(fixture, monkeypatch
         raise kit_records.Failed('denied\n\nother: passed')
     monkeypatch.setattr(release_check.kit_records, 'shared', gone)
     assert release_check.read_records(fixture, 'x') == ([], 'denied / other: passed')
+
+
+def test_a_hook_that_runs_the_suite_in_a_clone_of_its_own_starts_nothing_there(fixture, tmp_path):
+    """053/FR-002"""
+    script, other, said = (p.as_posix() for p in (SCRIPTS / 'full_run.py', tmp_path / 'other', tmp_path / 'said.txt'))
+    pre_push(fixture, tmp_path / 'hooks', f'(git clone -q . "{other}" && {PYTHON} "{script}" --repo "{other}" --project shop --again) > "{said}" 2>&1')
+    code, out = run(fixture)
+    assert code == 0 and ran(fixture) == 1, out
+    assert 'this is the push that shares a record' in (tmp_path / 'said.txt').read_text(encoding='utf-8')

@@ -7,7 +7,7 @@
 Each entry runs with `sh` from the project's root, those after a failed one too. The record is a git note on the
 tree of HEAD, shared through `origin` where there is one. A tree that already has a record that passed is not run
 again without --again. No record is written where git shows a change before or after the run, where HEAD moved or
-where the run was stopped.
+where the run was stopped. No entry is started where S01 reports a gap in the manifest.
 
 Exit status: 0 every entry passed, now or in the record named, and the record is shared; 1 an entry failed, no
 record was written or it could not be shared; 2 nothing could be started.
@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit_doctor  # noqa: E402
 import kit_programs  # noqa: E402
 import kit_records  # noqa: E402
+import kit_schema  # noqa: E402
 
 VERSION_SECONDS = 30
 NOT_READ = 'not read'
@@ -115,17 +116,17 @@ def share(repo):
         kit_records.share(repo)
     except kit_records.Failed as exc:
         say(f'full-run: the record is in this repository and could NOT be shared through `origin`:\n{exc}\n'
-            'full-run: run the same command again to share it: nothing is run a second time where it passed')
+            'full-run: run the command again without --again to share it: nothing is run a second time where it passed')
         return 1
     say('full-run: the record is shared through `origin`')
     return 0
 
 
 def full_run(folder, name, again):
-    if os.environ.get(kit_records.SHARING):     # a pre-push hook that starts a full run would start itself for ever
+    repo = kit_records.top_of(folder)
+    if kit_records.is_sharing(repo):            # a pre-push hook that starts a full run would start itself for ever
         say('full-run: nothing is run: this is the push that shares a record')
         return 0
-    repo = kit_records.top_of(folder)
     shown = changes(repo)
     if shown:
         return no_record('nothing was started, since git shows changes the commit does not hold:', shown)
@@ -150,6 +151,9 @@ def full_run(folder, name, again):
         say('\n'.join(kit_records.described(done)))
         return share(repo)
 
+    gaps = kit_doctor.check_manifest(*kit_schema.manifest_at(repo, commit), repo)
+    if gaps:
+        raise kit_records.Failed('no entry is started, since S01 (the manifest) reports: ' + '; '.join(gaps))
     try:
         record = run_entries(name, entries, root, commit, tree, kit_records.writer(repo))
         shown = changes(repo)

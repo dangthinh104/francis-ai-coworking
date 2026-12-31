@@ -33,6 +33,8 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/spec_refs.py" --root <project root> --check
 
 `--fix` changes a citation only inside a comment or a Python docstring, only when the owner touches the id (`spec 139 FR-008`, `FR-008 (spec 139)`, or a list that continues one), and only when that one feature declares every id on the line. `FR-063-003` is rewritten only with `--dashed`, after you have checked the project does not write ranges that way. Everything else is listed, never guessed: a wrong owner is worse than a missing one. Read the `--dry-run` list before running it for real, and run the project's tests after.
 
+The script knows source and tests by the ending and the path. A project built in another way adds its files by the key `scan` in `.claude/kit.yml` (`STANDARD.md`, "A finding that looks wrong"); `--report` names the files that cite a requirement and were not read. `--fix` rewrites nothing in files the key adds, nor in the endings it cannot read comments of, such as `.xml`.
+
 Record the starting point once with `--write-baseline`, then let the counts only go down. A project that already has its own citation checker teaches it the standard form first, or its gate will read every rewrite as a new problem.
 
 ## Where each kind of information lives

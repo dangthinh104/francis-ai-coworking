@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kit_owed  # noqa: E402
 import kit_programs  # noqa: E402
 import kit_reads  # noqa: E402
+import kit_scan  # noqa: E402
 import kit_schema  # noqa: E402
 import claude_md_audit  # noqa: E402
 import kit_spec  # noqa: E402
@@ -75,7 +76,7 @@ ABOUT = {
 NAMED_RULES = {'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S11', 'S18', 'S19'}   # a deviation must name what it covers
 NAMES_KEY = {'S18': 'names', 'S19': 'names'}       # what is named is not always a feature
 PROJECT_KEYS = {'name', 'root', 'setup', 'test', 'lint', 'ci_only', 'tracker', 'release', 'deviations', 'interface', 'audit',
-                'schema', 'rating', 'full_run', 'hotfix_deputy', 'reads', 'read_by_none'}
+                'schema', 'rating', 'full_run', 'hotfix_deputy', 'reads', 'read_by_none', 'scan'}
 COMMON = Path(__file__).resolve().parent.parent / 'templates' / 'common'
 BUSINESS_CHECK = Path(__file__).resolve().parents[2] / 'business-doc' / 'scripts' / 'business_check.py'
 SCHEMA_COMMAND = Path(__file__).resolve().parents[2] / 'map-project' / 'scripts' / 'schema_file.py'
@@ -559,6 +560,8 @@ def check_manifest(data, problem, repo):
 
         if 'reads' in p or 'read_by_none' in p:
             gaps += [f'{label}: {m}' for m in kit_reads.problems(p, tracked_paths(repo))]
+        if 'scan' in p:
+            gaps += [f'{label}: {m}' for m in kit_scan.problems(p['scan'])]
         if 'schema' in p:
             gaps += [f'{label}: {m}' for m in kit_schema.problems(p['schema'])]
         if 'rating' in p:
@@ -1382,23 +1385,27 @@ def _counted(step, founds, named):
 
 
 def _is_full_run(words, name):
-    """True when a command is the run command of 053 for the project: `python3 <path>/full_run.py --project <name>`,
-    with no option but its own."""
+    """For a command that is the run command of 053 for the project, `python3 <path>/full_run.py --project <name>`
+    with no option but its own: `again` where `--again` is among them, else `once`. For any other ''."""
     try:
         words = [shlex.split(w)[0] for w in _without_assignments(words)]
     except (ValueError, IndexError):
-        return False
+        return ''
     if len(words) < 2 or not PYTHON.fullmatch(words[0]) or not words[1].replace('\\', '/').endswith(FULL_RUN):
-        return False
+        return ''
     given = [w for w in words[2:] if w != '--again']
     options = dict(zip(given[::2], given[1::2]))
-    return len(given) % 2 == 0 and set(options) <= {'--project', '--repo'} and options.get('--project') == name
+    if len(given) % 2 or not set(options) <= {'--project', '--repo'} or options.get('--project') != name:
+        return ''
+    return 'again' if '--again' in words else 'once'
 
 
 def full_run_counts(step, name):
     """As `step_runs`, for the run command: it runs each entry from the project's root by itself, so the
-    directory of the step is not asked (004/FR-002 as 053 has it)."""
-    return _counted(step, [(cut, None) if _is_full_run(words, name) else None for words, cut, _ in step['anywhere']], None)
+    directory of the step is not asked. Without `--again` it may start no entry (004/FR-002 as 061 has it)."""
+    runs = [(_is_full_run(words, name), cut) for words, cut, _ in step['anywhere']]
+    said = _counted(step, [(cut, None) for how, cut in runs if how == 'again'], None)
+    return said if said is True or 'once' not in dict(runs) else [*said, 'without `--again`, so it starts no test where a record passed']
 
 
 def judge_ci(project, here, workflows):
